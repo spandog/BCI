@@ -2,24 +2,18 @@
    BCI rivalry bar: Blue v Green, shown as a split bar that fills
    from each end when it scrolls into view.
 
-   Before the 2027 trip it shows the all-time points across every
-   edition (EDITIONS below). Once any 2027 match is live or final it
-   switches to the live 2027 score from bci_matches, polls every
-   30 seconds, and pulses the side that has just gained a point.
+   It only appears once a 2027 match is live or final, showing the
+   score from bci_matches. It polls every 30 seconds and pulses the
+   side that has just gained a point. Before that it stays hidden.
 
    Use: put <div data-rivalry></div> where the bar should go and
    include <script src="rivalry.js"></script>. Self-contained: it
-   injects its own styles. Fails quietly to the all-time view if
-   Supabase can't be reached.
+   injects its own styles, and stays hidden if Supabase can't be
+   reached.
    ============================================================ */
 (function(){
   var mounts=document.querySelectorAll('[data-rivalry]');
   if(!mounts.length)return;
-
-  // One line per finished edition. Add 2027 here once it's over.
-  var EDITIONS=[
-    {year:2026,place:'Marbella',blue:7,green:5}
-  ];
 
   var SB_URL='https://ccczckdewwlpofgjigdi.supabase.co';
   var SB_KEY='sb_publishable_9ZVOAL9qqv8uaLBq-DM_iA_ODMnweui';
@@ -28,6 +22,7 @@
   var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var css=
+  '[data-rivalry]{display:none;}[data-rivalry].rv-on{display:block;}'+
   '.rv{background:#10211a;border-bottom:1px solid rgba(201,168,76,0.22);padding:1.35rem 1.5rem 1.25rem;color:#fff;}'+
   '.rv-inner{max-width:760px;margin:0 auto;}'+
   '.rv-label{font-family:"Public Sans",Arial,sans-serif;font-size:0.68rem;letter-spacing:3px;text-transform:uppercase;'+
@@ -68,7 +63,7 @@
     m.innerHTML=
       '<section class="rv" aria-live="polite">'+
         '<div class="rv-inner">'+
-          '<div class="rv-label"><span class="rv-live" aria-hidden="true"></span><span class="rv-title">All-time points</span></div>'+
+          '<div class="rv-label"><span class="rv-live" aria-hidden="true"></span><span class="rv-title"></span></div>'+
           '<div class="rv-row">'+
             '<div class="rv-side blue"><span class="rv-team">Blue</span><span class="rv-num">0</span></div>'+
             '<span class="rv-mid" aria-hidden="true">v</span>'+
@@ -135,22 +130,9 @@
     el.classList.add('bump');
   }
 
-  function setState(s){views.forEach(function(v){v.state=s;paint(v);});}
-
-  function allTime(){
-    var b=0,g=0,bw=0,gw=0;
-    EDITIONS.forEach(function(e){
-      b+=e.blue;g+=e.green;
-      if(e.blue>e.green)bw++;else if(e.green>e.blue)gw++;
-    });
-    var last=EDITIONS[EDITIONS.length-1];
-    var lastLine=last?(last.place+' '+last.year+': '+(last.blue>last.green?'Blue':last.green>last.blue?'Green':'Halved')+' '+
-      fmt(Math.max(last.blue,last.green))+'–'+fmt(Math.min(last.blue,last.green))):'';
-    return {
-      title:'All-time points',
-      blue:b,green:g,total:b+g,live:false,
-      foot:'Editions won: Blue '+bw+', Green '+gw+(lastLine?' · '+lastLine:'')
-    };
+  function setState(s){
+    Array.prototype.forEach.call(mounts,function(m){m.classList.add('rv-on');});
+    views.forEach(function(v){v.state=s;paint(v);});
   }
 
   function fromMatches(rows){
@@ -190,7 +172,6 @@
     io.observe(v.root);
   });
 
-  setState(allTime());
 
   var timer=null;
   function refresh(){
@@ -203,7 +184,7 @@
         setState(s);
         if(!timer&&s.title.indexOf('Final')===-1)timer=setInterval(refresh,POLL_MS);
       }
-    }).catch(function(){/* stay on the all-time view */});
+    }).catch(function(){/* stay as we were; hidden if never loaded */});
   }
   refresh();
 })();

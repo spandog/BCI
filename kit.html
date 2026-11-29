@@ -433,7 +433,6 @@
 <script>
 (function(){
   var ORGANISER_EMAIL='replace-with-james-email@example.com';
-  var WORKER_URL='https://bci-checkout.brian-hinojosa.workers.dev'; // paste your deployed Worker URL here
   var prices={baber_polo:55,weff_polo:55,cap:25,gilet:60};
   var PRIZE_FUND=35;
   var selected={baber_polo:false,weff_polo:false,cap:false,gilet:false};
@@ -625,17 +624,17 @@
       total:total,
       status:'pending'
     }).select().single().then(function(insertRes){
+      if(insertRes.error||!insertRes.data){throw insertRes.error||new Error('Order not saved');}
       goBtn.textContent='Submitting...';
 
-      // Stash a clean recap (including the order id) so it survives the
-      // redirect out to Stripe and back — the id is what lets the
-      // confirmation page mark this exact order as paid on return.
+      // Stash a clean recap so it survives the redirect out to Stripe and
+      // back, for the confirmation screen.
       try{
         sessionStorage.setItem('bci_kit_recap',JSON.stringify({
           orderId:insertRes.data&&insertRes.data.id,
           name:payload.name,items:recapItems,total:'£'+total.toFixed(2)
         }));
-      }catch(e){/* sessionStorage unavailable — confirmation will just show the total, and won't be able to mark itself paid */}
+      }catch(e){/* sessionStorage unavailable — confirmation will just show the total */}
 
       // Log the order for your own records too — this doesn't need to succeed for payment to work.
       fetch('https://formspree.io/f/xaqzygea',{
@@ -644,18 +643,13 @@
         body:JSON.stringify(payload)
       }).catch(function(){/* order record is best-effort, don't block payment on it */});
 
-      // Create a Stripe Checkout Session for this exact total and send the buyer to pay.
-      fetch(WORKER_URL,{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({
-          amount:total,
-          description:'BCI Shop — '+payload.name+' — '+orderLines.join('; '),
-          name:payload.name
-        })
-      }).then(function(res){return res.json();})
-        .then(function(data){
-          if(data.url){
+      // Ask the server to price this saved order and start a Stripe Checkout
+      // Session for it. The browser only sends the order id: the amount is
+      // worked out on the server, and only Stripe's webhook can mark it paid.
+      sb.functions.invoke('kit-checkout',{body:{order_id:insertRes.data.id}})
+        .then(function(res){
+          var data=res.data||{};
+          if(!res.error&&data.url){
             window.location.href=data.url;
           } else {
             document.getElementById('pay-confirm-overlay').classList.remove('open');
@@ -668,8 +662,9 @@
           goBtn.disabled=false; goBtn.textContent='Confirm & Pay';
         });
     }).catch(function(){
+      document.getElementById('pay-confirm-overlay').classList.remove('open');
       showSubmitError(payload);
-      btn.disabled=false; btn.textContent='Proceed to Payment';
+      goBtn.disabled=false; goBtn.textContent='Confirm & Pay';
     });
   });
 
@@ -718,11 +713,8 @@
       });
       document.getElementById('conf-recap').innerHTML=recapHtml;
       document.getElementById('conf-total').textContent=recap.total;
-
-      if(recap.orderId&&sb){
-        sb.from('bci_kit_orders').update({status:'paid'}).eq('id',recap.orderId)
-          .catch(function(){/* best-effort — order still exists as 'pending' if this fails, not lost */});
-      }
+      // The order is marked paid by the stripe-webhook function once Stripe
+      // confirms the payment, not from here.
     }
 
     document.getElementById('confirmation').classList.add('visible');

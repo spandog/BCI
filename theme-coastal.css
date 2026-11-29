@@ -272,3 +272,55 @@ html{touch-action:manipulation;}
 #bci-notify-banner #bci-name-save{flex-shrink:0;background:var(--gold,#c9a84c);color:var(--green-dark,#16291d);border:none;border-radius:var(--r-sm,4px);
   padding:0.5rem 0.9rem;font-family:var(--serif-display,inherit);font-size:0.7rem;letter-spacing:1px;text-transform:uppercase;font-weight:700;cursor:pointer;}
 #bci-notify-banner #bci-name-close{flex-shrink:0;background:none;border:none;color:rgba(255,255,255,0.6);font-size:1.3rem;line-height:1;cursor:pointer;padding:0 0.2rem;}
+
+/* ================= Navigation ================= */
+/* Wide screens: show the main links in the top bar instead of the Menu button. */
+.bci-navlinks{display:none;}
+@media (min-width:1100px){
+  .bci-navlinks{display:flex;align-items:stretch;gap:0.2rem;height:100%;margin-left:auto;}
+  .bci-navlinks a{display:flex;align-items:center;padding:0 0.75rem;position:relative;
+    font-family:'Public Sans',Arial,sans-serif;font-size:0.74rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;
+    color:rgba(255,255,255,0.72);text-decoration:none;transition:color 0.2s;}
+  .bci-navlinks a:hover{color:var(--gold-light,#ddc27e);}
+  .bci-navlinks a.active{color:var(--gold,#c9a84c);}
+  .bci-navlinks a::after{content:'';position:absolute;left:0.75rem;right:0.75rem;bottom:0;height:2px;background:var(--gold,#c9a84c);
+    transform:scaleX(0);transition:transform 0.25s ease;}
+  .bci-navlinks a:hover::after{transform:scaleX(0.5);}
+  .bci-navlinks a.active::after{transform:scaleX(1);}
+  body > nav #menu-btn{display:none !important;}
+  body > nav #dropdown{display:none !important;}
+}
+/* Current page in the dropdown. */
+.dropdown a[aria-current="page"]{color:var(--gold,#c9a84c) !important;box-shadow:inset 3px 0 0 var(--gold,#c9a84c);}
+/* Phones: keep the top bar on screen while scrolling. */
+@media (max-width:640px){
+  body > nav{position:fixed !important;top:0;left:0;right:0;z-index:300;}
+  body{padding-top:calc(60px + env(safe-area-inset-top,0px));}
+}
+/* Bottom bar: six tabs, current one marked with a gold line. */
+#bci-bottomnav a{position:relative;font-family:'Public Sans',Arial,sans-serif;font-weight:600;letter-spacing:0.8px;font-size:0.56rem;}
+#bci-bottomnav a.active::before{content:'';position:absolute;top:0;left:22%;right:22%;height:2px;border-radius:0 0 2px 2px;background:var(--gold,#c9a84c);}
+
+/* ================= Type rules =================
+   Cormorant Garamond: big titles. Lora: headings. Public Sans: everything
+   else, including small uppercase labels, buttons and navigation. */
+body .page-hero h1,body .trip-header h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;}
+body footer,body footer p{font-family:'Public Sans',Arial,sans-serif;font-weight:600;letter-spacing:2.5px;}
+
+/* ================= Page headers =================
+   One style for every inner page: centred, a photo chosen per page
+   (set by hero-gallery.js as --hero-photo) under a green overlay. */
+body .page-hero{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;min-height:clamp(190px,28vw,280px);padding:3rem 1.5rem 2.6rem;
+  background-color:var(--green-dark,#16291d);
+  background-image:linear-gradient(180deg,rgba(14,28,20,0.62) 0%,rgba(14,28,20,0.55) 45%,rgba(14,28,20,0.85) 100%),var(--hero-photo,none);
+  background-size:cover;background-position:var(--hero-focus,center 55%);
+  border-bottom:1px solid rgba(201,168,76,0.25);}
+body .page-hero .page-hero-inner{max-width:none;margin:0;text-align:center;}
+body .page-hero .page-eyebrow{font-family:'Public Sans',Arial,sans-serif;font-weight:600;font-size:0.68rem;letter-spacing:4px;
+  text-transform:uppercase;color:var(--gold,#c9a84c);margin-bottom:0.6rem;text-shadow:0 1px 10px rgba(0,0,0,0.4);}
+body .page-hero h1{font-size:clamp(2.4rem,8vw,3.4rem);line-height:1.05;color:#fff;letter-spacing:0.5px;margin:0;
+  text-shadow:0 2px 18px rgba(0,0,0,0.45);}
+body .page-hero p{color:rgba(255,255,255,0.75);}
+/* The old "Back to …" link is covered by the bottom bar on phones and the inline links on wide screens. */
+@media (max-width:640px),(min-width:1100px){body > nav .nav-back{display:none !important;}}

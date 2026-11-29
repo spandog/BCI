@@ -21,11 +21,10 @@
     'competitions.html':'images/photo2.webp',
     'payment.html':'images/hotel1.webp',
     'scoring_rules.html':'images/course1.webp',
-    'birdies.html':'images/photo6.jpeg',
     'upload.html':'images/photo1.jpeg'
   };
   // Where to focus each photo when it's cropped into a wide header.
-  var FOCUS={'editions.html':'center 35%','players.html':'center 42%','birdies.html':'center 40%','upload.html':'center 35%'};
+  var FOCUS={'editions.html':'center 35%','players.html':'center 42%','upload.html':'center 35%'};
 
   var hero=document.querySelector('.page-hero, .hero');
   if(!hero||hero.hasAttribute('data-slideshow'))return;

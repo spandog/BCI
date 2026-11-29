@@ -1212,23 +1212,23 @@
      photos from the players page's admin panel are merged in below once
      fetched, so an updated photo shows here too, not just there. */
   var PLAYER_PHOTOS={
-    'James Baber':'images/players/james-baber-face.jpg',
-    'Kane Bailey':'images/players/kane-bailey-face.jpg',
-    'Mark Brackenridge':'images/players/mark-brackenridge-face.jpg',
-    'Tony Bryant':'images/players/tony-bryant-face.jpg',
-    'Aaron Davies':'images/players/aaron-davies-face.jpg',
-    'Will Dodgson':'images/players/will-dodgson-face.jpg',
-    'Matt Higgins':'images/players/matt-higgins-face.jpg',
-    'Brian Hinojosa':'images/players/brian-hinojosa-face.jpg',
-    'Rich Horsley':'images/players/rich-horsley-face.jpg',
-    'Ted Keeling':'images/players/ted-keeling-face.jpg',
-    'Louis Kelly':'images/players/louis-kelly-face.jpg',
-    'Sean Mongan':'images/players/sean-mongan-face.jpg',
-    'Dan Simkin':'images/players/dan-simkin-face.jpg',
-    'Jack Taggart':'images/players/jack-taggart-face.jpg',
-    'Alex Tinawi':'images/players/alex-tinawi-face.jpg',
-    'Matt Wreford':'images/players/matt-wreford-face.jpg',
-    'Oscar Hinojosa':'images/players/oscar-hinojosa-face.jpg'
+    'James Baber':'images/players/james-baber-face.webp',
+    'Kane Bailey':'images/players/kane-bailey-face.webp',
+    'Mark Brackenridge':'images/players/mark-brackenridge-face.webp',
+    'Tony Bryant':'images/players/tony-bryant-face.webp',
+    'Aaron Davies':'images/players/aaron-davies-face.webp',
+    'Will Dodgson':'images/players/will-dodgson-face.webp',
+    'Matt Higgins':'images/players/matt-higgins-face.webp',
+    'Brian Hinojosa':'images/players/brian-hinojosa-face.webp',
+    'Rich Horsley':'images/players/rich-horsley-face.webp',
+    'Ted Keeling':'images/players/ted-keeling-face.webp',
+    'Louis Kelly':'images/players/louis-kelly-face.webp',
+    'Sean Mongan':'images/players/sean-mongan-face.webp',
+    'Dan Simkin':'images/players/dan-simkin-face.webp',
+    'Jack Taggart':'images/players/jack-taggart-face.webp',
+    'Alex Tinawi':'images/players/alex-tinawi-face.webp',
+    'Matt Wreford':'images/players/matt-wreford-face.webp',
+    'Oscar Hinojosa':'images/players/oscar-hinojosa-face.webp'
   };
   if(sb){
     sb.from('bci_player_photos').select('player_name,photo_url').then(function(res){

@@ -219,6 +219,36 @@
     },{passive:true});
   })();
 
+  /* ---------- top navigation: inline links on wide screens, current page marked ---------- */
+  (function siteNav(){
+    var nav=document.querySelector('body > nav');
+    var dd=document.getElementById('dropdown');
+    var path=(location.pathname.split('/').pop())||'index.html';
+    if(dd){
+      [].forEach.call(dd.querySelectorAll('a'),function(a){
+        if(a.getAttribute('href')===path){a.classList.add('active');a.setAttribute('aria-current','page');}
+      });
+    }
+    if(!nav||!dd)return;
+    var LINKS=[
+      ['leaderboard.html','Leaderboard'],['2027.html','Algarve 2027'],['players.html','Players'],
+      ['editions.html','Results'],['stats.html','Stats'],['competitions.html','Competitions'],
+      ['gallery.html','Gallery'],['kit.html','Shop']
+    ];
+    var box=document.createElement('div');
+    box.className='bci-navlinks';
+    box.setAttribute('role','navigation');
+    box.setAttribute('aria-label','Main');
+    box.innerHTML=LINKS.map(function(l){
+      var on=l[0]===path;
+      return '<a href="'+l[0]+'"'+(on?' class="active" aria-current="page"':'')+'>'+l[1]+'</a>';
+    }).join('');
+    var menuWrap=document.getElementById('menu-btn');
+    menuWrap=menuWrap?menuWrap.parentNode:null;
+    if(menuWrap&&menuWrap.parentNode===nav)nav.insertBefore(box,menuWrap);
+    else nav.appendChild(box);
+  })();
+
   /* ---------- bottom tab bar, mobile only ---------- */
   (function bottomNav(){
     var path=(location.pathname.split('/').pop())||'index.html';
@@ -227,6 +257,10 @@
         icon:'<path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-6h4v6h3a1 1 0 0 0 1-1v-9"/>'},
       {href:'leaderboard.html',label:'Scores',match:['leaderboard.html'],
         icon:'<path d="M12 17.5V3.5l7 3.3-7 3.3"/><path d="M4.5 20.5c1.8-1.2 4.4-1.9 7.5-1.9s5.7.7 7.5 1.9"/>'},
+      {href:'2027.html',label:'2027',match:['2027.html'],
+        icon:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.4 2.6 3.7 5.6 3.7 9s-1.3 6.4-3.7 9c-2.4-2.6-3.7-5.6-3.7-9S9.6 5.6 12 3z"/>'},
+      {href:'players.html',label:'Players',match:['players.html'],
+        icon:'<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>'},
       {href:'gallery.html',label:'Gallery',match:['gallery.html'],
         icon:'<path d="M3 8.5a2 2 0 0 1 2-2h2.2L8.8 4.5h6.4L16.8 6.5H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8.5z"/><circle cx="12" cy="12.5" r="3.4"/>'},
       {href:'kit.html',label:'Shop',match:['kit.html'],
@@ -236,7 +270,7 @@
     nav.id='bci-bottomnav';
     nav.innerHTML=tabs.map(function(t){
       var active=t.match.indexOf(path)!==-1;
-      return '<a href="'+t.href+'"'+(active?' class="active"':'')+'>'+
+      return '<a href="'+t.href+'"'+(active?' class="active" aria-current="page"':'')+'>'+
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" '+
         'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+t.icon+'</svg>'+
         '<span>'+t.label+'</span></a>';

@@ -1355,23 +1355,31 @@
   var lastMatchSignatures={};
   function renderMatches(){
     var list=dayMatches();
-    var changedIds=[];
+    var changes=[];
     list.forEach(function(m){
       var c=calc(m);
       var sig=c.status+'|'+c.leader+'|'+c.score+'|'+c.thru;
-      if(lastMatchSignatures[m.id]!==undefined&&lastMatchSignatures[m.id]!==sig){
-        changedIds.push(m.id);
+      var prevSig=lastMatchSignatures[m.id];
+      if(prevSig!==undefined&&prevSig!==sig){
+        var prev=prevSig.split('|');
+        // What kind of change: a match just finishing flips its row over,
+        // a new leader washes the row in that team's colour, anything else
+        // gets the usual gold flash.
+        var kind='row-changed-flash';
+        if(c.status==='final'&&prev[0]!=='final')kind='row-just-final';
+        else if(c.leader!==prev[1]&&(c.leader==='baber'||c.leader==='weff'))kind='row-lead-'+c.leader;
+        changes.push({id:m.id,kind:kind});
       }
       lastMatchSignatures[m.id]=sig;
     });
     renderSummaryTable();
-    if(changedIds.length&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-      changedIds.forEach(function(id){
-        var row=document.querySelector('.summary-row[data-id="'+id+'"]');
+    if(changes.length&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      changes.forEach(function(ch){
+        var row=document.querySelector('.summary-row[data-id="'+ch.id+'"]');
         if(row){
-          row.classList.remove('row-changed-flash');
+          row.classList.remove('row-changed-flash','row-just-final','row-lead-baber','row-lead-weff');
           void row.offsetWidth;
-          row.classList.add('row-changed-flash');
+          row.classList.add(ch.kind);
         }
       });
     }

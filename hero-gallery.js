@@ -15,7 +15,8 @@
   var FOLDERS=['algarve-2027','marbella-2026'];
 
   var hero=document.querySelector('.page-hero, .hero');
-  if(!hero)return;
+  // The homepage runs its own slideshow of chosen photos.
+  if(!hero||hero.hasAttribute('data-slideshow'))return;
 
   function listFolder(folder){
     return fetch(SB_URL+'/storage/v1/object/list/'+BUCKET,{

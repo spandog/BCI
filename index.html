@@ -61,19 +61,71 @@
   .dropdown a.live{color:var(--gold-light);}
   .dropdown a .d-icon{width:18px;height:18px;color:var(--gold);flex-shrink:0;}
   .dropdown a.live .d-icon{color:var(--gold-light);}
-  .hero{background-color:var(--green-dark);background-image:linear-gradient(rgba(22,41,29,0.82),rgba(22,41,29,0.88)),url('BCI_club_pic.jpg');background-size:cover;background-position:center center;background-repeat:no-repeat;color:white;text-align:center;padding:5rem 1.5rem 4rem;position:relative;overflow:hidden;}
+  .hero{background-color:var(--green-dark);color:white;text-align:center;padding:4.5rem 1.5rem 3.5rem;position:relative;overflow:hidden;
+    min-height:clamp(480px,74vh,700px);display:flex;align-items:center;justify-content:center;}
+  .hero-slides{position:absolute;inset:0;z-index:0;}
+  .hero-slide{position:absolute;inset:0;background-size:cover;background-position:center 58%;opacity:0;
+    transition:opacity 1.8s ease;transform-origin:50% 55%;will-change:opacity,transform;}
+  .hero-slide.is-active{opacity:1;animation:hero-drift 16s ease-out both;}
+  .hero-slide.is-leaving{opacity:0;animation:hero-drift 16s ease-out both;}
+  @keyframes hero-drift{from{transform:scale(1.02);}to{transform:scale(1.12);}}
+  .hero-slides::after{content:'';position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;
+    background:linear-gradient(160deg,rgba(221,194,126,0.45) 0%,rgba(201,168,76,0.12) 45%,rgba(22,41,29,0.6) 100%);}
+  .hero::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;mix-blend-mode:normal;
+    background:radial-gradient(ellipse 70% 55% at 50% 52%,rgba(12,26,19,0.45) 0%,rgba(12,26,19,0) 100%),
+      linear-gradient(180deg,rgba(16,33,26,0.6) 0%,rgba(16,33,26,0.55) 40%,rgba(16,33,26,0.7) 75%,rgba(16,33,26,0.95) 100%);}
   .hero-inner{position:relative;z-index:1;}
+  .hero h1,.hero-eyebrow,.hero-location{text-shadow:0 2px 18px rgba(0,0,0,0.45);}
+  @media(prefers-reduced-motion:reduce){.hero-slide.is-active,.hero-slide.is-leaving{animation:none;}.hero-slide{transition:none;}}
   .hero-eyebrow{font-family:var(--serif-body);font-size:0.72rem;letter-spacing:3px;color:var(--gold);margin-bottom:1.1rem;text-transform:uppercase;font-weight:600;}
   .hero h1{font-family:var(--serif-display);font-size:clamp(2.4rem,9vw,4.25rem);color:white;letter-spacing:0.5px;font-weight:700;line-height:1.05;margin-bottom:0.4rem;}
   .hero h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;}
   .hero h1 span{color:var(--gold);}
-  .countdown-wrap{display:inline-flex;flex-direction:column;align-items:center;gap:0.6rem;margin-top:1.75rem;}
-  .countdown-line{font-family:var(--serif-display);font-size:1.15rem;letter-spacing:1.5px;color:var(--gold-light);font-weight:600;}
-  .hero-location{font-family:var(--serif-body);font-size:0.76rem;letter-spacing:2px;color:rgba(255,255,255,0.4);margin-top:0.5rem;text-transform:uppercase;}
-  .section{max-width:600px;margin:0 auto;padding:2.4rem 1.5rem;}
+  .countdown-wrap{display:inline-flex;flex-direction:column;align-items:center;gap:0.9rem;margin-top:2rem;}
+  .cd{display:flex;align-items:flex-start;gap:clamp(0.35rem,2vw,0.8rem);}
+  .cd-unit{display:flex;flex-direction:column;align-items:center;min-width:clamp(62px,17vw,92px);padding:0.75rem 0.4rem 0.6rem;
+    background:rgba(10,20,15,0.45);border:1px solid rgba(201,168,76,0.35);border-radius:10px;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
+  .cd-num{display:block;font-family:var(--serif-display);font-weight:700;font-size:clamp(1.9rem,8.5vw,3.1rem);line-height:1;
+    color:var(--gold-light);font-variant-numeric:tabular-nums lining-nums;overflow:hidden;}
+  .cd-num.tick{animation:cd-roll 0.5s cubic-bezier(0.16,1,0.3,1);}
+  @keyframes cd-roll{from{transform:translateY(-45%);opacity:0;}to{transform:translateY(0);opacity:1;}}
+  .cd-lab{font-family:var(--serif-body);font-size:0.6rem;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,0.65);margin-top:0.45rem;}
+  .cd-sep{font-family:var(--serif-display);font-size:clamp(1.4rem,5vw,2rem);color:rgba(201,168,76,0.6);padding-top:0.7rem;}
+  .cd-done{font-family:var(--serif-display);font-size:1.5rem;letter-spacing:2px;color:var(--gold-light);}
+  @media(max-width:380px){.cd-sep{display:none;}}
+  @media(prefers-reduced-motion:reduce){.cd-num.tick{animation:none;}}
+  .hero-location{font-family:var(--serif-body);font-size:0.76rem;letter-spacing:2px;color:rgba(255,255,255,0.75);text-transform:uppercase;}
+  .section{width:100%;max-width:600px;margin:0 auto;padding:2.4rem 1.5rem;}
   .section-title{font-family:var(--serif-display);font-weight:600;font-size:0.72rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:1.1rem;text-align:center;}
   body .section-title::after{margin-left:auto;margin-right:auto;}
   .link-list{border-top:none;}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;}
+  .tile{position:relative;display:block;overflow:hidden;border-radius:12px;aspect-ratio:1/1.05;background:var(--green-dark);
+    text-decoration:none;color:#fff;isolation:isolate;box-shadow:0 1px 2px rgba(22,41,29,0.12);
+    opacity:0;transform:translateY(14px);transition:opacity 0.7s ease,transform 0.7s cubic-bezier(0.16,1,0.3,1),box-shadow 0.3s;}
+  .tile.in{opacity:1;transform:none;}
+  .tile--wide,.tile--wide-sm{grid-column:span 2;aspect-ratio:2/1;}
+  .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 0.9s cubic-bezier(0.16,1,0.3,1);}
+  .tile::after{content:'';position:absolute;inset:0;z-index:-1;
+    background:linear-gradient(180deg,rgba(16,33,26,0.05) 30%,rgba(16,33,26,0.55) 62%,rgba(16,33,26,0.92) 100%);transition:background 0.3s;}
+  .tile-text{position:absolute;left:0.9rem;right:2.2rem;bottom:0.8rem;display:flex;flex-direction:column;gap:0.2rem;}
+  .tile-title{font-family:var(--serif-display);font-weight:700;font-size:1.12rem;line-height:1.15;text-shadow:0 1px 10px rgba(0,0,0,0.4);}
+  .tile-sub{font-family:var(--serif-body);font-size:0.72rem;line-height:1.35;color:rgba(255,255,255,0.8);}
+  .tile-arrow{position:absolute;right:0.85rem;bottom:0.75rem;color:var(--gold);font-family:'Cormorant Garamond',Georgia,serif;font-size:1.3rem;transition:transform 0.3s;}
+  .tile:hover img,.tile:focus-visible img{transform:scale(1.07);}
+  .tile:hover .tile-arrow{transform:translateX(4px);}
+  .tile:hover{box-shadow:0 10px 28px rgba(22,41,29,0.22);}
+  .tile:active{transform:scale(0.985);}
+  @media(min-width:860px){
+    .tiles{grid-template-columns:repeat(3,1fr);gap:1rem;}
+    .tile{aspect-ratio:4/3;}
+    .tile--wide{grid-column:span 2;aspect-ratio:auto;}
+    .tile--wide-sm{grid-column:auto;aspect-ratio:4/3;}
+    .tile-title{font-size:1.3rem;}
+    .tile-sub{font-size:0.8rem;}
+  }
+  @media(prefers-reduced-motion:reduce){.tile{opacity:1;transform:none;transition:none;}.tile img{transition:none;}}
   @media(min-width:860px){
     .section{max-width:1000px;}
     .link-list{display:grid;grid-template-columns:1fr 1fr;column-gap:4rem;border-top:none;}
@@ -295,15 +347,27 @@
   </div>
 </nav>
 
-<div class="hero">
+<div class="hero" data-slideshow>
+  <div class="hero-slides" aria-hidden="true">
+    <div class="hero-slide is-active" style="background-image:url('images/home/hero-1.webp')"></div>
+    <div class="hero-slide" data-src="images/home/hero-2.webp"></div>
+    <div class="hero-slide" data-src="images/home/hero-3.webp"></div>
+    <div class="hero-slide" data-src="images/home/hero-4.webp"></div>
+  </div>
   <div class="hero-inner">
     <div class="hero-eyebrow">Algarve &middot; 2027</div>
     <h1>Book Club<br><span>Invitational</span></h1>
     <div class="countdown-wrap">
-      <div class="countdown-line" id="countdown">
-        <span id="cd-days">--</span>d &middot; <span id="cd-hrs">--</span>h &middot; <span id="cd-min">--</span>m &middot; <span id="cd-sec">--</span>s
+      <div class="cd" id="countdown" role="timer" aria-label="Countdown to the 2027 BCI">
+        <div class="cd-unit"><span class="cd-num" id="cd-days">--</span><span class="cd-lab">Days</span></div>
+        <span class="cd-sep" aria-hidden="true">:</span>
+        <div class="cd-unit"><span class="cd-num" id="cd-hrs">--</span><span class="cd-lab">Hours</span></div>
+        <span class="cd-sep" aria-hidden="true">:</span>
+        <div class="cd-unit"><span class="cd-num" id="cd-min">--</span><span class="cd-lab">Mins</span></div>
+        <span class="cd-sep" aria-hidden="true">:</span>
+        <div class="cd-unit"><span class="cd-num" id="cd-sec">--</span><span class="cd-lab">Secs</span></div>
       </div>
-      <div class="hero-location">Algarve, Portugal &nbsp;&middot;&nbsp; April 2027</div>
+      <div class="hero-location" id="hero-location">Algarve, Portugal &nbsp;&middot;&nbsp; 23 to 25 April 2027</div>
     </div>
   </div>
 </div>
@@ -314,40 +378,50 @@
   <span class="ls-detail" id="ls-detail"></span>
 </a>
 
+<div data-rivalry></div>
+
 <div class="section">
   <div class="section-title">Explore</div>
-  <div class="link-list">
-    <a href="leaderboard.html" class="link-row">
-      <span><span class="link-row-title">Leaderboard</span><span class="link-row-sub">Live Ryder Cup scoring, match by match</span></span>
-      <span class="link-row-arrow">&rarr;</span>
+  <div class="tiles">
+    <a href="leaderboard.html" class="tile tile--wide">
+      <img src="images/home/tile-leaderboard.webp" alt="" loading="lazy" decoding="async">
+      <span class="tile-text"><span class="tile-title">Leaderboard</span><span class="tile-sub">Live Ryder Cup scoring, match by match</span></span>
+      <span class="tile-arrow" aria-hidden="true">&rarr;</span>
     </a>
-    <a href="2027.html" class="link-row">
-      <span><span class="link-row-title">Algarve &middot; 2027</span><span class="link-row-sub">Courses, itinerary and your trip balance</span></span>
-      <span class="link-row-arrow">&rarr;</span>
+    <a href="2027.html" class="tile ">
+      <img src="images/home/tile-algarve.webp" alt="" loading="lazy" decoding="async">
+      <span class="tile-text"><span class="tile-title">Algarve &middot; 2027</span><span class="tile-sub">Courses, itinerary and your trip balance</span></span>
+      <span class="tile-arrow" aria-hidden="true">&rarr;</span>
     </a>
-    <a href="players.html" class="link-row">
-      <span><span class="link-row-title">Players</span><span class="link-row-sub">The field, handicaps and team history</span></span>
-      <span class="link-row-arrow">&rarr;</span>
+    <a href="players.html" class="tile ">
+      <img src="images/home/tile-players.webp" alt="" loading="lazy" decoding="async">
+      <span class="tile-text"><span class="tile-title">Players</span><span class="tile-sub">The field, handicaps and team history</span></span>
+      <span class="tile-arrow" aria-hidden="true">&rarr;</span>
     </a>
-    <a href="editions.html" class="link-row">
-      <span><span class="link-row-title">Results</span><span class="link-row-sub">Every edition and who lifted the trophy</span></span>
-      <span class="link-row-arrow">&rarr;</span>
+    <a href="editions.html" class="tile ">
+      <img src="images/home/tile-results.webp" alt="" loading="lazy" decoding="async">
+      <span class="tile-text"><span class="tile-title">Results</span><span class="tile-sub">Every edition and who lifted the trophy</span></span>
+      <span class="tile-arrow" aria-hidden="true">&rarr;</span>
     </a>
-    <a href="stats.html" class="link-row">
-      <span><span class="link-row-title">Stats</span><span class="link-row-sub">Records, points and side competitions</span></span>
-      <span class="link-row-arrow">&rarr;</span>
+    <a href="stats.html" class="tile ">
+      <img src="images/home/tile-stats.webp" alt="" loading="lazy" decoding="async">
+      <span class="tile-text"><span class="tile-title">Stats</span><span class="tile-sub">Records, points and side competitions</span></span>
+      <span class="tile-arrow" aria-hidden="true">&rarr;</span>
     </a>
-    <a href="competitions.html" class="link-row">
-      <span><span class="link-row-title">Competitions</span><span class="link-row-sub">Longest drive, nearest the pin and more</span></span>
-      <span class="link-row-arrow">&rarr;</span>
+    <a href="competitions.html" class="tile ">
+      <img src="images/home/tile-competitions.webp" alt="" loading="lazy" decoding="async">
+      <span class="tile-text"><span class="tile-title">Competitions</span><span class="tile-sub">Longest drive, nearest the pin and more</span></span>
+      <span class="tile-arrow" aria-hidden="true">&rarr;</span>
     </a>
-    <a href="gallery.html" class="link-row">
-      <span><span class="link-row-title">Gallery</span><span class="link-row-sub">Photos from every trip</span></span>
-      <span class="link-row-arrow">&rarr;</span>
+    <a href="gallery.html" class="tile ">
+      <img src="images/home/tile-gallery.webp" alt="" loading="lazy" decoding="async">
+      <span class="tile-text"><span class="tile-title">Gallery</span><span class="tile-sub">Photos from every trip</span></span>
+      <span class="tile-arrow" aria-hidden="true">&rarr;</span>
     </a>
-    <a href="kit.html" class="link-row">
-      <span><span class="link-row-title">BCI Shop</span><span class="link-row-sub">Polos, caps and gilets in team colours</span></span>
-      <span class="link-row-arrow">&rarr;</span>
+    <a href="kit.html" class="tile tile--wide-sm">
+      <img src="images/home/tile-shop.webp" alt="" loading="lazy" decoding="async">
+      <span class="tile-text"><span class="tile-title">BCI Shop</span><span class="tile-sub">Polos, caps and gilets in team colours</span></span>
+      <span class="tile-arrow" aria-hidden="true">&rarr;</span>
     </a>
   </div>
 </div>
@@ -384,22 +458,66 @@
     if(!e.target.closest('#menu-btn')&&!e.target.closest('#dropdown')){btn.classList.remove('open');dd.classList.remove('open');}
   });
 
+  /* Each number rolls in when it changes. In the final week the line
+     under the clock switches to the first tee time. */
+  const cdTarget=new Date('2027-04-23T08:00:00');
+  let cdTimer=null;
+  function setNum(id,val){
+    const el=document.getElementById(id);
+    if(!el||el.textContent===val)return;
+    el.textContent=val;
+    el.classList.remove('tick');void el.offsetWidth;el.classList.add('tick');
+  }
   function updateCountdown(){
-    const target=new Date('2027-04-23T08:00:00');
-    const now=new Date();
-    const diff=target-now;
-    if(diff<=0){document.getElementById('countdown').innerHTML='<p style="color:var(--gold);font-family:var(--serif-display);font-size:1.2rem;letter-spacing:2px;">Trip time!</p>';return;}
+    const diff=cdTarget-new Date();
+    if(diff<=0){
+      document.getElementById('countdown').outerHTML='<div class="cd-done">It\u2019s trip time</div>';
+      clearInterval(cdTimer);return;
+    }
     const d=Math.floor(diff/86400000);
     const h=Math.floor((diff%86400000)/3600000);
     const m=Math.floor((diff%3600000)/60000);
     const s=Math.floor((diff%60000)/1000);
-    document.getElementById('cd-days').textContent=d;
-    document.getElementById('cd-hrs').textContent=String(h).padStart(2,'0');
-    document.getElementById('cd-min').textContent=String(m).padStart(2,'0');
-    document.getElementById('cd-sec').textContent=String(s).padStart(2,'0');
+    setNum('cd-days',String(d));
+    setNum('cd-hrs',String(h).padStart(2,'0'));
+    setNum('cd-min',String(m).padStart(2,'0'));
+    setNum('cd-sec',String(s).padStart(2,'0'));
+    if(d<7)document.getElementById('hero-location').textContent='First tee \u00B7 Friday 23 April \u00B7 08:00';
   }
   updateCountdown();
-  setInterval(updateCountdown,1000);
+  cdTimer=setInterval(updateCountdown,1000);
+
+  /* Hero slideshow: crossfades between the photos every 7 seconds with a
+     slow drift. Each photo loads only when it's next up, and the show
+     stays on the first photo for anyone who prefers reduced motion. */
+  (function(){
+    const slides=[].slice.call(document.querySelectorAll('.hero-slide'));
+    if(slides.length<2)return;
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    let i=0;
+    function load(el){
+      return new Promise(function(res){
+        const src=el.getAttribute('data-src');
+        if(!src){res(true);return;}
+        const img=new Image();
+        img.onload=function(){el.style.backgroundImage='url("'+src+'")';el.removeAttribute('data-src');res(true);};
+        img.onerror=function(){res(false);};
+        img.src=src;
+      });
+    }
+    function next(){
+      if(document.hidden)return;
+      const cur=slides[i],nxt=slides[(i+1)%slides.length];
+      load(nxt).then(function(ok){
+        if(!ok){slides.splice(slides.indexOf(nxt),1);return;}
+        cur.classList.remove('is-active');cur.classList.add('is-leaving');
+        nxt.classList.remove('is-leaving');void nxt.offsetWidth;nxt.classList.add('is-active');
+        setTimeout(function(){cur.classList.remove('is-leaving');},1900);
+        i=slides.indexOf(nxt);
+      });
+    }
+    setInterval(next,7000);
+  })();
 
   /* ---------- live score strip (driven by the 2027 leaderboard) ---------- */
   const SB_URL='https://ccczckdewwlpofgjigdi.supabase.co';
@@ -475,6 +593,23 @@
   setInterval(refreshStrip,60000);
 })();
 </script>
+<script>
+(function(){
+  var tiles=document.querySelectorAll('.tile');
+  if(!('IntersectionObserver' in window)){tiles.forEach(function(t){t.classList.add('in');});return;}
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(!e.isIntersecting)return;
+      var t=e.target,idx=[].indexOf.call(tiles,t);
+      t.style.transitionDelay=((idx%3)*70)+'ms';
+      t.classList.add('in');io.unobserve(t);
+      setTimeout(function(){t.style.transitionDelay='';},1000);
+    });
+  },{threshold:0.15});
+  tiles.forEach(function(t){io.observe(t);});
+})();
+</script>
+<script src="rivalry.js"></script>
 <script src="hero-gallery.js"></script>
 <script src="live-tracker.js"></script>
 <script src="bci-features.js"></script>

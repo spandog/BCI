@@ -358,10 +358,10 @@
     var now=new Date();
 
     if(now<TRIP_START){
-      showBar();
-      document.getElementById('bt-status').textContent='';
-      renderTicker(['<span class="gold">SCORES WILL BE DISPLAYED HERE</span>']);
-      return; // nothing to poll for yet — no point hitting Supabase before the trip starts
+      // Nothing to show before the trip: keep the ticker hidden rather than
+      // showing a placeholder, and don't poll Supabase.
+      bar.classList.remove('visible');
+      return;
     }
 
     fetch(SB_URL+'/rest/v1/bci_matches?select='+SELECT,{

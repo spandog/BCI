@@ -107,6 +107,42 @@
   .fade-up{opacity:0;transform:translateY(20px);transition:opacity 0.5s cubic-bezier(0.16,1,0.3,1),transform 0.5s cubic-bezier(0.16,1,0.3,1);}
   .fade-up.visible{opacity:1;transform:translateY(0);}
 
+
+  /* ================= Data look: big figures and bar charts ================= */
+  .page{width:100%;}
+  .figs{display:grid;grid-template-columns:repeat(4,1fr);gap:0.75rem;margin-bottom:2.2rem;}
+  .fig{background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:1rem 1rem 0.9rem;position:relative;overflow:hidden;}
+  .fig::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);}
+  .fig.blue::before{background:#2f6fae;}.fig.green::before{background:#2f8a55;}
+  .fig b{display:block;font-family:var(--serif-display);font-weight:700;font-size:clamp(1.9rem,6vw,2.6rem);line-height:1;color:var(--green-dark);
+    font-variant-numeric:tabular-nums lining-nums;}
+  .fig.blue b{color:#245a8e;}.fig.green b{color:#246f44;}
+  .fig span{display:block;font-size:0.66rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-top:0.45rem;font-weight:600;}
+  @media(max-width:640px){.figs{grid-template-columns:repeat(2,1fr);}}
+  .chart{background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:0.6rem 1.1rem;}
+  .bar-row{display:grid;grid-template-columns:minmax(0,9.5rem) 1fr auto;align-items:center;gap:0.8rem;padding:0.55rem 0;border-bottom:1px solid #f0ede4;}
+  .bar-row:last-child{border-bottom:none;}
+  .bar-name{font-size:0.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bar-track{height:10px;border-radius:999px;background:#f0ede4;overflow:hidden;}
+  .bar-fill{height:100%;width:0;border-radius:999px;background:var(--gold);transition:width 1.1s cubic-bezier(0.16,1,0.3,1);}
+  .bar-fill.baber{background:linear-gradient(90deg,#2f6fae,#5b9bd5);}
+  .bar-fill.weff{background:linear-gradient(90deg,#2f8a55,#5fbf85);}
+  .bar-val{font-family:var(--serif-display);font-weight:700;font-size:1rem;min-width:2.2rem;text-align:right;font-variant-numeric:tabular-nums;}
+  .bar-val small{font-family:var(--serif-body);font-weight:400;font-size:0.65rem;color:var(--text-muted);margin-left:2px;}
+  .chart.drawn .bar-fill{width:var(--w);}
+  .rec-legend{display:flex;gap:1rem;font-size:0.72rem;color:var(--text-muted);margin:0 0 0.7rem;}
+  .rec-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:0.35rem;vertical-align:-1px;}
+  .pips{display:flex;gap:4px;}
+  .pip{width:22px;height:10px;border-radius:3px;background:#e4dfd3;transform:scaleX(0);transform-origin:left;transition:transform 0.5s cubic-bezier(0.16,1,0.3,1);}
+  .pip.w.baber{background:#2f6fae;}.pip.w.weff{background:#2f8a55;}
+  .pip.l{background:#e4dfd3;}
+  .chart.drawn .pip{transform:scaleX(1);}
+  .rec-tag{font-size:0.58rem;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:#8a7333;}
+  .split{display:flex;height:34px;border-radius:10px;overflow:hidden;margin-bottom:0.5rem;background:#f0ede4;}
+  .split div{display:flex;align-items:center;padding:0 0.7rem;color:#fff;font-weight:700;font-size:0.8rem;width:0;transition:width 1.1s cubic-bezier(0.16,1,0.3,1);white-space:nowrap;}
+  .split .b{background:#2f6fae;}.split .g{background:#2f8a55;justify-content:flex-end;margin-left:auto;}
+  .chart.drawn .split div{width:var(--w);}
+  @media(prefers-reduced-motion:reduce){.bar-fill,.pip,.split div{transition:none;}}
   footer{background:#141f26;color:rgba(255,255,255,0.25);text-align:center;padding:1.5rem;font-family:var(--serif-display);font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;}
   footer span{color:var(--gold);}  .side-comp-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r-md);padding:1rem 1.1rem;margin-bottom:0.7rem;display:flex;align-items:center;gap:0.9rem;}
   .side-comp-icon{width:34px;height:34px;flex-shrink:0;color:var(--gold);}
@@ -162,9 +198,11 @@
   </div>
 </div>
 
+<div data-rivalry></div>
+
 <div class="page">
 
-  <div class="stats-note">Built from real, hole-by-hole results as they're entered on the <strong>leaderboard</strong> — everything below is live and updates as matches are played. Marbella 2026 only has final results recorded, not hole-by-hole detail, so these stats are Algarve 2027 only. For overall career win/loss records spanning both trips, see the <a href="players.html" style="color:var(--green-dark);">players page</a>.</div>
+  <div class="stats-note">Algarve 2027 figures are built from the hole-by-hole results entered on the <strong>leaderboard</strong> and update as matches finish. Marbella 2026 only has final results, so it shows each player's record. Career records are on the <a href="players.html" style="color:var(--green-dark);">players page</a>.</div>
 
   <div id="stats-body">
     <div class="stat-loading">Crunching the numbers&hellip;</div>
@@ -175,6 +213,20 @@
     <div class="stat-section-sub">Logged on the day, on <a href="competitions.html" style="color:var(--green-dark);">competitions</a></div>
     <div id="side-comp-body">
       <div class="stat-loading">Loading&hellip;</div>
+    </div>
+  </div>
+
+  <div class="stat-section fade-up" id="marbella-section">
+    <div class="stat-section-title">Marbella 2026 in numbers</div>
+    <div class="stat-section-sub">Final results from the first BCI</div>
+    <div class="figs">
+      <div class="fig blue"><b>7</b><span>Blue points</span></div>
+      <div class="fig green"><b>5</b><span>Green points</span></div>
+      <div class="fig"><b>12</b><span>Matches</span></div>
+      <div class="fig"><b>4</b><span>Unbeaten players</span></div>
+    </div>
+    <div class="chart" id="marbella-chart">
+      <div class="rec-legend"><span><i style="background:#2f6fae"></i>Blue win</span><span><i style="background:#2f8a55"></i>Green win</span><span><i style="background:#e4dfd3"></i>Loss</span></div>
     </div>
   </div>
 
@@ -231,9 +283,39 @@
     return (n%1===0.5)?(whole===0?'\u00BD':whole+'\u00BD'):String(n);
   }
 
+
+  /* ---------- Marbella 2026 player records (from the players page) ---------- */
+  var MARBELLA=[
+    ['James Baber','baber',2,0],['Ted Keeling','baber',2,0],['Dan Simkin','baber',2,0],['Tony Bryant','weff',2,0],
+    ['Kane Bailey','baber',1,1],['Aaron Davies','baber',1,1],['Will Dodgson','baber',1,1],['Louis Kelly','baber',1,1],
+    ['Rich Horsley','weff',1,1],['Sean Mongan','weff',1,1],['Jack Taggart','weff',1,1],['Matt Wreford','weff',1,1],
+    ['Mark Brackenridge','baber',0,2],['Matt Higgins','weff',0,2],['Brian Hinojosa','weff',0,2],['Alex Tinawi','weff',0,2]
+  ];
+  (function(){
+    var c=document.getElementById('marbella-chart');
+    c.insertAdjacentHTML('beforeend',MARBELLA.map(function(r,i){
+      var pips='';
+      for(var k=0;k<r[2];k++)pips+='<span class="pip w '+r[1]+'" style="transition-delay:'+(i*40+k*80)+'ms"></span>';
+      for(var k2=0;k2<r[3];k2++)pips+='<span class="pip l" style="transition-delay:'+(i*40+(r[2]+k2)*80)+'ms"></span>';
+      return '<div class="bar-row"><span class="bar-name">'+esc(r[0])+'</span><span class="pips">'+pips+'</span>'+
+        '<span class="bar-val">'+r[2]+'&ndash;'+r[3]+(r[3]===0?' <span class="rec-tag">Unbeaten</span>':'')+'</span></div>';
+    }).join(''));
+    drawWhenVisible(c);
+  })();
+
+  /* Charts animate in the first time they scroll into view. */
+  function drawWhenVisible(el){
+    if(!('IntersectionObserver' in window)){el.classList.add('drawn');return;}
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){el.classList.add('drawn');io.disconnect();}});},{threshold:0.2});
+    io.observe(el);
+  }
+
   function computeStats(matches){
     var finals=matches.filter(function(m){return m.status==='final';});
     var holesWon={};
+    var teamOf={};
+    var teamHoles={baber:0,weff:0};
+    var holesPlayed=0;
     var margins=[];
 
     finals.forEach(function(m){
@@ -248,6 +330,9 @@
         if(holes[i]==='b'){bHoles++;baberNames.forEach(function(n){holesWon[n]=(holesWon[n]||0)+1;});}
         else if(holes[i]==='w'){wHoles++;weffNames.forEach(function(n){holesWon[n]=(holesWon[n]||0)+1;});}
       }
+      baberNames.forEach(function(n){teamOf[n]='baber';});
+      weffNames.forEach(function(n){teamOf[n]='weff';});
+      teamHoles.baber+=bHoles;teamHoles.weff+=wHoles;holesPlayed+=holes.length;
 
       margins.push({
         match_no:m.match_no,day:m.day,
@@ -257,16 +342,19 @@
       });
     });
 
-    return {holesWon:holesWon,margins:margins.filter(function(m){return m.leader!=='tie';})};
+    return {holesWon:holesWon,teamOf:teamOf,teamHoles:teamHoles,holesPlayed:holesPlayed,finals:finals.length,total:matches.length,
+      margins:margins.filter(function(m){return m.leader!=='tie';})};
   }
 
+  var lastTeamOf={};
   function topList(obj,label,unit){
     var entries=Object.keys(obj).map(function(k){return {name:k,val:obj[k]};}).sort(function(a,b){return b.val-a.val;}).slice(0,5);
     if(!entries.length)return '<div class="empty-stat"><svg class="empty-illo" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="32" cy="54" rx="22" ry="4"/><line x1="32" y1="54" x2="32" y2="14" class="flag-part"/><path d="M32 14 48 20 32 26Z" class="flag-part" fill="currentColor"/><circle cx="46" cy="48" r="4"/></svg>No completed matches yet \u2014 check back once scoring is under way.</div>';
-    return '<div class="stat-list">'+entries.map(function(e,i){
-      return '<div class="stat-row"><span class="stat-rank">'+(i+1)+'</span>'
-        +'<span class="stat-name">'+esc(e.name)+'</span>'
-        +'<span class="stat-value" data-val="'+e.val+'">0<span class="unit">'+unit+'</span></span></div>';
+    var max=entries[0].val||1;
+    return '<div class="chart">'+entries.map(function(e){
+      return '<div class="bar-row"><span class="bar-name">'+esc(e.name)+'</span>'
+        +'<span class="bar-track"><span class="bar-fill '+(lastTeamOf[e.name]||'')+'" style="--w:'+(e.val/max*100)+'%;display:block"></span></span>'
+        +'<span class="bar-val">'+e.val+'<small>'+unit+'</small></span></div>';
     }).join('')+'</div>';
   }
 
@@ -297,12 +385,14 @@
   function renderMargins(margins){
     var sorted=margins.slice().sort(function(a,b){return b.margin-a.margin;}).slice(0,5);
     if(!sorted.length)return '<div class="empty-stat"><svg class="empty-illo" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="32" cy="54" rx="22" ry="4"/><line x1="32" y1="54" x2="32" y2="14" class="flag-part"/><path d="M32 14 48 20 32 26Z" class="flag-part" fill="currentColor"/><circle cx="46" cy="48" r="4"/></svg>No completed matches yet \u2014 check back once scoring is under way.</div>';
-    return sorted.map(function(m){
+    var max=sorted[0].margin||1;
+    return '<div class="chart">'+sorted.map(function(m){
       var winners=m.leader==='baber'?m.baber:m.weff;
       var losers=m.leader==='baber'?m.weff:m.baber;
-      return '<div class="margin-card"><span class="margin-teams">'+esc(winners)+' beat '+esc(losers)+'</span>'
-        +'<span class="margin-score">'+esc(m.score)+'</span></div>';
-    }).join('');
+      return '<div class="bar-row"><span class="bar-name" title="'+esc(winners)+' beat '+esc(losers)+'">'+esc(winners)+'</span>'
+        +'<span class="bar-track"><span class="bar-fill '+m.leader+'" style="--w:'+(m.margin/max*100)+'%;display:block"></span></span>'
+        +'<span class="bar-val">'+esc(m.score)+'</span></div>';
+    }).join('')+'</div>';
   }
 
   function renderSideComps(rows){
@@ -341,7 +431,28 @@
 
   function render(matches){
     var s=computeStats(matches);
+    lastTeamOf=s.teamOf;
     var html='';
+    // Before any 2027 match finishes, lead with Marbella and keep 2027 to one line.
+    if(!s.finals){
+      var mb=document.getElementById('marbella-section'),body=document.getElementById('stats-body');
+      body.parentNode.insertBefore(mb,body);
+      body.innerHTML='<div class="stat-section"><div class="stat-section-title">Algarve 2027</div>'
+        +'<div class="stat-section-sub">Holes won, biggest wins and team totals appear here once the first match finishes.</div></div>';
+      return;
+    }
+    var th=s.teamHoles.baber+s.teamHoles.weff;
+    html+='<div class="stat-section fade-up">'
+      +'<div class="stat-section-title">Algarve 2027 so far</div>'
+      +'<div class="stat-section-sub">Updates as matches finish</div>'
+      +'<div class="figs">'
+        +'<div class="fig"><b>'+s.finals+'</b><span>Matches complete</span></div>'
+        +'<div class="fig"><b>'+s.holesPlayed+'</b><span>Holes played</span></div>'
+        +'<div class="fig blue"><b>'+s.teamHoles.baber+'</b><span>Holes won by Blue</span></div>'
+        +'<div class="fig green"><b>'+s.teamHoles.weff+'</b><span>Holes won by Green</span></div>'
+      +'</div>'
+      +(th?'<div class="chart split-chart" style="padding:1rem 1.1rem"><div class="split"><div class="b" style="--w:'+(s.teamHoles.baber/th*100)+'%">Blue</div><div class="g" style="--w:'+(s.teamHoles.weff/th*100)+'%">Green</div></div><div class="stat-section-sub" style="margin:0">Share of holes won, halved holes left out</div></div>':'')
+    +'</div>';
 
     html+='<div class="stat-section fade-up">'
       +'<div class="stat-section-title">Most Holes Won</div>'
@@ -357,6 +468,7 @@
 
     document.getElementById('stats-body').innerHTML=html;
     animateStatNumbers(document.getElementById('stats-body'));
+    document.querySelectorAll('#stats-body .chart').forEach(drawWhenVisible);
     document.querySelectorAll('.fade-up').forEach(function(el){
       el.classList.add('visible');
       obs.observe(el);
@@ -381,5 +493,6 @@
 <script src="hero-gallery.js"></script>
 <script src="live-tracker.js"></script>
 <script src="bci-features.js"></script>
+<script src="rivalry.js"></script>
 </body>
 </html>

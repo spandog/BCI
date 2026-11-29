@@ -101,6 +101,81 @@
   .fade-up{opacity:0;transform:translateY(24px);transition:opacity 0.6s cubic-bezier(0.16,1,0.3,1),transform 0.6s cubic-bezier(0.16,1,0.3,1);}
   .fade-up.visible{opacity:1;transform:translateY(0);}
   .fade-up-delay-1{transition-delay:0.1s;}
+
+  /* ================= Trophy room ================= */
+  body.trophy-room{color:#fff;background:radial-gradient(ellipse 90% 40% at 50% 0%,rgba(201,168,76,0.12),transparent 70%) no-repeat,#0e1b14;}
+  body.trophy-room .page{width:100%;max-width:860px;}
+  .trophy-room .stat-banner{background:rgba(255,255,255,0.03);border-color:rgba(201,168,76,0.25);}
+  .trophy-room .stat-pill{border-color:rgba(201,168,76,0.18);}
+  .trophy-room .stat-pill .n{color:var(--gold-light);}
+  .trophy-room .stat-pill .l{color:rgba(255,255,255,0.55);}
+  .ed{border:1px solid rgba(201,168,76,0.3);border-radius:14px;overflow:hidden;background:#0b160f;
+    box-shadow:0 20px 50px rgba(0,0,0,0.35);margin-bottom:2rem;}
+  .ed-hero{position:relative;aspect-ratio:16/8;min-height:260px;display:flex;align-items:flex-end;padding:1.5rem;isolation:isolate;}
+  .ed-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 58%;z-index:-2;}
+  .ed-hero::after{content:'';position:absolute;inset:0;z-index:-1;
+    background:linear-gradient(180deg,rgba(11,22,15,0.15) 0%,rgba(11,22,15,0.35) 45%,rgba(11,22,15,0.96) 100%);}
+  .ed-year{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:clamp(3.4rem,13vw,5.5rem);line-height:0.85;color:var(--gold-light);
+    text-shadow:0 4px 24px rgba(0,0,0,0.5);}
+  .ed-place{font-family:var(--serif-display);font-weight:700;font-size:1.3rem;margin-top:0.35rem;}
+  .ed-region{font-size:0.7rem;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,0.7);margin-top:0.2rem;}
+  .ed-ribbon{position:absolute;top:1rem;right:1rem;display:inline-flex;align-items:center;gap:0.4rem;padding:0.4rem 0.8rem;border-radius:999px;
+    background:rgba(11,22,15,0.7);border:1px solid rgba(201,168,76,0.6);color:var(--gold-light);font-size:0.62rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
+  .ed-ribbon .icon{width:14px;height:14px;}
+  .ed-board{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:0.75rem;padding:1.5rem 1.25rem;
+    background:linear-gradient(180deg,#0b160f,#08110b);border-top:1px solid rgba(201,168,76,0.2);border-bottom:1px solid rgba(201,168,76,0.2);}
+  .ed-side{display:flex;flex-direction:column;gap:0.25rem;}
+  .ed-side.green{align-items:flex-end;text-align:right;}
+  .ed-team{font-size:0.72rem;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;}
+  .ed-side.blue .ed-team{color:#7db3e6;}.ed-side.green .ed-team{color:#79cf98;}
+  .ed-teamname{font-family:var(--serif-display);font-weight:700;font-size:1.05rem;}
+  .ed-cap{font-size:0.7rem;color:rgba(255,255,255,0.55);}
+  .ed-win{display:inline-flex;align-items:center;gap:0.3rem;margin-top:0.3rem;font-size:0.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700;}
+  .ed-win .icon{width:13px;height:13px;}
+  .ed-score{display:flex;align-items:center;gap:0.45rem;}
+  .flip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:clamp(48px,13vw,64px);height:clamp(62px,17vw,82px);
+    border-radius:8px;background:linear-gradient(180deg,#1b2a21 0 50%,#152219 50% 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,0.06),0 6px 14px rgba(0,0,0,0.4);
+    font-family:var(--serif-display);font-weight:700;font-size:clamp(2.2rem,8vw,3rem);color:#fff;font-variant-numeric:tabular-nums lining-nums;perspective:300px;}
+  .flip::after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,0.55);}
+  .flip.blue{color:#cfe3f6;box-shadow:inset 0 -3px 0 #2f6fae,0 6px 14px rgba(0,0,0,0.4);}
+  .flip.green{color:#d3f0de;box-shadow:inset 0 -3px 0 #2f8a55,0 6px 14px rgba(0,0,0,0.4);}
+  .flip span{display:inline-block;transform-origin:50% 50%;}
+  .ed.visible .flip span{animation:flip-in 0.9s cubic-bezier(0.16,1,0.3,1) both;}
+  .ed.visible .flip.green span{animation-delay:0.2s;}
+  @keyframes flip-in{0%{transform:rotateX(90deg);opacity:0;}60%{opacity:1;}100%{transform:rotateX(0);opacity:1;}}
+  .ed-dash{color:rgba(201,168,76,0.7);font-family:'Cormorant Garamond',Georgia,serif;font-size:1.6rem;}
+  .ed-format{text-align:center;font-size:0.72rem;color:rgba(255,255,255,0.55);padding:0.85rem 1.25rem 0;line-height:1.5;}
+  .ed-sheets{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:1.25rem;}
+  .sheet{border-radius:10px;overflow:hidden;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.06);}
+  .sheet-head{padding:0.65rem 0.9rem;font-size:0.68rem;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;}
+  .sheet.blue .sheet-head{background:linear-gradient(90deg,#2f6fae,#245a8e);}
+  .sheet.green .sheet-head{background:linear-gradient(90deg,#2f8a55,#246f44);}
+  .sheet ol{list-style:none;counter-reset:n;padding:0.35rem 0.9rem 0.6rem;}
+  .sheet li{counter-increment:n;display:flex;align-items:center;gap:0.55rem;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:0.86rem;color:rgba(255,255,255,0.88);}
+  .sheet li:last-child{border-bottom:none;}
+  .sheet li::before{content:counter(n);width:1.2rem;font-size:0.7rem;color:rgba(255,255,255,0.35);font-variant-numeric:tabular-nums;}
+  .badge{font-size:0.55rem;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--gold);color:#16291d;margin-left:auto;}
+  .badge.vc{background:transparent;color:var(--gold-light);border:1px solid rgba(201,168,76,0.6);}
+  .ed-courses{display:flex;gap:0.75rem;flex-wrap:wrap;padding:0 1.25rem 1.4rem;}
+  .ed-course{flex:1;min-width:200px;border:1px solid rgba(201,168,76,0.22);border-radius:8px;padding:0.7rem 0.9rem;}
+  .ed-course .d{display:block;font-size:0.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:2px;}
+  .ed-course .n{font-family:var(--serif-display);font-size:0.95rem;}
+  .ed-next{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.4rem 1.5rem;border:1px dashed rgba(201,168,76,0.5);
+    border-radius:14px;text-decoration:none;color:#fff;background:rgba(201,168,76,0.04);transition:background 0.25s,border-color 0.25s;}
+  .ed-next:hover{background:rgba(201,168,76,0.09);border-color:var(--gold);}
+  .ed-next-year{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:2.4rem;line-height:1;color:rgba(221,194,126,0.55);}
+  .ed-next-text{flex:1;}
+  .ed-next-title{font-family:var(--serif-display);font-weight:700;font-size:1.1rem;}
+  .ed-next-sub{font-size:0.78rem;color:rgba(255,255,255,0.6);margin-top:0.15rem;}
+  .ed-next-arrow{color:var(--gold);font-family:'Cormorant Garamond',Georgia,serif;font-size:1.5rem;}
+  @media(max-width:640px){
+    .ed-sheets{grid-template-columns:1fr;}
+    .ed-board{padding:1.25rem 0.9rem;gap:0.4rem;}
+    .ed-teamname{font-size:0.9rem;}
+    .ed-hero{aspect-ratio:4/3.4;}
+  }
+  @media(prefers-reduced-motion:reduce){.ed.visible .flip span{animation:none;}}
   footer{background:#141f26;color:rgba(255,255,255,0.25);text-align:center;padding:1.5rem;font-family:var(--serif-display);font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;}
   footer span{color:var(--gold);}
   @media(max-width:640px){
@@ -111,7 +186,7 @@
   }
 </style>
 </head>
-<body>
+<body class="trophy-room">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4.2a1 1 0 0 0-1 1.1c.2 1.9 1.6 3.2 3.8 3.3M17 6h2.8a1 1 0 0 1 1 1.1c-.2 1.9-1.6 3.2-3.8 3.3"/></symbol>
@@ -150,6 +225,8 @@
   <h1>Results</h1>
 </div>
 
+<div data-rivalry></div>
+
 <div class="page">
   <div class="stat-banner fade-up">
     <div class="stat-pill"><span class="n">1</span><span class="l">Edition</span></div>
@@ -157,55 +234,66 @@
     <div class="stat-pill"><span class="n">16</span><span class="l">Players</span></div>
     <div class="stat-pill"><span class="n">2</span><span class="l">Teams</span></div>
   </div>
-  <div class="edition-card fade-up fade-up-delay-1">
-    <div class="card-header">
-      <div class="card-header-left">
-        <div class="year">2026 &mdash; Marbella</div>
-        <div class="location">Costa del Sol, Spain</div>
-        <div class="format">Ryder Cup Format &nbsp;&middot;&nbsp; Pairs Matchplay (Day 1) &nbsp;&middot;&nbsp; Individual Matchplay (Day 2)</div>
-      </div>
-      <div class="card-trophy"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg></div>
-    </div>
-    <div class="result-banner">
-      <div class="result-team winner">
-        <div class="team-name">Team Baber</div>
-        <div class="captain">Captain: James Baber</div>
-        <div><span class="winner-badge">Winners</span></div>
-      </div>
-      <div class="result-score">
-        <div class="score-num">7&ndash;5</div>
-        <span class="result-vs">final score</span>
-      </div>
-      <div class="result-team">
-        <div class="team-name">Team Weff</div>
-        <div class="captain">Captain: Matt Wreford</div>
+  <article class="ed fade-up fade-up-delay-1" aria-label="2026 Marbella result">
+    <div class="ed-hero">
+      <img src="images/home/hero-1.webp" alt="The 2026 BCI players on the first tee in Marbella, Blue team on the left and Green on the right" loading="lazy">
+      <span class="ed-ribbon"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg>Blue win</span>
+      <div>
+        <div class="ed-year">2026</div>
+        <div class="ed-place">Marbella</div>
+        <div class="ed-region">Costa del Sol, Spain</div>
       </div>
     </div>
-    <div class="teams-grid">
-      <div class="team-col">
-        <div class="team-col-head"><h4>Team Baber</h4></div>
-        <ul class="player-list">
-          <li><span class="captain-badge">Captain</span> James Baber</li>
-          <li><span class="captain-badge" style="background:#4a7c59;">VC</span> Louis Kelly</li>
+    <div class="ed-board">
+      <div class="ed-side blue">
+        <span class="ed-team">Blue</span>
+        <span class="ed-teamname">Team Baber</span>
+        <span class="ed-cap">Captain James Baber</span>
+        <span class="ed-win"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg>Champions</span>
+      </div>
+      <div class="ed-score" aria-label="Final score 7 to 5">
+        <span class="flip blue"><span>7</span></span>
+        <span class="ed-dash" aria-hidden="true">&ndash;</span>
+        <span class="flip green"><span>5</span></span>
+      </div>
+      <div class="ed-side green">
+        <span class="ed-team">Green</span>
+        <span class="ed-teamname">Team Weff</span>
+        <span class="ed-cap">Captain Matt Wreford</span>
+      </div>
+    </div>
+    <div class="ed-format">Ryder Cup format &middot; Pairs matchplay on Day 1 &middot; Individual matchplay on Day 2</div>
+    <div class="ed-sheets">
+      <div class="sheet blue">
+        <div class="sheet-head">Team Baber</div>
+        <ol>
+          <li>James Baber<span class="badge">Captain</span></li>
+          <li>Louis Kelly<span class="badge vc">Vice</span></li>
           <li>Kane Bailey</li><li>Aaron Davies</li><li>Ted Keeling</li>
           <li>Mark Brackenridge</li><li>Dan Simkin</li><li>Will Dodgson</li>
-        </ul>
+        </ol>
       </div>
-      <div class="team-col">
-        <div class="team-col-head"><h4>Team Weff</h4></div>
-        <ul class="player-list">
-          <li><span class="captain-badge">Captain</span> Matt Wreford</li>
-          <li><span class="captain-badge" style="background:#4a7c59;">VC</span> Brian Hinojosa</li>
+      <div class="sheet green">
+        <div class="sheet-head">Team Weff</div>
+        <ol>
+          <li>Matt Wreford<span class="badge">Captain</span></li>
+          <li>Brian Hinojosa<span class="badge vc">Vice</span></li>
           <li>Alex Tinawi</li><li>Jack Taggart</li>
           <li>Tony Bryant</li><li>Rich Horsley</li><li>Sean Mongan</li><li>Matt Higgins</li>
-        </ul>
+        </ol>
       </div>
     </div>
-    <div class="courses-row">
-      <div class="course-tag"><span class="day">Day 1</span><span class="name">Marbella Golf &amp; Country Club</span></div>
-      <div class="course-tag"><span class="day">Day 2</span><span class="name">Santa Maria Golf Course</span></div>
+    <div class="ed-courses">
+      <div class="ed-course"><span class="d">Day 1</span><span class="n">Marbella Golf &amp; Country Club</span></div>
+      <div class="ed-course"><span class="d">Day 2</span><span class="n">Santa Maria Golf Course</span></div>
     </div>
-  </div>
+  </article>
+
+  <a href="2027.html" class="ed-next fade-up">
+    <span class="ed-next-year">2027</span>
+    <span class="ed-next-text"><span class="ed-next-title" style="display:block">Algarve, Portugal</span><span class="ed-next-sub" style="display:block">23 to 25 April &middot; Blue defend the trophy</span></span>
+    <span class="ed-next-arrow" aria-hidden="true">&rarr;</span>
+  </a>
 </div>
 
 <footer><p><span>Book Club Invitational</span></p></footer>
@@ -249,5 +337,6 @@
 <script src="hero-gallery.js"></script>
 <script src="live-tracker.js"></script>
 <script src="bci-features.js"></script>
+<script src="rivalry.js"></script>
 </body>
 </html>

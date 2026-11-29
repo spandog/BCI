@@ -172,6 +172,57 @@
   .conf-recap .cr-item{display:flex;justify-content:space-between;gap:0.75rem;font-size:0.85rem;padding:0.5rem 0;border-bottom:1px solid var(--border);}
   .conf-recap .cr-item:last-child{border-bottom:none;}
   .conf-recap .cr-item .cr-qty{color:var(--text-muted);flex-shrink:0;}
+
+  /* ================= Shop: clean retail look ================= */
+  body.shop{background:#fff;color:#111;}
+  body.shop .page-hero{background:#f3f1ec;border-bottom:1px solid #e6e2d8;padding:3rem 1.5rem 2.5rem;}
+  body.shop .page-hero::after{display:none;}
+  body.shop .page-eyebrow{color:#8a7333;}
+  body.shop .page-hero h1{color:#111;font-family:'Cormorant Garamond',Georgia,serif;}
+  body.shop .page-hero .shop-hero-sub{font-size:0.9rem;color:#555;margin-top:0.5rem;}
+  body.shop .page{width:100%;max-width:1120px;}
+  body.shop .shop-soon-banner{background:#111;border:none;border-radius:999px;padding:0.7rem 1.25rem;color:#fff;display:flex;flex-wrap:wrap;
+    align-items:center;justify-content:center;gap:0.3rem 0.6rem;}
+  body.shop .shop-soon-banner strong{color:#fff;font-family:var(--serif-body);font-weight:700;font-size:0.85rem;}
+  body.shop .shop-soon-banner p{color:rgba(255,255,255,0.7);margin:0;font-size:0.82rem;}
+  body.shop .kit-grid{gap:1.75rem 1.25rem;}
+  body.shop .kit-card{border:none;border-radius:0;background:transparent;overflow:visible;}
+  body.shop .kit-card.selected{box-shadow:none;}
+  body.shop .kit-img-wrap{height:auto;aspect-ratio:4/5;background:#f5f4f1;border-radius:14px;transition:background 0.3s;}
+  body.shop .kit-card:hover .kit-img-wrap{background:#eeece7;}
+  body.shop .kit-card.selected .kit-img-wrap{box-shadow:0 0 0 2px #111;}
+  body.shop .kit-photo{height:100%;object-fit:contain;padding:8%;mix-blend-mode:multiply;transition:transform 0.6s cubic-bezier(0.16,1,0.3,1);}
+  body.shop .kit-card:hover .kit-photo{transform:scale(1.05);}
+  body.shop .selected-tick{background:#111;color:#fff;}
+  body.shop .kit-info{padding:0.85rem 0.1rem 0.55rem;min-height:0;}
+  body.shop .kit-name{font-family:var(--serif-body);font-weight:600;font-size:0.98rem;letter-spacing:0;text-transform:none;color:#111;}
+  body.shop .kit-price{font-family:var(--serif-body);font-weight:500;font-size:0.95rem;color:#555;}
+  .kit-tag{display:inline-flex;align-items:center;gap:0.35rem;font-size:0.68rem;font-weight:600;color:#555;margin-top:0.35rem;}
+  .kit-tag::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--swatch,#ccc);box-shadow:inset 0 0 0 1px rgba(0,0,0,0.12);}
+  body.shop .size-wrap,body.shop .qty-wrap{padding-left:0.1rem;padding-right:0.1rem;}
+  body.shop .size-label,body.shop .qty-label{font-family:var(--serif-body);font-weight:600;letter-spacing:1px;color:#777;}
+  body.shop .size-btns{gap:6px;}
+  body.shop .size-btn{min-width:38px;height:34px;padding:0 10px;border-radius:999px;border-color:#ddd;font-family:var(--serif-body);font-weight:600;font-size:0.74rem;transition:all 0.15s;}
+  body.shop .size-btn:hover{border-color:#111;}
+  body.shop .size-btn.selected{background:#111;color:#fff;border-color:#111;}
+  body.shop .qty-btn{border-radius:50%;width:32px;height:32px;border-color:#ddd;}
+  body.shop .qty-btn:hover{border-color:#111;}
+  body.shop .qty-val{font-family:var(--serif-body);font-weight:600;}
+  body.shop .prizes-card{border:none;background:#f5f4f1;border-radius:14px;}
+  body.shop .prizes-title{font-family:var(--serif-body);font-weight:700;text-transform:none;letter-spacing:0;color:#111;}
+  body.shop .prizes-price{font-family:var(--serif-body);color:#111;}
+  body.shop .prizes-tag{background:#111;color:#fff;font-family:var(--serif-body);border-radius:999px;}
+  body.shop .prizes-icon{color:#8a7333;}
+  body.shop .order-section,body.shop .form-section,body.shop .confirmation{border:1px solid #e9e6df;border-radius:14px;box-shadow:none;}
+  body.shop .order-section h3,body.shop .form-section h3{font-family:var(--serif-body);font-weight:700;letter-spacing:0;text-transform:none;font-size:1.05rem;color:#111;border-bottom-color:#eee;}
+  body.shop .order-item .item-price,body.shop .order-total .total{font-family:var(--serif-body);color:#111;}
+  body.shop .order-total .label,body.shop .form-group label{font-family:var(--serif-body);font-weight:600;letter-spacing:1px;}
+  body.shop .form-group input,body.shop .form-group textarea{border-radius:10px;border-color:#ddd;}
+  body.shop .form-group input:focus,body.shop .form-group textarea:focus{border-color:#111;}
+  body.shop .submit-btn{background:#111;color:#fff;border-radius:999px;font-family:var(--serif-body);font-weight:700;letter-spacing:1.5px;}
+  body.shop .submit-btn:hover{background:#333;}
+  @media(max-width:768px){body.shop .kit-grid{gap:1.5rem 0.9rem;}}
+  @media(prefers-reduced-motion:reduce){body.shop .kit-photo{transition:none;}body.shop .kit-card:hover .kit-photo{transform:none;}}
   footer{background:#141f26;color:rgba(255,255,255,0.25);text-align:center;padding:1.5rem;font-family:var(--serif-display);font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;}
   footer span{color:var(--gold);}
   @media(max-width:768px){
@@ -182,7 +233,7 @@
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 </head>
-<body>
+<body class="shop">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -229,6 +280,7 @@
 <div class="page-hero">
   <div class="page-eyebrow">Algarve · 2027</div>
   <h1>BCI Shop</h1>
+  <p class="shop-hero-sub">Team kit for the Algarve, in Blue and Green</p>
 </div>
 
 <div class="page">
@@ -243,7 +295,7 @@
         <img class="kit-photo bci-fade" src="images/blue_polo.webp" alt="Blue Polo" onclick="openLightbox(this.src,this.alt)" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
         <div class="kit-img-placeholder" style="display:none;"><svg class="icon kit-ph-icon" aria-hidden="true"><use href="#i-shirt"/></svg><div class="coming">Image coming soon</div></div>
       </div>
-      <div class="kit-info"><div class="kit-name">Polo — Blue</div><div class="kit-price">£55.00</div></div>
+      <div class="kit-info"><div class="kit-name">Polo — Blue</div><div class="kit-price">£55.00</div><span class="kit-tag" style="--swatch:#1b2a5e">Blue team</span></div>
       <div class="size-wrap">
         <span class="size-label">Size</span>
         <div class="size-btns" id="sizes-baber_polo">
@@ -269,7 +321,7 @@
         <img class="kit-photo bci-fade" src="images/green_polo.webp" alt="Green Polo" onclick="openLightbox(this.src,this.alt)" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
         <div class="kit-img-placeholder" style="display:none;"><svg class="icon kit-ph-icon" aria-hidden="true"><use href="#i-shirt"/></svg><div class="coming">Image coming soon</div></div>
       </div>
-      <div class="kit-info"><div class="kit-name">Polo — Green</div><div class="kit-price">£55.00</div></div>
+      <div class="kit-info"><div class="kit-name">Polo — Green</div><div class="kit-price">£55.00</div><span class="kit-tag" style="--swatch:#9fd65a">Green team</span></div>
       <div class="size-wrap">
         <span class="size-label">Size</span>
         <div class="size-btns" id="sizes-weff_polo">
@@ -295,7 +347,7 @@
         <img class="kit-photo bci-fade" src="images/hat.webp" alt="Cap" onclick="openLightbox(this.src,this.alt)" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
         <div class="kit-img-placeholder" style="display:none;"><svg class="icon kit-ph-icon" aria-hidden="true"><use href="#i-cap"/></svg><div class="coming">Image coming soon</div></div>
       </div>
-      <div class="kit-info"><div class="kit-name">Cap</div><div class="kit-price">£25.00</div></div>
+      <div class="kit-info"><div class="kit-name">Cap</div><div class="kit-price">£25.00</div><span class="kit-tag" style="--swatch:#f2f2f2">One colour, both teams</span></div>
       <div class="size-wrap">
         <span class="size-label">Size</span>
         <div class="size-btns" id="sizes-cap">
@@ -321,7 +373,7 @@
         <img class="kit-photo bci-fade" src="images/jumper.webp" alt="Gilet" onclick="openLightbox(this.src,this.alt)" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
         <div class="kit-img-placeholder" style="display:none;"><svg class="icon kit-ph-icon" aria-hidden="true"><use href="#i-jumper"/></svg><div class="coming">Image coming soon</div></div>
       </div>
-      <div class="kit-info"><div class="kit-name">Gilet</div><div class="kit-price">£60.00</div></div>
+      <div class="kit-info"><div class="kit-name">Gilet</div><div class="kit-price">£60.00</div><span class="kit-tag" style="--swatch:#1b2a5e">Navy</span></div>
       <div class="size-wrap">
         <span class="size-label">Size</span>
         <div class="size-btns" id="sizes-gilet">

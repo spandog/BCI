@@ -144,6 +144,31 @@
   @media(max-width:900px){.players-grid{grid-template-columns:repeat(3,1fr);}}
   @media(max-width:640px){.players-grid{grid-template-columns:repeat(2,1fr);gap:1rem;}}
   @media(max-width:380px){.players-grid{grid-template-columns:1fr;}}
+  /* ================= Team sheets ================= */
+  .page{width:100%;}
+  #players-grid.team-sheets{display:grid;grid-template-columns:1fr;gap:2rem;}
+  .team-block{border-radius:14px;background:var(--card-bg);border:1px solid var(--border);box-shadow:var(--shadow-md);overflow:hidden;}
+  .team-block-head{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;padding:1.1rem 1.25rem 1rem;color:#fff;overflow:hidden;}
+  .team-block-head::after{content:'';position:absolute;right:-30px;top:-40px;width:170px;height:170px;border-radius:50%;
+    border:22px solid rgba(255,255,255,0.07);pointer-events:none;}
+  .team-block.baber .team-block-head{background:linear-gradient(120deg,#1e4f7d,#2f6fae);}
+  .team-block.weff .team-block-head{background:linear-gradient(120deg,#1f5f3b,#2f8a55);}
+  .team-block.tbc .team-block-head{background:linear-gradient(120deg,#16291d,#2a3f2f);}
+  .tb-kicker{display:block;font-size:0.62rem;letter-spacing:2.5px;text-transform:uppercase;opacity:0.75;margin-bottom:0.2rem;}
+  .tb-title{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:1.9rem;line-height:1;}
+  .tb-stats{display:flex;gap:1.1rem;text-align:right;}
+  .tb-stat b{display:block;font-family:var(--serif-display);font-size:1.3rem;line-height:1;font-variant-numeric:tabular-nums;}
+  .tb-stat span{display:block;font-size:0.58rem;letter-spacing:1.5px;text-transform:uppercase;opacity:0.75;margin-top:0.25rem;}
+  .team-block .players-grid{padding:1.25rem;grid-template-columns:repeat(4,1fr);}
+  .team-block.empty{display:none;}
+  @media(min-width:1000px){
+    #players-grid.team-sheets{grid-template-columns:1fr 1fr;}
+    .team-block.tbc{grid-column:1/-1;}
+    .team-block.baber .players-grid,.team-block.weff .players-grid{grid-template-columns:repeat(2,1fr);}
+  }
+  @media(max-width:900px){.team-block .players-grid{grid-template-columns:repeat(3,1fr);}}
+  @media(max-width:640px){.team-block .players-grid{grid-template-columns:repeat(2,1fr);gap:0.9rem;padding:0.9rem;}.tb-title{font-size:1.6rem;}}
+  @media(max-width:380px){.team-block .players-grid{grid-template-columns:1fr;}}
   .admin-section{max-width:500px;margin:2.5rem auto 0;padding:0 1.5rem;text-align:center;}
   .admin-toggle{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;
     border-radius:50%;border:1px solid var(--border);background:var(--card-bg);color:var(--text-muted);
@@ -660,7 +685,29 @@
   function render(sortKey){
     var grid=document.getElementById('players-grid');
     grid.innerHTML='';
+    grid.classList.add('team-sheets');
     var filtered=sortPlayers(players,sortKey);
+    /* Team sheets: Blue and Green side by side, then the new players
+       still to be drafted. Each card goes into its team's block. */
+    var TEAMS=[
+      {key:'baber',kicker:'Team Baber in 2026',title:'Blue Team'},
+      {key:'weff',kicker:'Team Weff in 2026',title:'Green Team'},
+      {key:'tbc',kicker:'New for 2027',title:'To be drafted'}
+    ];
+    var blocks={};
+    TEAMS.forEach(function(t){
+      var members=filtered.filter(function(p){return (p.team==='baber'||p.team==='weff'?p.team:'tbc')===t.key;});
+      var hc=members.map(function(p){return parseFloat(p.hcap);}).filter(function(n){return !isNaN(n);});
+      var avg=hc.length?(hc.reduce(function(a,b){return a+b;},0)/hc.length).toFixed(1):'TBC';
+      var block=document.createElement('section');
+      block.className='team-block '+t.key+(members.length?'':' empty');
+      block.innerHTML='<div class="team-block-head"><div><span class="tb-kicker">'+t.kicker+'</span><span class="tb-title">'+t.title+'</span></div>'+
+        '<div class="tb-stats"><div class="tb-stat"><b>'+members.length+'</b><span>Players</span></div>'+
+        (t.key!=='tbc'?'<div class="tb-stat"><b>'+avg+'</b><span>Avg hcap</span></div>':'')+'</div></div>'+
+        '<div class="players-grid"></div>';
+      grid.appendChild(block);
+      blocks[t.key]=block.querySelector('.players-grid');
+    });
     filtered.forEach(function(p,i){
       var photoHTML=p.photo
         ?'<img class="player-photo" src="'+p.photo+'" alt="'+p.name+'" loading="lazy" decoding="async">'
@@ -697,8 +744,8 @@
       card.querySelector('.card-inner').addEventListener('click',function(){
         card.classList.toggle('flipped');
       });
-      grid.appendChild(card);
-      setTimeout(function(c){c.classList.add('visible');},i*60,card);
+      blocks[p.team==='baber'||p.team==='weff'?p.team:'tbc'].appendChild(card);
+      setTimeout(function(c){c.classList.add('visible');},i*40,card);
       Array.prototype.forEach.call(card.querySelectorAll('img.player-photo'),function(img){
         if(img.complete){
           img.classList.add('photo-loaded');
@@ -719,6 +766,10 @@
       var matches=!term||card.dataset.name.indexOf(term)!==-1;
       card.style.display=matches?'':'none';
       if(matches)visibleCount++;
+    });
+    document.querySelectorAll('#players-grid .team-block').forEach(function(b){
+      var any=[].some.call(b.querySelectorAll('.player-card'),function(c){return c.style.display!=='none';});
+      b.style.display=any?'':'none';
     });
     document.getElementById('player-search-clear').style.display=term?'block':'none';
     var emptyEl=document.getElementById('search-empty');

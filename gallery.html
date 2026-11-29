@@ -116,6 +116,38 @@
   .lightbox-counter{position:absolute;bottom:1rem;left:50%;transform:translateX(-50%);color:rgba(255,255,255,0.4);font-family:var(--serif-display);font-size:0.7rem;letter-spacing:3px;}
   .lightbox-caption{position:absolute;bottom:2.75rem;left:50%;transform:translateX(-50%);color:rgba(255,255,255,0.6);font-family:var(--serif-body);font-size:0.85rem;font-style:italic;}
 
+
+  /* ================= Photo wall ================= */
+  body.photo-wall{background:#0a100c;}
+  .photo-wall .page-hero{border-bottom:none;}
+  .photo-wall .page{max-width:none;width:100%;padding:1.5rem 4px 3rem;}
+  .photo-wall .submit-photo-wrap{margin-bottom:1.5rem;}
+  .photo-wall .submit-photo-btn{background:transparent;border:1px solid rgba(201,168,76,0.6);border-radius:999px;color:var(--gold-light);}
+  .photo-wall .submit-photo-btn:hover{background:rgba(201,168,76,0.12);}
+  .photo-wall .gallery-section{margin-bottom:2.5rem;}
+  .photo-wall .gallery-section-title{display:flex;align-items:baseline;gap:0.6rem;border-bottom:none;margin:0 0 0.9rem;padding:0 1rem;
+    font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(1.9rem,6vw,2.8rem);letter-spacing:0;text-transform:none;color:#fff;font-weight:700;line-height:1;}
+  .photo-wall .gallery-section-title .gs-year{color:var(--gold);}
+  .photo-wall .gallery-section-title .gs-count{margin-left:auto;font-family:var(--serif-body);font-size:0.68rem;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.5);font-weight:600;}
+  .photo-wall .gallery-grid{display:block;column-count:2;column-gap:4px;}
+  @media(min-width:700px){.photo-wall .gallery-grid{column-count:3;}}
+  @media(min-width:1100px){.photo-wall .gallery-grid{column-count:4;}}
+  @media(min-width:1600px){.photo-wall .gallery-grid{column-count:5;}}
+  .photo-wall figure.plate{position:relative;break-inside:avoid;margin:0 0 4px;overflow:hidden;background:#111a14;}
+  .photo-wall .frame{padding:0;border:none;background:none;box-shadow:none;}
+  .photo-wall .gallery-img{aspect-ratio:auto;height:auto;transition:transform 0.8s cubic-bezier(0.16,1,0.3,1),filter 0.4s;}
+  .photo-wall figure.plate:hover .gallery-img{transform:scale(1.05);}
+  .photo-wall .plate-caption{position:absolute;left:0;right:0;bottom:0;padding:1.6rem 0.8rem 0.6rem;text-align:left;font-style:normal;
+    font-size:0.78rem;color:#fff;background:linear-gradient(180deg,transparent,rgba(0,0,0,0.75));pointer-events:none;
+    opacity:0;transform:translateY(6px);transition:opacity 0.3s,transform 0.3s;}
+  .photo-wall figure.plate:hover .plate-caption{opacity:1;transform:none;}
+  @media(hover:none){.photo-wall .plate-caption{opacity:1;transform:none;}}
+  .photo-wall .skeleton-tile{display:inline-block;width:100%;margin-bottom:4px;border-radius:0;aspect-ratio:3/4;
+    background:linear-gradient(90deg,#121c16 25%,#1a261e 37%,#121c16 63%);background-size:400% 100%;}
+  .photo-wall .skeleton-tile:nth-child(3n){aspect-ratio:4/3;}
+  .photo-wall .empty-note{color:rgba(255,255,255,0.55);column-span:all;}
+  .photo-wall .empty-illo{color:rgba(255,255,255,0.2);}
+  @media(prefers-reduced-motion:reduce){.photo-wall .gallery-img{transition:none;}.photo-wall figure.plate:hover .gallery-img{transform:none;}}
   footer{background:#141f26;color:rgba(255,255,255,0.25);text-align:center;padding:1.5rem;font-family:var(--serif-display);font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;}
   footer span{color:var(--gold);}
 
@@ -124,7 +156,7 @@
   }
 </style>
 </head>
-<body>
+<body class="photo-wall">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -182,12 +214,12 @@
   </div>
 
   <div class="gallery-section">
-    <div class="gallery-section-title">Algarve · 2027</div>
+    <div class="gallery-section-title">Algarve <span class="gs-year">2027</span><span class="gs-count" id="count-algarve-2027"></span></div>
     <div class="gallery-grid" id="grid-algarve-2027"><div class="skeleton-tile"></div><div class="skeleton-tile"></div><div class="skeleton-tile"></div><div class="skeleton-tile"></div><div class="skeleton-tile"></div><div class="skeleton-tile"></div></div>
   </div>
 
   <div class="gallery-section">
-    <div class="gallery-section-title">Marbella 2026</div>
+    <div class="gallery-section-title">Marbella <span class="gs-year">2026</span><span class="gs-count" id="count-marbella-2026"></span></div>
     <div class="gallery-grid" id="grid-marbella-2026"><div class="skeleton-tile"></div><div class="skeleton-tile"></div><div class="skeleton-tile"></div><div class="skeleton-tile"></div><div class="skeleton-tile"></div><div class="skeleton-tile"></div></div>
   </div>
 
@@ -304,6 +336,8 @@
       grid.innerHTML='<p class="empty-note"><svg class="empty-illo" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="32" cy="54" rx="22" ry="4"/><line x1="32" y1="54" x2="32" y2="14" class="flag-part"/><path d="M32 14 48 20 32 26Z" class="flag-part" fill="currentColor"/><circle cx="46" cy="48" r="4"/></svg>No photos uploaded yet for this edition.</p>';
       return;
     }
+    var countEl=document.getElementById(edition.gridId.replace('grid-','count-'));
+    if(countEl)countEl.textContent=images.length+(images.length===1?' item':' items');
     grid.innerHTML=images.map(function(img){
       var hasCaption=!!img.caption;
       var altText=img.caption||'BCI photo';

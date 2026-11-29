@@ -82,7 +82,10 @@
   @media(min-width:1400px){
     .section{max-width:1180px;}
   }
-  .link-row{display:flex;justify-content:space-between;align-items:center;padding:0.9rem 0.1rem;border-bottom:1px solid var(--border);text-decoration:none;color:var(--text-dark);}
+  .link-row{display:flex;justify-content:space-between;align-items:center;padding:1rem 0.1rem;border-bottom:1px solid var(--border);text-decoration:none;color:var(--text-dark);transition:padding 0.2s ease,background 0.2s ease;}
+  .link-row:hover{padding-left:0.5rem;background:rgba(201,168,76,0.06);}
+  .link-row:hover .link-row-arrow{transform:translateX(3px);}
+  .link-row-arrow{transition:transform 0.2s ease;}
   .link-row-title{font-family:var(--serif-display);font-weight:600;font-size:1.1rem;}
   .link-row-sub{font-family:var(--serif-body);font-size:0.78rem;color:var(--text-muted);display:block;margin-top:2px;}
   .link-row-arrow{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.15rem;color:var(--gold);flex-shrink:0;margin-left:1rem;}
@@ -314,32 +317,36 @@
 <div class="section">
   <div class="section-title">Explore</div>
   <div class="link-list">
-    <a href="editions.html" class="link-row">
-      <span><span class="link-row-title">Results</span></span>
-      <span class="link-row-arrow">&rarr;</span>
-    </a>
-    <a href="gallery.html" class="link-row">
-      <span><span class="link-row-title">Gallery</span></span>
+    <a href="leaderboard.html" class="link-row">
+      <span><span class="link-row-title">Leaderboard</span><span class="link-row-sub">Live Ryder Cup scoring, match by match</span></span>
       <span class="link-row-arrow">&rarr;</span>
     </a>
     <a href="2027.html" class="link-row">
-      <span><span class="link-row-title">Algarve &middot; 2027</span></span>
-      <span class="link-row-arrow">&rarr;</span>
-    </a>
-    <a href="kit.html" class="link-row">
-      <span><span class="link-row-title">BCI Shop</span></span>
+      <span><span class="link-row-title">Algarve &middot; 2027</span><span class="link-row-sub">Courses, itinerary and your trip balance</span></span>
       <span class="link-row-arrow">&rarr;</span>
     </a>
     <a href="players.html" class="link-row">
-      <span><span class="link-row-title">Players</span></span>
+      <span><span class="link-row-title">Players</span><span class="link-row-sub">The field, handicaps and team history</span></span>
       <span class="link-row-arrow">&rarr;</span>
     </a>
-    <a href="leaderboard.html" class="link-row">
-      <span><span class="link-row-title">Leaderboard</span></span>
+    <a href="editions.html" class="link-row">
+      <span><span class="link-row-title">Results</span><span class="link-row-sub">Every edition and who lifted the trophy</span></span>
       <span class="link-row-arrow">&rarr;</span>
     </a>
     <a href="stats.html" class="link-row">
-      <span><span class="link-row-title">Stats</span></span>
+      <span><span class="link-row-title">Stats</span><span class="link-row-sub">Records, points and side competitions</span></span>
+      <span class="link-row-arrow">&rarr;</span>
+    </a>
+    <a href="competitions.html" class="link-row">
+      <span><span class="link-row-title">Competitions</span><span class="link-row-sub">Longest drive, nearest the pin and more</span></span>
+      <span class="link-row-arrow">&rarr;</span>
+    </a>
+    <a href="gallery.html" class="link-row">
+      <span><span class="link-row-title">Gallery</span><span class="link-row-sub">Photos from every trip</span></span>
+      <span class="link-row-arrow">&rarr;</span>
+    </a>
+    <a href="kit.html" class="link-row">
+      <span><span class="link-row-title">BCI Shop</span><span class="link-row-sub">Polos, caps and gilets in team colours</span></span>
       <span class="link-row-arrow">&rarr;</span>
     </a>
   </div>

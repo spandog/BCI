@@ -118,27 +118,27 @@
   .cc-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;}
   @media(max-width:700px){.cc-grid{grid-template-columns:1fr;}}
   .cc{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-md);display:flex;flex-direction:column;}
-  .cc-art{position:relative;height:150px;background:linear-gradient(180deg,#1c3a28,#16291d);overflow:hidden;}
-  .cc-art svg{position:absolute;inset:0;width:100%;height:100%;}
+  .cc-art{position:relative;height:clamp(160px,42vw,190px);background:#16291d;overflow:hidden;}
+  .cc-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform 6s ease-out;}
+  .cc.on .cc-photo{transform:scale(1);}
+  .cc-art::after{content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(10,20,14,0.62) 0%,rgba(10,20,14,0.12) 38%,rgba(10,20,14,0.05) 70%,rgba(10,20,14,0.35) 100%);}
+  .cc-kicker,.cc-course{z-index:2;text-shadow:0 1px 8px rgba(0,0,0,0.5);}
   .cc-kicker{position:absolute;left:1rem;top:0.85rem;font-size:0.62rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold-light);font-weight:700;}
-  .cc-course{position:absolute;right:1rem;top:0.85rem;font-size:0.68rem;color:rgba(255,255,255,0.6);}
-  .ld-ground{stroke:rgba(255,255,255,0.18);stroke-width:1.5;}
-  .ld-tick{stroke:rgba(255,255,255,0.25);stroke-width:1;}
-  .ld-tick-l{fill:rgba(255,255,255,0.4);font-size:9px;font-family:'Public Sans',Arial,sans-serif;text-anchor:middle;}
-  .ld-arc{fill:none;stroke:var(--gold);stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;stroke-linecap:round;}
-  .cc.on .ld-arc{transition:stroke-dashoffset 1.4s cubic-bezier(0.45,0,0.2,1);stroke-dashoffset:0;}
-  .ld-ball{fill:#fff;opacity:0;}
-  .cc.on .ld-ball{transition:opacity 0.2s 1.3s;opacity:1;}
-  .ntp-green{fill:#2f6b43;}
-  .ntp-ring{fill:none;stroke:rgba(255,255,255,0.16);stroke-width:1;}
-  .ntp-pulse{fill:none;stroke:var(--gold);stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center;}
-  .cc.on .ntp-pulse{animation:ntp-pulse 2.4s ease-out infinite;}
-  .cc.on .ntp-pulse.p2{animation-delay:1.2s;}
-  @keyframes ntp-pulse{0%{opacity:0.9;transform:scale(0.3);}100%{opacity:0;transform:scale(1.6);}}
-  .ntp-pin{stroke:#fff;stroke-width:1.5;}
-  .ntp-flag{fill:var(--gold);}
-  .ntp-ball{fill:#fff;transform:translate(60px,30px);opacity:0;}
-  .cc.on .ntp-ball{transition:transform 1.1s cubic-bezier(0.16,1,0.3,1) 0.2s,opacity 0.3s 0.2s;transform:translate(0,0);opacity:1;}
+  .cc-course{position:absolute;right:1rem;top:0.85rem;font-size:0.7rem;color:rgba(255,255,255,0.9);}
+  .cc-tracer{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible;}
+  .ld-arc{fill:none;stroke:#fff3c9;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;
+    filter:drop-shadow(0 0 4px rgba(221,194,126,0.9));}
+  .cc.on .ld-arc{transition:stroke-dashoffset 1.5s cubic-bezier(0.3,0.6,0.35,1) 0.3s;stroke-dashoffset:0;}
+  .ld-ball{position:absolute;z-index:1;left:90.5%;top:78.7%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#fff;
+    box-shadow:0 0 10px rgba(255,255,255,0.9);opacity:0;}
+  .cc.on .ld-ball{transition:opacity 0.25s 1.75s;opacity:1;}
+  .ntp-mark{position:absolute;z-index:1;width:0;height:0;}
+  .ntp-mark i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;border:2px solid #fff3c9;opacity:0;
+    box-shadow:0 0 12px rgba(221,194,126,0.7);}
+  .cc.on .ntp-mark i{animation:ntp-pulse 2.4s ease-out infinite 0.4s;}
+  .cc.on .ntp-mark i+i{animation-delay:1.6s;}
+  @keyframes ntp-pulse{0%{opacity:0.95;transform:scale(0.25);}100%{opacity:0;transform:scale(1.8);}}
   .cc-body{padding:1.1rem 1.2rem 1.25rem;flex:1;display:flex;flex-direction:column;gap:0.9rem;}
   .cc-label{font-size:0.62rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);font-weight:600;}
   .cc-winner{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:clamp(1.9rem,7vw,2.5rem);line-height:1;color:var(--green-dark);margin-top:0.2rem;}
@@ -161,7 +161,7 @@
   .t-track{display:flex;gap:4px;}
   .t-pip{width:26px;height:10px;border-radius:3px;background:var(--gold);}
   .t-val{font-family:var(--serif-display);font-weight:700;}
-  @media(prefers-reduced-motion:reduce){.cc.on .ld-arc,.cc.on .ld-ball,.cc.on .ntp-ball{transition:none;}.cc.on .ntp-pulse{animation:none;}}
+  @media(prefers-reduced-motion:reduce){.cc.on .ld-arc,.cc.on .ld-ball,.cc-photo{transition:none;}.cc-photo{transform:none;}.cc.on .ntp-mark i{animation:none;opacity:0.9;transform:scale(0.6);}}
   footer{background:#141f26;color:rgba(255,255,255,0.25);text-align:center;padding:1.5rem;font-family:var(--serif-body);font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;}
   footer span{color:var(--gold);}
   @media(max-width:640px){
@@ -311,20 +311,25 @@
 
   function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 
-  // Small drawings for each card: a drive arc, or a green with a flag.
-  var ART={
-    ld:'<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'
-      +'<line x1="20" y1="128" x2="400" y2="128" class="ld-ground"/>'
-      +[100,200,300].map(function(y,i){var x=40+(i+1)*100;return '<line x1="'+x+'" y1="124" x2="'+x+'" y2="132" class="ld-tick"/><text x="'+x+'" y="145" class="ld-tick-l">'+y+'</text>';}).join('')
-      +'<path d="M36,127 Q190,-10 352,127" class="ld-arc" pathLength="1"/>'
-      +'<circle cx="36" cy="126" r="3" fill="#fff"/><circle cx="352" cy="125" r="4" class="ld-ball"/></svg>',
-    ntp:'<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
-      +'<ellipse cx="210" cy="98" rx="150" ry="44" class="ntp-green"/>'
-      +'<ellipse cx="210" cy="98" rx="90" ry="26" class="ntp-ring"/><ellipse cx="210" cy="98" rx="45" ry="13" class="ntp-ring"/>'
-      +'<ellipse cx="210" cy="98" rx="40" ry="12" class="ntp-pulse"/><ellipse cx="210" cy="98" rx="40" ry="12" class="ntp-pulse p2"/>'
-      +'<line x1="210" y1="98" x2="210" y2="40" class="ntp-pin"/><path d="M210,40 L236,47 L210,54 Z" class="ntp-flag"/>'
-      +'<circle cx="226" cy="102" r="4" class="ntp-ball"/></svg>'
+  // Each card shows a real photo of that day's course. Longest Drive gets
+  // a gold shot tracer over the fairway; Nearest to Pin a soft gold ring
+  // pulsing on the green. pin is where the green sits in the cropped photo.
+  var PHOTOS={
+    1:{ld:{src:'images/comp/d1-drive.webp',pos:'center 62%'},
+       ntp:{src:'images/comp/d1-pin.webp',pos:'20% 50%',pin:[39.5,50]}},
+    2:{ld:{src:'images/comp/d2-drive.webp',pos:'center 70%'},
+       ntp:{src:'images/comp/d2-pin.webp',pos:'center 82%',pin:[33,74]}}
   };
+  function art(type){
+    var ph=PHOTOS[state.day][type];
+    var img='<img class="cc-photo" src="'+ph.src+'" alt="" style="object-position:'+ph.pos+'" loading="lazy" decoding="async">';
+    if(type==='ld'){
+      return img+'<svg class="cc-tracer" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">'
+        +'<path d="M30,142 Q200,-30 362,118" class="ld-arc" pathLength="1"/></svg>'
+        +'<span class="ld-ball" aria-hidden="true"></span>';
+    }
+    return img+'<span class="ntp-mark" style="left:'+ph.pin[0]+'%;top:'+ph.pin[1]+'%" aria-hidden="true"><i></i><i></i></span>';
+  }
 
   function compCard(type,icon,title,course){
     var entries=state.data[state.day][type].entries;
@@ -333,7 +338,7 @@
     var changes=0;
     for(var i=1;i<entries.length;i++)if(entries[i].name!==entries[i-1].name)changes++;
     return '<article class="cc cc-'+type+'">'
-      +'<div class="cc-art">'+ART[type]+'<span class="cc-kicker">'+title+'</span><span class="cc-course">'+esc(course)+'</span></div>'
+      +'<div class="cc-art">'+art(type)+'<span class="cc-kicker">'+title+'</span><span class="cc-course">'+esc(course)+'</span></div>'
       +'<div class="cc-body">'
         +'<div><div class="cc-label">'+(w?'Current holder':'Up for grabs')+'</div>'
         +'<div class="cc-winner'+(w?'':' none')+'">'+(w?esc(w.name):'No entry yet')+'</div></div>'

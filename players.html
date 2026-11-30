@@ -889,7 +889,14 @@
         if(row.country!=null)p.country=row.country;
         if(row.trips)p.trips=row.trips;
       });
-    }).catch(function(){/* overrides are best-effort — hardcoded fallbacks still show */});
+    }).catch(function(){/* overrides are best-effort — hardcoded fallbacks still show */})
+      // Captain's picks win over everything above once the teams are announced.
+      .then(function(){return sb.from('bci_team_assignments').select('player_name,team').then(function(res){
+        (res&&res.data||[]).forEach(function(a){
+          var p=players.find(function(pl){return pl.name===a.player_name;});
+          if(p&&(a.team==='blue'||a.team==='green'))p.team=a.team==='blue'?'baber':'weff';
+        });
+      });}).catch(function(){});
   }
 
   /* ---------- admin: upload player photos without touching site code ---------- */

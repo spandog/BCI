@@ -2,8 +2,9 @@
 //
 // Two kinds of caller, and nothing else is accepted:
 //
-// 1. The database itself. Triggers on bci_matches, bci_kitty_log and
-//    bci_team_assignments call this with X-BCI-Push-Secret, a random secret
+// 1. The database itself. Triggers on bci_matches, bci_kitty_log,
+//    bci_team_assignments and bci_draft_settings (the teams announced)
+//    call this with X-BCI-Push-Secret, a random secret
 //    the database generated and keeps in Supabase Vault. It is never in the
 //    website or this function; the function asks the database whether a
 //    caller's secret matches (bci_push_secret_ok). From the raw row
@@ -245,6 +246,18 @@ function fromDraft(row: any): Message[] {
   }];
 }
 
+// The captains' picks, revealed all at once by an organiser.
+// deno-lint-ignore no-explicit-any
+function fromTeamsAnnounced(row: any): Message[] {
+  if (!row?.announced_at) return [];
+  return [{
+    title: 'The 2027 teams have been announced',
+    body: "See the captains' picks revealed, one by one.",
+    category: 'announce', url: `${SITE}/teams.html`, tag: 'teams-2027',
+    dedupeKey: `teams-announced:${row.announced_at}`,
+  }];
+}
+
 // ---------- events from a signed-in organiser ----------
 // deno-lint-ignore no-explicit-any
 function fromOrganiser(type: string, payload: any): Message[] {
@@ -386,6 +399,7 @@ Deno.serve(async (req) => {
       if (type === 'match-change') messages = await fromMatchChange(body.old_record, body.record);
       else if (type === 'kitty-insert') messages = fromKitty(body.record);
       else if (type === 'draft-insert') messages = fromDraft(body.record);
+      else if (type === 'teams-announced') messages = fromTeamsAnnounced(body.record);
       else return json({ error: 'Unknown event' }, 400);
       return json(await deliver(messages));
     }

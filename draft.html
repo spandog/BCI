@@ -136,6 +136,24 @@
   .admin-status.error{color:#b0532b;}
   .captain-row{display:flex;gap:0.6rem;}
   .captain-row>div{flex:1;}
+  .admin-panel[hidden]{display:none;}
+  .desk-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:0.6rem;}
+  .desk-team{font-family:var(--serif-display);font-weight:700;font-size:1.25rem;}
+  .desk-team.blue{color:var(--blue-text);}
+  .desk-team.green{color:var(--green-team-text);}
+  .link-btn{background:none;border:none;color:var(--text-muted);font-size:0.75rem;text-decoration:underline;cursor:pointer;font-family:var(--serif-body);}
+  .desk-turn{font-size:0.9rem;margin-bottom:1rem;padding:0.7rem 0.9rem;border-radius:var(--r-sm);background:#f6f2e7;}
+  .desk-turn.go{background:var(--green-dark);color:var(--gold);font-weight:600;}
+  .desk-mine{display:flex;flex-direction:column;gap:0.35rem;margin-bottom:0.4rem;font-size:0.9rem;}
+  .desk-mine .none{color:var(--text-muted);}
+  .desk-mine .dm{display:flex;align-items:center;gap:0.5rem;}
+  .desk-mine .dm b{font-family:var(--serif-body);font-size:0.7rem;color:var(--text-muted);min-width:3.4rem;}
+  .org-codes{display:flex;gap:0.6rem;flex-wrap:wrap;}
+  .org-codes div{flex:1;min-width:8rem;padding:0.6rem 0.8rem;border:1px solid var(--border);border-radius:var(--r-sm);font-size:0.75rem;color:var(--text-muted);}
+  .org-codes code{display:block;margin-top:0.2rem;font-size:1.15rem;letter-spacing:3px;color:var(--text-dark);font-weight:700;}
+  .org-note{font-size:0.78rem;color:var(--text-muted);margin-top:0.6rem;line-height:1.5;}
+  .admin-panel button.action-btn[disabled]{opacity:0.45;cursor:default;}
+  .reveal-cta{display:inline-block;margin-left:0.4rem;font-weight:700;color:var(--green-dark);}
   .undo-btn{background:none;border:1px solid var(--border);color:var(--text-muted);border-radius:var(--r-md);
     padding:0.6rem 1rem;font-family:var(--serif-body);font-size:0.8rem;cursor:pointer;margin-top:1.2rem;}
 
@@ -181,7 +199,7 @@
 <div class="page-hero">
   <div class="page-eyebrow">Algarve &middot; 2027</div>
   <h1>The Draft</h1>
-  <p>Anyone who played for a team before stays on that same team. What's left gets drafted between the two captains.</p>
+  <p>Anyone who played for a team before stays on that same team. The captains pick the rest in private, and the teams are revealed all at once.</p>
 </div>
 
 <div class="page">
@@ -210,36 +228,52 @@
   </div>
 
   <div class="pool-section">
-    <div class="pool-title">Still to be Drafted</div>
-    <div class="pool-sub" id="pool-sub">Tap a name to pick — unlock draft controls below first.</div>
+    <div class="pool-title" id="pool-title">Still to be picked</div>
+    <div class="pool-sub" id="pool-sub">The captains pick from these players. Nobody sees who went where until the teams are announced.</div>
     <div class="pool-grid" id="pool-grid"></div>
   </div>
 
   <div class="admin-toggle">
-    <button id="admin-toggle-btn">Draft controls</button>
+    <button id="admin-toggle-btn">Captain&rsquo;s corner</button>
   </div>
-  <div class="admin-panel" id="admin-panel">
-    <label for="draft-pin">PIN</label>
-    <input type="password" id="draft-pin" placeholder="Enter PIN to unlock">
-    <button class="action-btn" id="draft-unlock-btn">Unlock</button>
-    <div class="admin-status" id="unlock-status"></div>
 
-    <div id="unlocked-controls" style="display:none;">
-      <label>Set Captains</label>
-      <div class="captain-row">
-        <div>
-          <input type="text" id="blue-captain-input" placeholder="Blue captain">
-        </div>
-        <div>
-          <input type="text" id="green-captain-input" placeholder="Green captain">
-        </div>
-      </div>
-      <button class="action-btn" id="save-captains-btn">Save Captains</button>
-      <div class="admin-status" id="captain-status"></div>
-
-      <button class="undo-btn" id="undo-pick-btn">Undo Last Pick</button>
-      <div class="admin-status" id="undo-status"></div>
+  <div class="admin-panel" id="captain-panel">
+    <div id="cap-login">
+      <label for="cap-code">Your captain&rsquo;s code</label>
+      <input type="text" id="cap-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Six characters">
+      <button class="action-btn" id="cap-go">Open my picks</button>
+      <div class="admin-status" id="cap-status"></div>
     </div>
+    <div id="cap-desk" hidden>
+      <div class="desk-head"><span class="desk-team" id="desk-team"></span><button type="button" class="link-btn" id="cap-out">Close</button></div>
+      <div class="desk-turn" id="desk-turn"></div>
+      <label>Your picks so far</label>
+      <div class="desk-mine" id="desk-mine"></div>
+      <label>Available</label>
+      <div class="pool-grid" id="desk-pool"></div>
+      <button class="undo-btn" id="cap-undo" hidden>Take back my last pick</button>
+      <div class="admin-status" id="desk-status"></div>
+    </div>
+  </div>
+
+  <div class="admin-panel visible" id="org-panel" hidden>
+    <div class="desk-head"><span class="desk-team">Organiser</span></div>
+    <div class="desk-turn" id="org-progress"></div>
+    <label>Captain&rsquo;s codes</label>
+    <div class="org-codes" id="org-codes"></div>
+    <p class="org-note">Send each captain their own code privately. They open this page, tap Captain&rsquo;s corner and enter it. Blue picks first, then they take turns.</p>
+    <button class="action-btn" id="org-announce" disabled>Announce the teams</button>
+    <p class="org-note">Announcing puts every pick into the teams, sends one notification and plays the reveal for everyone who opens the site. It can&rsquo;t be undone.</p>
+    <button class="undo-btn" id="org-reset">Clear all picks and start again</button>
+    <div class="admin-status" id="org-status"></div>
+
+    <label style="margin-top:1.4rem">Captains</label>
+    <div class="captain-row">
+      <div><input type="text" id="blue-captain-input" placeholder="Blue captain"></div>
+      <div><input type="text" id="green-captain-input" placeholder="Green captain"></div>
+    </div>
+    <button class="action-btn" id="save-captains-btn">Save captains</button>
+    <div class="admin-status" id="captain-status"></div>
   </div>
 
 </div>
@@ -262,11 +296,10 @@
     return window.__bciSbClient;
   };
   var sb=window.supabase?window.bciGetSupabase(SB_URL,SB_KEY):null;
-  var ADMIN_PASS='bciadmin2027';
-  var unlocked=false;
-
-  /* Draft picks are notified by the database itself when a pick is saved. */
-
+  /* Captains pick in private with their own code (Captain's corner).
+     The picks stay hidden in the database until an organiser announces
+     them; then they appear on this board and on teams.html. Only signed-in
+     organisers can change the teams or the captains. */
   /* Real, current roster — same 25 names on the players page. Any
      player added later, through the admin panel or the sign-up page,
      simply won't be in this list yet on THIS particular deploy, but
@@ -305,7 +338,7 @@
     });
   }
 
-  var state={assignments:[],settings:null};
+  var state={assignments:[],settings:null,progress:null};
 
   function render(){
     var byName={};
@@ -323,7 +356,7 @@
         ? list.map(function(a){
             return '<div class="team-player'+(a.locked?'':' is-pick')+'">'+face(a.player_name)
               +'<span class="tp-name">'+esc(a.player_name)+'</span>'
-              +'<span class="tp-badge'+(a.locked?'':' picked')+'">'+(a.locked?'Returning':'Pick '+a.pick_order)+'</span></div>';
+              +'<span class="tp-badge'+(a.locked?'':' picked')+'">'+(a.locked?'Returning':'Pick')+'</span></div>';
           }).join('')
         : '<div class="pool-empty">No players yet.</div>';
     }
@@ -332,35 +365,30 @@
     document.getElementById('blue-count').textContent=blue.length+(blue.length===1?' player':' players');
     document.getElementById('green-count').textContent=green.length+(green.length===1?' player':' players');
     document.getElementById('pool-grid').innerHTML=pool.length
-      ? pool.map(function(n){
-          return '<div class="pool-player'+(unlocked?' pickable':'')+'" data-name="'+esc(n)+'">'+face(n)+'<span>'+esc(n)+'</span></div>';
-        }).join('')
-      : '<div class="pool-empty">Everyone has a team — the draft is complete.</div>';
+      ? pool.map(function(n){return '<div class="pool-player">'+face(n)+'<span>'+esc(n)+'</span></div>';}).join('')
+      : '<div class="pool-empty">Every player has a team.</div>';
 
-    if(unlocked){
-      Array.prototype.forEach.call(document.querySelectorAll('.pool-player.pickable'),function(el){
-        el.addEventListener('click',function(){makePick(el.dataset.name);});
-      });
-    }
-
-    var settings=state.settings||{};
+    var settings=state.settings||{},pr=state.progress||{};
     document.getElementById('blue-captain-label').textContent='Captain: '+(settings.blue_captain||'TBC');
     document.getElementById('green-captain-label').textContent='Captain: '+(settings.green_captain||'TBC');
 
     var banner=document.getElementById('turn-banner');
-    var poolSub=document.getElementById('pool-sub');
-    if(!pool.length){
+    var turn=pr.turn;
+    document.querySelector('.team-col.blue').classList.toggle('on-clock',!pr.announced_at&&turn==='blue');
+    document.querySelector('.team-col.green').classList.toggle('on-clock',!pr.announced_at&&turn==='green');
+    if(pr.announced_at||!pool.length){
       banner.className='turn-banner done';
-      document.querySelectorAll('.team-col').forEach(function(c){c.classList.remove('on-clock');});
-      banner.textContent='Draft complete — every player has a team.';
-      poolSub.textContent='Nothing left to draft.';
-    } else {
-      var turn=settings.current_turn||'blue';
+      banner.innerHTML='The teams are in.<a class="reveal-cta" href="teams.html">Watch the captain&rsquo;s picks</a>';
+      document.getElementById('pool-title').textContent='Still to be picked';
+      document.getElementById('pool-sub').textContent=pool.length?'Not on a team yet.':'';
+    } else if(turn){
+      var who=turn==='blue'?settings.blue_captain:settings.green_captain;
       banner.className='turn-banner '+turn;
-      document.querySelector('.team-col.blue').classList.toggle('on-clock',turn==='blue');
-      document.querySelector('.team-col.green').classList.toggle('on-clock',turn==='green');
-      banner.innerHTML='On the clock — <span class="team-word">'+(turn==='blue'?'Blue Team':'Green Team')+'</span>';
-      poolSub.textContent=unlocked?'Tap a name to pick for the team currently on the clock.':'Tap a name to pick — unlock draft controls below first.';
+      banner.innerHTML='Captains picking in private &middot; '+(pr.made||0)+' of '+(pr.total||0)+' picks made &middot; <span class="team-word">'
+        +esc(who?who.split(' ')[0]:(turn==='blue'?'Blue':'Green'))+'</span> on the clock';
+    } else {
+      banner.className='turn-banner done';
+      banner.textContent='Every pick is in. The teams will be revealed when they are announced.';
     }
   }
 
@@ -368,78 +396,154 @@
     if(!sb)return;
     Promise.all([
       sb.from('bci_team_assignments').select('*'),
-      sb.from('bci_draft_settings').select('*').eq('id',1).single()
+      sb.from('bci_draft_settings').select('*').eq('id',1).single(),
+      sb.rpc('bci_picks_progress')
     ]).then(function(results){
       state.assignments=(results[0].data)||[];
       state.settings=(results[1].data)||{};
+      state.progress=(results[2].data)||null;
       render();
+      if(orgOpen)loadOrg();
     }).catch(function(){/* best effort */});
   }
   loadAll();
   setInterval(loadAll,15000);
 
-  function makePick(name){
-    var turn=(state.settings&&state.settings.current_turn)||'blue';
-    var nextOrder=state.assignments.filter(function(a){return !a.locked;}).length+1;
-    var otherTurn=turn==='blue'?'green':'blue';
-    sb.from('bci_team_assignments').insert({player_name:name,team:turn,locked:false,pick_order:nextOrder})
-      .then(function(res){
-        if(res.error){alert('Could not save pick: '+res.error.message);return;}
-        return sb.from('bci_draft_settings').update({current_turn:otherTurn}).eq('id',1);
-      }).then(function(){
-        if(window.bciToast)window.bciToast(name+' picked for '+(turn==='blue'?'Blue':'Green')+' Team.');
-        loadAll();
+  function errText(res){return (res&&res.error&&res.error.message)||'Something went wrong. Try again.';}
+  function status(id,msg,bad){var el=document.getElementById(id);el.textContent=msg||'';el.className='admin-status'+(bad?' error':'');}
+
+  /* ---------- Captain's corner ---------- */
+  var CODE_KEY='bci-captain-code',code=null,deskTimer=null;
+  try{code=localStorage.getItem(CODE_KEY);}catch(e){}
+  var panel=document.getElementById('captain-panel');
+  document.getElementById('admin-toggle-btn').addEventListener('click',function(){panel.classList.toggle('visible');});
+
+  function showDesk(v){
+    var desk=document.getElementById('cap-desk'),login=document.getElementById('cap-login');
+    desk.hidden=false;login.style.display='none';
+    var team=v.team==='blue'?'Blue':'Green';
+    var tEl=document.getElementById('desk-team');tEl.textContent=team+' captain';tEl.className='desk-team '+v.team;
+    var turnEl=document.getElementById('desk-turn');
+    var mineTurn=!v.announced_at&&v.turn===v.team;
+    if(v.announced_at)turnEl.innerHTML='The teams have been announced. <a href="teams.html">See the reveal</a>.';
+    else if(!v.turn)turnEl.textContent='Every pick is in. Waiting for the organiser to announce the teams.';
+    else if(mineTurn)turnEl.textContent='Your pick. '+(v.made||0)+' of '+(v.total||0)+' picks made so far.';
+    else turnEl.textContent='Waiting for the other captain. '+(v.made||0)+' of '+(v.total||0)+' picks made so far.';
+    turnEl.className='desk-turn'+(mineTurn?' go':'');
+    var mine=v.mine||[];
+    document.getElementById('desk-mine').innerHTML=mine.length
+      ? mine.map(function(n,i){return '<div class="dm"><b>Pick '+(i+1)+'</b>'+face(n)+'<span>'+esc(n)+'</span></div>';}).join('')
+      : '<div class="none">None yet.</div>';
+    var pool=v.pool||[];
+    var poolEl=document.getElementById('desk-pool');
+    poolEl.innerHTML=pool.length
+      ? pool.map(function(n){return '<div class="pool-player'+(mineTurn?' pickable':'')+'" data-name="'+esc(n)+'"'+(mineTurn?' role="button" tabindex="0"':'')+'>'+face(n)+'<span>'+esc(n)+'</span></div>';}).join('')
+      : '<div class="pool-empty">Nobody left to pick.</div>';
+    if(mineTurn){
+      [].forEach.call(poolEl.querySelectorAll('.pickable'),function(el){
+        function go(){makePick(el.dataset.name);}
+        el.addEventListener('click',go);
+        el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
       });
-  }
-
-  document.getElementById('admin-toggle-btn').addEventListener('click',function(){
-    document.getElementById('admin-panel').classList.toggle('visible');
-  });
-
-  document.getElementById('draft-unlock-btn').addEventListener('click',function(){
-    var val=document.getElementById('draft-pin').value;
-    var statusEl=document.getElementById('unlock-status');
-    if(val===ADMIN_PASS){
-      unlocked=true;
-      document.getElementById('unlocked-controls').style.display='block';
-      statusEl.textContent='Unlocked.';statusEl.className='admin-status';
-      var s=state.settings||{};
-      document.getElementById('blue-captain-input').value=s.blue_captain||'';
-      document.getElementById('green-captain-input').value=s.green_captain||'';
-      render();
-    } else {
-      statusEl.textContent='Incorrect PIN.';statusEl.className='admin-status error';
     }
+    document.getElementById('cap-undo').hidden=!(v.last_mine&&!v.announced_at);
+    clearTimeout(deskTimer);
+    if(!v.announced_at&&!mineTurn)deskTimer=setTimeout(refreshDesk,8000);
+  }
+  function refreshDesk(){
+    if(!code||!sb)return;
+    sb.rpc('bci_captain_view',{p_code:code}).then(function(res){
+      if(res.error){closeDesk();status('cap-status',errText(res),true);return;}
+      showDesk(res.data);
+    });
+  }
+  function closeDesk(){
+    clearTimeout(deskTimer);code=null;try{localStorage.removeItem(CODE_KEY);}catch(e){}
+    document.getElementById('cap-desk').hidden=true;document.getElementById('cap-login').style.display='';
+  }
+  document.getElementById('cap-go').addEventListener('click',function(){
+    var c=document.getElementById('cap-code').value.trim().toUpperCase();
+    if(!c){status('cap-status','Enter your code.',true);return;}
+    if(!sb){status('cap-status','Not connected. Check your connection.',true);return;}
+    sb.rpc('bci_captain_view',{p_code:c}).then(function(res){
+      if(res.error){status('cap-status',errText(res),true);return;}
+      code=c;try{localStorage.setItem(CODE_KEY,c);}catch(e){}
+      status('cap-status','');document.getElementById('cap-code').value='';
+      showDesk(res.data);
+    });
   });
+  document.getElementById('cap-out').addEventListener('click',closeDesk);
+  function makePick(name){
+    if(!confirm('Pick '+name+'?'))return;
+    sb.rpc('bci_captain_pick',{p_code:code,p_player:name}).then(function(res){
+      if(res.error){status('desk-status',errText(res),true);refreshDesk();return;}
+      status('desk-status',name+' picked. Nobody else can see it until the teams are announced.');
+      showDesk(res.data);loadAll();
+    });
+  }
+  document.getElementById('cap-undo').addEventListener('click',function(){
+    if(!confirm('Take back your last pick?'))return;
+    sb.rpc('bci_captain_undo',{p_code:code}).then(function(res){
+      if(res.error){status('desk-status',errText(res),true);return;}
+      status('desk-status','Pick taken back.');showDesk(res.data);loadAll();
+    });
+  });
+  if(code&&sb){panel.classList.add('visible');refreshDesk();}
 
+  /* ---------- Organiser ---------- */
+  var orgOpen=false;
+  function loadOrg(){
+    sb.rpc('bci_picks_admin').then(function(res){
+      if(res.error)return;
+      var d=res.data||{};
+      document.getElementById('org-progress').textContent=d.announced_at
+        ? 'Announced '+new Date(d.announced_at).toLocaleString('en-GB',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.'
+        : (d.made||0)+' of '+(d.total||0)+' picks made'+(d.turn?', '+(d.turn==='blue'?'Blue':'Green')+' to pick.':'. Ready to announce.');
+      document.getElementById('org-codes').innerHTML='<div>Blue'+(d.blue_captain?' &middot; '+esc(d.blue_captain):'')+'<code>'+esc(d.blue_code||'')+'</code></div>'
+        +'<div>Green'+(d.green_captain?' &middot; '+esc(d.green_captain):'')+'<code>'+esc(d.green_code||'')+'</code></div>';
+      var ready=!d.announced_at&&d.total>0&&d.made>=d.total;
+      document.getElementById('org-announce').disabled=!ready;
+      document.getElementById('org-reset').hidden=!!d.announced_at;
+    });
+  }
+  if(sb){
+    sb.auth.getSession().then(function(r){
+      if(!r||!r.data||!r.data.session)return;
+      return sb.rpc('bci_is_organiser').then(function(res){
+        if(res.error||res.data!==true)return;
+        orgOpen=true;document.getElementById('org-panel').hidden=false;
+        var s=state.settings||{};
+        document.getElementById('blue-captain-input').value=s.blue_captain||'';
+        document.getElementById('green-captain-input').value=s.green_captain||'';
+        loadOrg();
+      });
+    }).catch(function(){});
+  }
+  document.getElementById('org-announce').addEventListener('click',function(){
+    if(!confirm('Announce the teams to everyone now?'))return;
+    var b=this;b.disabled=true;
+    sb.rpc('bci_picks_announce').then(function(res){
+      if(res.error){status('org-status',errText(res),true);b.disabled=false;return;}
+      status('org-status','Announced. The notification is on its way.');
+      if(window.bciToast)window.bciToast('The teams have been announced.');
+      loadAll();
+    });
+  });
+  document.getElementById('org-reset').addEventListener('click',function(){
+    if(!confirm('Clear every pick so the captains start again?'))return;
+    sb.rpc('bci_picks_reset').then(function(res){
+      if(res.error){status('org-status',errText(res),true);return;}
+      status('org-status','All picks cleared.');loadAll();
+    });
+  });
   document.getElementById('save-captains-btn').addEventListener('click',function(){
     var blueCap=document.getElementById('blue-captain-input').value.trim();
     var greenCap=document.getElementById('green-captain-input').value.trim();
-    var statusEl=document.getElementById('captain-status');
-    sb.from('bci_draft_settings').update({blue_captain:blueCap||null,green_captain:greenCap||null}).eq('id',1)
+    sb.from('bci_draft_settings').update({blue_captain:blueCap||null,green_captain:greenCap||null}).eq('id',1).select()
       .then(function(res){
-        if(res.error){statusEl.textContent='Could not save: '+res.error.message;statusEl.className='admin-status error';return;}
-        statusEl.textContent='Captains saved.';statusEl.className='admin-status';
+        if(res.error||!res.data||!res.data.length){status('captain-status','Could not save: '+(res.error?res.error.message:'not allowed'),true);return;}
+        status('captain-status','Captains saved.');
         if(window.bciToast)window.bciToast('Captains updated.');
-        loadAll();
-      });
-  });
-
-  document.getElementById('undo-pick-btn').addEventListener('click',function(){
-    var drafted=state.assignments.filter(function(a){return !a.locked;}).sort(function(a,b){return b.pick_order-a.pick_order;});
-    var statusEl=document.getElementById('undo-status');
-    if(!drafted.length){
-      statusEl.textContent='No picks to undo.';statusEl.className='admin-status error';
-      return;
-    }
-    var last=drafted[0];
-    if(!confirm('Undo the pick of '+last.player_name+'?'))return;
-    sb.from('bci_team_assignments').delete().eq('player_name',last.player_name)
-      .then(function(res){
-        if(res.error){statusEl.textContent='Could not undo: '+res.error.message;statusEl.className='admin-status error';return;}
-        return sb.from('bci_draft_settings').update({current_turn:last.team}).eq('id',1);
-      }).then(function(){
-        statusEl.textContent='Undone.';statusEl.className='admin-status';
         loadAll();
       });
   });

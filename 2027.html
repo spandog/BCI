@@ -409,9 +409,9 @@
         <div class="t-squads" id="t-squads">
           <div class="t-squad"><span class="t-dot b"></span><b id="t-blue">&ndash;</b><span id="t-blue-l">Blue</span></div>
           <div class="t-squad"><span class="t-dot g"></span><b id="t-green">&ndash;</b><span id="t-green-l">Green</span></div>
-          <div class="t-squad" id="t-pool-row"><span class="t-dot d"></span><b id="t-pool">&ndash;</b><span>still to be drafted</span></div>
+          <div class="t-squad" id="t-pool-row"><span class="t-dot d"></span><b id="t-pool">&ndash;</b><span>still to be picked</span></div>
         </div>
-        <a class="t-btn" href="draft.html">See the draft</a>
+        <a class="t-btn" id="t-btn" href="draft.html">See the draft</a>
       </div>
     </div>
   </div>
@@ -570,6 +570,7 @@
       document.getElementById('t-green-l').textContent=picked?'Green':'Green, returning';
       document.getElementById('t-pool').textContent=pool;
       if(!pool)document.getElementById('t-pool-row').style.display='none';
+      if(picked){var btn=document.getElementById('t-btn');btn.href='teams.html';btn.textContent='See the teams';}
     }).catch(function(){});
 
   /* ---------- weather ----------

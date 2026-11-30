@@ -1267,7 +1267,7 @@
   /* Small overlapping faces for a match row, ringed in the team colour. */
   function faceStack(pairText,team){
     var names=(pairText||'').split('&').map(function(x){return x.trim();}).filter(Boolean);
-    if(!names.length||/^(pair|player) \d/i.test(names[0]))return '';
+    if(!names.length||/pair \d|player \d/i.test(pairText||''))return '';
     return '<span class="sr-faces '+team+'" aria-hidden="true">'+names.map(function(n){
       var url=PLAYER_PHOTOS[n];
       return url?'<img src="'+esc(url)+'" alt="" loading="lazy" decoding="async">':'<i>'+esc(initials(n))+'</i>';

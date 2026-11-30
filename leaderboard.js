@@ -190,6 +190,12 @@
     }).join(' &amp; ');
   }
 
+  // Surnames, one per line, for the match table.
+  function nameLines(str){
+    if(/pair \d|player \d/i.test(str||''))return '<span class="sr-n tbc">TBC</span>';
+    return namesFrom(str).map(function(n){var parts=n.split(' ');return '<span class="sr-n">'+esc(parts[parts.length-1])+'</span>';}).join('');
+  }
+
   function renderSummaryTable(){
     var rowsEl=document.getElementById('summary-rows');
     var tallyEl=document.getElementById('summary-tally');
@@ -223,9 +229,9 @@
       var weffLead=c.status!=='upcoming'&&c.leader==='weff';
       return '<div class="summary-row" data-id="'+esc(m.id)+'">'
         +'<div class="sr-spacer" aria-hidden="true"></div>'
-        +'<div class="sr-pairing'+(baberLead?' leading lead-baber':'')+'">'+faceStack(m.baber_players,'baber')+'<span class="sr-names">'+lastNames(m.baber_players)+'</span></div>'
+        +'<div class="sr-pairing'+(baberLead?' leading lead-baber':'')+'">'+faceStack(m.baber_players,'baber')+'<span class="sr-names">'+nameLines(m.baber_players)+'</span></div>'
         +'<div class="sr-mid">'+mid+'</div>'
-        +'<div class="sr-pairing sr-right'+(weffLead?' leading lead-weff':'')+'">'+faceStack(m.weff_players,'weff')+'<span class="sr-names">'+lastNames(m.weff_players)+'</span></div>'
+        +'<div class="sr-pairing sr-right'+(weffLead?' leading lead-weff':'')+'">'+faceStack(m.weff_players,'weff')+'<span class="sr-names">'+nameLines(m.weff_players)+'</span></div>'
         +'<button class="sr-edit" data-id="'+esc(m.id)+'" aria-label="Enter score" title="Enter score">'
           +'<svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button>'
         +'</div>';

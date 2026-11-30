@@ -6,7 +6,7 @@
    Everything else (css/js/images) is stale-while-revalidate: served
    from cache first for speed, updated in the background.
    ============================================================ */
-var CACHE_NAME='bci-cache-v200';
+var CACHE_NAME='bci-cache-v201';
 var CORE_ASSETS=[
   '2027.html',
   'index.html',
@@ -138,12 +138,18 @@ self.addEventListener('push',function(e){
     title='SW-DIAG2: '+(parsed?('top='+JSON.stringify(Object.keys(parsed))):'JSON.parse failed');
     body='raw: '+raw.slice(0,180);
   }
+  /* The server sends the page to open and a tag in "data". Notifications
+     with the same tag (one per match) replace each other instead of
+     stacking up, and still buzz when they do. */
+  var extra=(parsed&&parsed.data&&typeof parsed.data==='object')?parsed.data:{};
+  var tag=extra.tag||(payload&&payload.tag)||'';
   var options={
     body:body,
     icon:'icon-192.png',
     badge:'icon-192.png',
-    data:{url:(payload&&(payload.click_action||payload.url))||'leaderboard.html',title:title,body:body}
+    data:{url:extra.url||(payload&&(payload.click_action||payload.url))||'leaderboard.html',title:title,body:body}
   };
+  if(tag){options.tag=tag;options.renotify=true;}
   e.waitUntil(self.registration.showNotification(title,options));
 
 });

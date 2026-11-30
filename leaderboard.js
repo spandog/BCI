@@ -25,20 +25,25 @@
   var ADMIN_PASS='bciadmin2027';
 
   /* ---------- push notifications ---------- */
-  /* This URL is deterministic from the Supabase project ref + function name,
-     so it's already correct once the Edge Function is deployed as "send-push".
-     Until it's actually deployed, calls below will just fail silently and
-     get swallowed by the .catch() — nothing on the site breaks either way. */
+  /* Score updates, results, birdies and draft picks are now sent by the
+     server when the database changes, so nothing here sends those. The
+     two things a person sends (announcements and day lineups) go through
+     the same function using the organiser's own sign-in; the function
+     checks they are on the organiser list. */
   var PUSH_ENDPOINT='https://ccczckdewwlpofgjigdi.supabase.co/functions/v1/clever-action';
-  var PUSH_SHARED_SECRET='7SjV_F5D-zpwPHUZ2uL7KLTnoxkTawiaeiTWILS6uA0';
-
-  function sendPushEvent(type,payload){
-    if(!PUSH_ENDPOINT)return;
-    fetch(PUSH_ENDPOINT,{
-      method:'POST',
-      headers:{'Content-Type':'application/json','X-BCI-Push-Secret':PUSH_SHARED_SECRET},
-      body:JSON.stringify({type:type,payload:payload})
-    }).catch(function(){/* push send failed — scores/matches are already saved regardless */});
+  function sendAsOrganiser(type,payload){
+    if(!sb)return Promise.resolve({ok:false,status:0,data:{error:'Not connected.'}});
+    return sb.auth.getSession().then(function(r){
+      var session=r&&r.data&&r.data.session;
+      if(!session)return {ok:false,status:401,data:{error:'Sign in as an organiser first, using Sign In at the top of the page.'}};
+      return fetch(PUSH_ENDPOINT,{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},
+        body:JSON.stringify({type:type,payload:payload})
+      }).then(function(res){
+        return res.json().catch(function(){return {};}).then(function(data){return {ok:res.ok,status:res.status,data:data};});
+      });
+    });
   }
   var state={day:1,role:'scorer',scoringId:null,matches:[],lastData:''};
   var sb=null;
@@ -1433,25 +1438,6 @@
     return {holes:holes,status:c.status,leader:c.leader,score:c.score,thru:c.thru};
   }
 
-  /* Checks whether every real match for a day is now final, right after
-     the one that was just closed — used to fire a one-off "upload your
-     photos" nudge exactly when a day genuinely wraps up, not before.
-     localStorage guards against the same device firing it twice; it
-     can't fully prevent two different devices both closing out the
-     last two matches at almost the same moment, but that's a rare,
-     low-stakes edge case worth accepting rather than building real
-     server-side locking for. */
-  function checkDayComplete(day,justClosedId){
-    var isPlaceholder=function(m){return /pair \d|player \d/i.test(m.baber_players||'')||/pair \d|player \d/i.test(m.weff_players||'');};
-    var real=state.matches.filter(function(m){return m.day===day&&!isPlaceholder(m);});
-    if(!real.length)return false;
-    var allFinal=real.every(function(m){return m.id===justClosedId||m.status==='final';});
-    if(!allFinal)return false;
-    var flagKey='bci-day-'+day+'-photos-nudge-sent';
-    if(localStorage.getItem(flagKey))return false;
-    localStorage.setItem(flagKey,'1');
-    return true;
-  }
 
   function handleAction(id,act,card,btn){
     var m=findMatch(id);
@@ -1463,21 +1449,6 @@
       var newHoles=holes+act;
       var d=derived(m,newHoles);
       pushUpdate(id,d,btn);
-      if(d.status==='final'){
-        sendPushEvent('match-final',{
-          matchId:id,day:m.day,matchNo:m.match_no,
-          leader:d.leader,score:d.score,baber:m.baber_players,weff:m.weff_players
-        });
-        if(checkDayComplete(m.day,id)){
-          sendPushEvent('day-photos-nudge',{day:m.day});
-        }
-      } else if(newHoles.length%3===0){
-        var mc=calc({holes:newHoles,status:''});
-        sendPushEvent('hole-milestone',{
-          matchId:id,day:m.day,matchNo:m.match_no,thru:newHoles.length,
-          leader:mc.leader,score:mc.score,baber:m.baber_players,weff:m.weff_players,holes:newHoles
-        });
-      }
     }
     else if(act==='undo'){
       if(!holes.length)return;
@@ -1487,13 +1458,6 @@
       if(!confirm('End this match at its current score? Use this for concessions or matches called early.'))return;
       var c=calc({holes:holes,status:'final'});
       pushUpdate(id,{holes:holes,status:'final',leader:c.leader,score:holes.length?c.score:'Conceded',thru:c.thru},btn);
-      sendPushEvent('match-final',{
-        matchId:id,day:m.day,matchNo:m.match_no,
-        leader:c.leader,score:holes.length?c.score:'Conceded',baber:m.baber_players,weff:m.weff_players
-      });
-      if(checkDayComplete(m.day,id)){
-        sendPushEvent('day-photos-nudge',{day:m.day});
-      }
     }
     else if(act==='reopen'){
       pushUpdate(id,derived(m,holes),btn);
@@ -1543,7 +1507,11 @@
         alert('Some changes could not be saved. Check your connection and try again.');
       } else {
         window.bciToast('Saved.');
-        if(announcements.length)sendPushEvent('matches-announced',{day:state.day,matches:announcements});
+        if(announcements.length){
+          sendAsOrganiser('matches-announced',{day:state.day,matches:announcements}).then(function(r){
+            if(!r.ok)window.bciToast('Lineup saved. '+(r.data&&r.data.error?r.data.error:'Nobody was notified.'));
+          });
+        }
       }
       loadMatches(true);
     });
@@ -1597,26 +1565,10 @@
     var btn=this;
     btn.disabled=true;btn.textContent='Sending...';
 
-    if(!PUSH_ENDPOINT){
-      alert('Push endpoint is not configured on this page — nothing was sent. This page may be running an old cached version; try closing the tab and reopening the leaderboard.');
-      btn.disabled=false;btn.textContent='Send Now';
-      return;
-    }
-
-    /* Save the announcement too, so the app can show it as a card when
-       someone opens it after the notification. Sending still goes ahead
-       if this fails. */
-    if(sb){
-      sb.from('bci_announcements').insert({title:title,body:body,recipients:audience.mode==='some'?Object.keys(audience.picked):null})
-        .then(function(r){if(r&&r.error)console.warn('announcement not saved',r.error);},function(){});
-    }
-    fetch(PUSH_ENDPOINT,{
-      method:'POST',
-      headers:{'Content-Type':'application/json','X-BCI-Push-Secret':PUSH_SHARED_SECRET},
-      body:JSON.stringify({type:'manual-announcement',payload:audience.mode==='some'?{title:title,body:body,recipients:Object.keys(audience.picked)}:{title:title,body:body}})
-    }).then(function(res){
-      return res.json().catch(function(){return {};}).then(function(data){return {ok:res.ok,status:res.status,data:data};});
-    }).then(function(result){
+    /* The function saves the announcement for the in-app card as well,
+       once it has checked the sender is an organiser. */
+    sendAsOrganiser('manual-announcement',audience.mode==='some'?{title:title,body:body,recipients:Object.keys(audience.picked)}:{title:title,body:body})
+    .then(function(result){
       btn.disabled=false;btn.textContent='Send Now';
       if(result.ok){
         document.getElementById('announce-title').value='';
@@ -1628,7 +1580,7 @@
           alert('Sent to '+(result.data.sent||0)+' of '+(result.data.total||0)+' device(s) for '+who+'.');
         }
       } else {
-        alert('Send failed (status '+result.status+'): '+JSON.stringify(result.data));
+        alert((result.data&&result.data.error)||('Send failed (status '+result.status+').'));
       }
     }).catch(function(err){
       btn.disabled=false;btn.textContent='Send Now';
@@ -1774,10 +1726,6 @@
         } else {
           showBirdFlyer('birdie',kittyState.player+' — Birdie');
         }
-        sendPushEvent('kitty-achievement',{
-          player:kittyState.player,day:m.day,hole:hole,
-          achievementType:kittyState.type,amount:kittyState.amount
-        });
         loadBirdieBoard();
         document.getElementById('kitty-panel').classList.remove('visible');
         Array.prototype.forEach.call(panel.querySelectorAll('.kitty-chip, .kitty-achievements .achievement-btn'),function(el){el.classList.remove('selected');});

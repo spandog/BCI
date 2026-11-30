@@ -234,16 +234,7 @@
   var ADMIN_PASS='bciadmin2027';
   var unlocked=false;
 
-  var PUSH_ENDPOINT='https://ccczckdewwlpofgjigdi.supabase.co/functions/v1/clever-action';
-  var PUSH_SHARED_SECRET='7SjV_F5D-zpwPHUZ2uL7KLTnoxkTawiaeiTWILS6uA0';
-  function sendPushEvent(type,payload){
-    if(!PUSH_ENDPOINT)return;
-    fetch(PUSH_ENDPOINT,{
-      method:'POST',
-      headers:{'Content-Type':'application/json','X-BCI-Push-Secret':PUSH_SHARED_SECRET},
-      body:JSON.stringify({type:type,payload:payload})
-    }).catch(function(){/* push send failed — pick is already saved regardless */});
-  }
+  /* Draft picks are notified by the database itself when a pick is saved. */
 
   /* Real, current roster — same 25 names on the players page. Any
      player added later, through the admin panel or the sign-up page,
@@ -362,9 +353,6 @@
         return sb.from('bci_draft_settings').update({current_turn:otherTurn}).eq('id',1);
       }).then(function(){
         if(window.bciToast)window.bciToast(name+' picked for '+(turn==='blue'?'Blue':'Green')+' Team.');
-        if(typeof sendPushEvent==='function'){
-          sendPushEvent('draft-pick',{player:name,team:turn});
-        }
         loadAll();
       });
   }

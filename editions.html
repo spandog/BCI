@@ -184,6 +184,32 @@
     .result-banner{flex-direction:column;gap:1.1rem;padding:1.5rem 1rem;}
     .result-team .team-name{font-size:1.1rem;}
   }
+
+  /* ---------- Results: honours board and faces on the sheets ---------- */
+  .hb{position:relative;margin-bottom:2rem;padding:1.6rem 1.25rem 1.2rem;border-radius:12px;color:#f3e6c2;
+    background:linear-gradient(180deg,#3a2618,#2a1a10);border:3px solid #6b4a2b;box-shadow:inset 0 0 0 1px rgba(201,168,76,.35),0 18px 40px rgba(0,0,0,.35);}
+  .hb::before{content:'';position:absolute;inset:6px;border:1px solid rgba(221,194,126,.35);border-radius:7px;pointer-events:none;}
+  .hb-top{text-align:center;margin-bottom:1rem;}
+  .hb-k{font-size:.56rem;letter-spacing:3.5px;text-transform:uppercase;color:#c9a84c;font-weight:700;}
+  .hb h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:2.1rem;line-height:1;margin-top:.3rem;color:#e8cf8a;}
+  .hb-row{display:grid;grid-template-columns:3.4rem 1fr 1fr 4.2rem;gap:.5rem;align-items:baseline;padding:.6rem .2rem;border-top:1px solid rgba(221,194,126,.18);
+    font-family:'Lora',Georgia,serif;font-size:1rem;}
+  .hb-row.hb-head{font-family:inherit;font-size:.55rem;letter-spacing:2.5px;text-transform:uppercase;color:rgba(243,230,194,.55);border-top:none;}
+  .hb-row .y{color:#e8cf8a;font-weight:700;}
+  .hb-row .sc{text-align:right;}
+  .hb-head span:last-child{text-align:right;}
+  .hb-row .w.blue{color:#8fc0ec;}.hb-row .w.green{color:#8fd6aa;}
+  .hb-row.next{color:rgba(243,230,194,.7);font-style:italic;}
+  .hb-row.next .y{font-style:normal;}
+  .sheet ol{list-style:none!important;padding:0!important;}
+  .sheet li{display:flex!important;align-items:center;gap:.55rem;counter-increment:none;}
+  .sheet li::before{content:none!important;display:none!important;}
+  .sheet li img{width:26px;height:26px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#24392c;}
+  .sheet.blue li img{box-shadow:0 0 0 1.5px #2f6fae;}.sheet.green li img{box-shadow:0 0 0 1.5px #2f8a55;}
+  .sheet li .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sheet li .badge{margin-left:0!important;}
+  .sheet li .rec{font-family:'Lora',Georgia,serif;font-size:.85rem;opacity:.85;margin-left:.3rem;}
+  @media(max-width:400px){.hb-row{grid-template-columns:3rem 1fr 1fr 3.6rem;font-size:.92rem;}}
 </style>
 </head>
 <body class="trophy-room">
@@ -228,12 +254,13 @@
 <div data-rivalry></div>
 
 <div class="page">
-  <div class="stat-banner fade-up">
-    <div class="stat-pill"><span class="n">1</span><span class="l">Edition</span></div>
-    <div class="stat-pill"><span class="n">2</span><span class="l">Courses</span></div>
-    <div class="stat-pill"><span class="n">16</span><span class="l">Players</span></div>
-    <div class="stat-pill"><span class="n">2</span><span class="l">Teams</span></div>
-  </div>
+  <!-- The clubhouse honours board. -->
+  <section class="hb fade-up" aria-label="Roll of honour">
+    <div class="hb-top"><span class="hb-k">Book Club Invitational</span><h2>Roll of Honour</h2></div>
+    <div class="hb-row hb-head"><span>Year</span><span>Venue</span><span>Winners</span><span>Score</span></div>
+    <div class="hb-row"><span class="y">2026</span><span>Marbella</span><span class="w blue">Blue</span><span class="sc">7&ndash;5</span></div>
+    <div class="hb-row next"><span class="y">2027</span><span>Algarve</span><span class="w" id="hb-2027">To come</span><span class="sc" id="hb-2027-sc">April</span></div>
+  </section>
   <article class="ed fade-up fade-up-delay-1" aria-label="2026 Marbella result">
     <div class="ed-hero">
       <img src="images/home/hero-1.webp" alt="The 2026 BCI players on the first tee in Marbella, Blue team on the left and Green on the right" loading="lazy">
@@ -267,19 +294,19 @@
       <div class="sheet blue">
         <div class="sheet-head">Team Baber</div>
         <ol>
-          <li>James Baber<span class="badge">Captain</span></li>
-          <li>Louis Kelly<span class="badge vc">Vice</span></li>
-          <li>Kane Bailey</li><li>Aaron Davies</li><li>Ted Keeling</li>
-          <li>Mark Brackenridge</li><li>Dan Simkin</li><li>Will Dodgson</li>
+          <li><img src="images/players/james-baber-face.webp" alt="" loading="lazy"><span class="nm">James Baber</span><span class="badge">Captain</span><span class="rec">2&ndash;0</span></li>
+          <li><img src="images/players/louis-kelly-face.webp" alt="" loading="lazy"><span class="nm">Louis Kelly</span><span class="badge vc">Vice</span><span class="rec">1&ndash;1</span></li>
+          <li><img src="images/players/kane-bailey-face.webp" alt="" loading="lazy"><span class="nm">Kane Bailey</span><span class="rec">1&ndash;1</span></li><li><img src="images/players/aaron-davies-face.webp" alt="" loading="lazy"><span class="nm">Aaron Davies</span><span class="rec">1&ndash;1</span></li><li><img src="images/players/ted-keeling-face.webp" alt="" loading="lazy"><span class="nm">Ted Keeling</span><span class="rec">2&ndash;0</span></li>
+          <li><img src="images/players/mark-brackenridge-face.webp" alt="" loading="lazy"><span class="nm">Mark Brackenridge</span><span class="rec">0&ndash;2</span></li><li><img src="images/players/dan-simkin-face.webp" alt="" loading="lazy"><span class="nm">Dan Simkin</span><span class="rec">2&ndash;0</span></li><li><img src="images/players/will-dodgson-face.webp" alt="" loading="lazy"><span class="nm">Will Dodgson</span><span class="rec">1&ndash;1</span></li>
         </ol>
       </div>
       <div class="sheet green">
         <div class="sheet-head">Team Weff</div>
         <ol>
-          <li>Matt Wreford<span class="badge">Captain</span></li>
-          <li>Brian Hinojosa<span class="badge vc">Vice</span></li>
-          <li>Alex Tinawi</li><li>Jack Taggart</li>
-          <li>Tony Bryant</li><li>Rich Horsley</li><li>Sean Mongan</li><li>Matt Higgins</li>
+          <li><img src="images/players/matt-wreford-face.webp" alt="" loading="lazy"><span class="nm">Matt Wreford</span><span class="badge">Captain</span><span class="rec">1&ndash;1</span></li>
+          <li><img src="images/players/brian-hinojosa-face.webp" alt="" loading="lazy"><span class="nm">Brian Hinojosa</span><span class="badge vc">Vice</span><span class="rec">0&ndash;2</span></li>
+          <li><img src="images/players/alex-tinawi-face.webp" alt="" loading="lazy"><span class="nm">Alex Tinawi</span><span class="rec">0&ndash;2</span></li><li><img src="images/players/jack-taggart-face.webp" alt="" loading="lazy"><span class="nm">Jack Taggart</span><span class="rec">1&ndash;1</span></li>
+          <li><img src="images/players/tony-bryant-face.webp" alt="" loading="lazy"><span class="nm">Tony Bryant</span><span class="rec">2&ndash;0</span></li><li><img src="images/players/rich-horsley-face.webp" alt="" loading="lazy"><span class="nm">Rich Horsley</span><span class="rec">1&ndash;1</span></li><li><img src="images/players/sean-mongan-face.webp" alt="" loading="lazy"><span class="nm">Sean Mongan</span><span class="rec">1&ndash;1</span></li><li><img src="images/players/matt-higgins-face.webp" alt="" loading="lazy"><span class="nm">Matt Higgins</span><span class="rec">0&ndash;2</span></li>
         </ol>
       </div>
     </div>
@@ -338,5 +365,27 @@
 <script src="live-tracker.js"></script>
 <script src="bci-features.js"></script>
 <script src="rivalry.js"></script>
+<script>
+/* The 2027 row of the honours board fills in from the finished matches. */
+(function(){
+  var SB='https://ccczckdewwlpofgjigdi.supabase.co',KEY='sb_publishable_9ZVOAL9qqv8uaLBq-DM_iA_ODMnweui';
+  fetch(SB+'/rest/v1/bci_matches?select=status,leader,baber_players,weff_players',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+    .then(function(r){return r.json();}).then(function(rows){
+      if(!Array.isArray(rows))return;
+      var b=0,g=0,n=0;
+      rows.forEach(function(m){
+        if(m.status!=='final'||/pair \d|player \d/i.test((m.baber_players||'')+(m.weff_players||'')))return;
+        n++;if(m.leader==='baber')b++;else if(m.leader==='weff')g++;else{b+=.5;g+=.5;}
+      });
+      if(!n)return;
+      function f(x){return x%1?(Math.floor(x)||'')+'\u00bd':String(x);}
+      var w=document.getElementById('hb-2027'),sc=document.getElementById('hb-2027-sc');
+      var decided=b>=9||g>=9.5;
+      w.textContent=decided?(b>=9?'Blue':'Green'):(b===g?'Level':(b>g?'Blue lead':'Green lead'));
+      w.className='w '+(b>g||b>=9?'blue':g>b?'green':'');
+      sc.textContent=f(Math.max(b,g))+'\u2013'+f(Math.min(b,g));
+    }).catch(function(){});
+})();
+</script>
 </body>
 </html>

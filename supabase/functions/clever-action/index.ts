@@ -240,7 +240,8 @@ function fromDraft(row: any): Message[] {
     title: `${row.player_name} joins ${team}`,
     body: `Draft pick${row.pick_order ? ` ${row.pick_order}` : ''}.`,
     category: 'announce', url: `${SITE}/draft.html`, players: [row.player_name],
-    dedupeKey: `draft:${row.player_name}:${row.team}`,
+    // Includes the save time, so a pick that is undone and made again still notifies.
+    dedupeKey: `draft:${row.player_name}:${row.team}:${row.updated_at || row.pick_order || ''}`,
   }];
 }
 

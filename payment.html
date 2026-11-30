@@ -10,11 +10,11 @@
 <meta property="og:title" content="Make Payment — Book Club Invitational">
 <meta property="og:description" content="The Book Club Invitational. Annual Ryder Cup format golf trip. Algarve, 23 to 25 April 2027.">
 <meta property="og:url" content="https://www.bcinvitational.com/payment.html">
-<meta property="og:image" content="https://www.bcinvitational.com/og-card.jpg">
+<meta property="og:image" content="https://www.bcinvitational.com/og-card-2027.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://www.bcinvitational.com/og-card.jpg">
+<meta name="twitter:image" content="https://www.bcinvitational.com/og-card-2027.jpg">
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -145,6 +145,16 @@
 
   footer{background:#141f26;color:rgba(255,255,255,0.25);text-align:center;padding:1.5rem;font-family:var(--serif-body);font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;}
   footer span{color:var(--gold);}
+
+  /* ---------- Signed-out card ---------- */
+  .pay-signin-note{background:linear-gradient(160deg,#16291d,#10211a);border:1px solid rgba(201,168,76,0.4);border-radius:18px;padding:2.2rem 1.5rem;color:#fff;
+    box-shadow:0 14px 34px rgba(22,41,29,0.2);}
+  .pay-signin-note svg{width:26px;height:26px;padding:14px;box-sizing:content-box;border-radius:50%;background:rgba(201,168,76,0.14);border:1px solid rgba(201,168,76,0.45);margin-bottom:1rem;}
+  .pay-signin-note h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:1.9rem;letter-spacing:0;text-transform:none;color:#fff;margin-bottom:0.4rem;}
+  .pay-signin-note p{color:rgba(255,255,255,0.7);}
+  .pay-signin-btn{display:inline-block;margin-top:1.2rem;padding:0.85rem 2rem;border-radius:999px;background:var(--gold);color:#16291d;text-decoration:none;
+    font-family:'Public Sans',Arial,sans-serif;font-weight:700;font-size:0.78rem;letter-spacing:1.5px;text-transform:uppercase;}
+  .pay-signin-btn:hover{background:var(--gold-light);}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 </head>
@@ -206,8 +216,9 @@
 
   <div class="pay-signin-note" id="pay-signin-note">
     <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
-    <h3>Sign In To View Your Balance</h3>
-    <p>Sign in at the top of the page to see your balance.</p>
+    <h3>Your trip balance</h3>
+    <p>Sign in to see what's left to pay and log your payments.</p>
+    <a class="pay-signin-btn" href="login.html">Sign in</a>
   </div>
 
   <div class="pay-card fade-up" id="pay-card" style="display:none;">

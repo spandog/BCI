@@ -517,3 +517,71 @@
   .sr-right .sr-faces img:first-child,.sr-right .sr-faces i:first-child{margin-right:0;}
   .sr-faces.baber{--ring:#2f6fae;}.sr-faces.weff{--ring:#2f8a55;}
   .sr-faces.baber i{background:#2f6fae;}.sr-faces.weff i{background:#2f8a55;}
+
+  /* ================= Scoreboard (broadcast style) ================= */
+  /* Score bar: flat team blocks, names and captains on the outside, the
+     score on the inside, a thin gold centre line. */
+  .score-banner{display:grid;grid-template-columns:1fr 2px 1fr;border:none;border-radius:14px;overflow:hidden;background:#c9a84c;
+    box-shadow:0 8px 22px rgba(16,33,26,0.16);margin-bottom:0.75rem;}
+  .score-team{display:grid;align-items:center;column-gap:0.75rem;padding:0.95rem 1.1rem;text-align:left;position:relative;}
+  .score-team.baber{background:#1f4f7e;grid-template-columns:1fr auto;grid-template-areas:'name score' 'cap score';}
+  .score-team.weff{background:#1f6040;grid-template-columns:auto 1fr;grid-template-areas:'score name' 'score cap';text-align:right;}
+  .score-team .team-crest{display:none;}
+  .score-team .t-name{grid-area:name;font-family:'Public Sans',Arial,sans-serif;font-weight:700;font-size:0.82rem;letter-spacing:2.5px;text-transform:uppercase;color:#fff;margin:0;line-height:1.2;}
+  .score-team .t-label{grid-area:cap;font-family:'Public Sans',Arial,sans-serif;font-size:0.66rem;letter-spacing:0.3px;text-transform:none;color:rgba(255,255,255,0.7);margin:0.15rem 0 0;}
+  .score-team .t-score{grid-area:score;font-family:'Lora',Georgia,serif;font-weight:700;font-size:clamp(2.4rem,11vw,3.2rem);line-height:1;color:#fff;font-variant-numeric:tabular-nums lining-nums;text-shadow:none;}
+  .score-team.winning .t-score{color:#f3d98f;}
+  .score-team.winning::before{content:'';position:absolute;top:0;bottom:0;width:4px;background:#f3d98f;}
+  .score-team.baber.winning::before{left:0;}.score-team.weff.winning::before{right:0;}
+  .score-divider{padding:0;background:#c9a84c;}
+  .score-divider .vs{display:none;}
+
+  /* Points tracker: a slim, plain bar. */
+  #points-bar .rc-pennant{display:none;}
+  #points-bar .rc-threshold{padding:0.8rem 1rem 0.55rem;}
+  #points-bar .rc-mid{font-family:'Public Sans',Arial,sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:2px;color:var(--text-muted);}
+  #points-bar .rc-bar{height:34px;margin:0 1rem;border:none;border-radius:8px;overflow:hidden;background:#ece8de;}
+  #points-bar .rc-fill.undecided{background:#ece8de;}
+  #points-bar .rc-fill.baber{background:#1f4f7e;}#points-bar .rc-fill.weff{background:#1f6040;}
+  #points-bar .rc-score{font-family:'Lora',Georgia,serif;font-weight:700;font-size:1.05rem;text-shadow:none;}
+  #points-bar .rc-footer{background:none;padding:0.55rem 1rem 0.2rem;}
+  #points-bar .rc-share-btn{border-top:1px solid var(--border);margin-top:0.6rem;}
+
+  /* Match table: surnames one per line on each team's side, faces at the
+     outer edge, a solid score marker in the leading team's colour. */
+  .summary-row{grid-template-columns:minmax(0,1fr) 5.2rem minmax(0,1fr) 28px;gap:0.5rem;padding:0.85rem 0.2rem;}
+  .summary-row .sr-spacer{display:none;}
+  .summary-row .sr-pairing,.summary-row .sr-pairing.leading.lead-baber,.summary-row .sr-pairing.leading.lead-weff{
+    flex-direction:row;align-items:center;justify-content:flex-start;gap:0.55rem;background:none;padding:0;border-radius:0;color:var(--text-dark);text-align:left;}
+  .summary-row .sr-pairing.sr-right,.summary-row .sr-pairing.sr-right.leading.lead-weff{flex-direction:row-reverse;text-align:right;}
+  .summary-row .sr-right .sr-names{align-items:flex-end;}
+  .summary-row .sr-names{display:flex;flex-direction:column;min-width:0;line-height:1.25;}
+  .summary-row .sr-n{font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-muted);}
+  .summary-row .sr-pairing.leading .sr-n{color:var(--text-dark);font-weight:700;}
+  .summary-row .sr-pairing.leading.lead-baber{box-shadow:inset 3px 0 0 #1f4f7e;padding-left:0.55rem;}
+  .summary-row .sr-pairing.leading.lead-weff{box-shadow:inset -3px 0 0 #1f6040;padding-right:0.55rem;}
+  .sr-faces{flex-direction:column;}
+  .sr-faces img,.sr-faces i{width:26px;height:26px;margin:0 !important;}
+  .sr-faces img+img,.sr-faces i+i,.sr-faces img+i,.sr-faces i+img{margin-top:-8px !important;}
+  .summary-row .sr-mid{display:flex;flex-direction:column;align-items:center;}
+  .summary-row .sr-margin{min-width:4.4rem;text-align:center;font-family:'Lora',Georgia,serif;font-size:1rem;padding:0.35rem 0.5rem;border-radius:6px;letter-spacing:0.5px;}
+  .summary-row .sr-margin.baber{background:#1f4f7e;color:#fff;}
+  .summary-row .sr-margin.weff{background:#1f6040;color:#fff;}
+  .summary-row .sr-margin.tie{background:#efe6cc;color:#6b5a26;}
+  .summary-row .sr-thru{font-family:'Public Sans',Arial,sans-serif;font-size:0.6rem;font-weight:600;letter-spacing:1px;margin-top:0.3rem;}
+  .summary-head{padding:0.85rem 1.1rem;}
+  .summary-panel{padding:0 0.75rem;}
+  .summary-row .sr-pairing.sr-right .sr-faces,.sr-right .sr-faces{flex-direction:column;}
+  @media(max-width:520px){
+    .summary-row{grid-template-columns:minmax(0,1fr) 4.1rem minmax(0,1fr) 24px;gap:0.4rem;padding:0.8rem 0;}
+    .summary-row .sr-pairing,.summary-row .sr-pairing.leading.lead-baber,.summary-row .sr-pairing.leading.lead-weff{gap:0.4rem;}
+    .summary-row .sr-pairing.leading.lead-baber{padding-left:0.4rem;}
+    .summary-row .sr-pairing.leading.lead-weff{padding-right:0.4rem;}
+    .sr-faces img,.sr-faces i{width:22px;height:22px;font-size:0.5rem;}
+    .sr-faces img+img,.sr-faces i+i,.sr-faces img+i,.sr-faces i+img{margin-top:-6px !important;}
+    .summary-row .sr-n{font-size:0.82rem;}
+    .summary-row .sr-margin{min-width:3.7rem;font-size:0.92rem;padding:0.3rem 0.35rem;}
+    .summary-row .sr-edit{width:22px;height:22px;}
+  }
+  .summary-head span{font-family:'Public Sans',Arial,sans-serif;font-weight:700;font-size:0.72rem;letter-spacing:2px;}
+

@@ -10,11 +10,11 @@
 <meta property="og:title" content="BCI &middot; Book Club Invitational">
 <meta property="og:description" content="The Book Club Invitational. Annual Ryder Cup format golf trip. Algarve, 23 to 25 April 2027.">
 <meta property="og:url" content="https://www.bcinvitational.com/">
-<meta property="og:image" content="https://www.bcinvitational.com/og-card.jpg">
+<meta property="og:image" content="https://www.bcinvitational.com/og-card-2027.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://www.bcinvitational.com/og-card.jpg">
+<meta name="twitter:image" content="https://www.bcinvitational.com/og-card-2027.jpg">
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -100,6 +100,19 @@
   .section-title{font-family:var(--serif-body);font-weight:600;font-size:0.72rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:1.1rem;text-align:center;}
   body .section-title::after{margin-left:auto;margin-right:auto;}
   .link-list{border-top:none;}
+.nextup-wrap{width:100%;max-width:1000px;margin:0 auto;padding:1.6rem 1.5rem 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.75rem;}
+  @media(max-width:640px){.nextup-wrap{grid-template-columns:minmax(0,1fr);}}
+  .nextup{position:relative;display:flex;flex-direction:column;gap:0.25rem;padding:1.1rem 3rem 1.1rem 1.25rem;border-radius:14px;text-decoration:none;
+    background:#16291d;color:#fff;box-shadow:0 10px 26px rgba(22,41,29,0.18);border:1px solid rgba(201,168,76,0.35);}
+  .nextup[hidden]{display:none;}
+  .nextup.alt{background:#fffdf8;color:var(--text-dark);border-color:var(--border);box-shadow:none;}
+  .nu-kicker{font-family:'Public Sans',Arial,sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);}
+  .nextup.alt .nu-kicker{color:#9a7b2e;}
+  .nu-title{font-family:'Lora',Georgia,serif;font-weight:700;font-size:1.2rem;line-height:1.2;}
+  .nu-sub{font-size:0.85rem;color:rgba(255,255,255,0.7);}
+  .nextup.alt .nu-sub{color:var(--text-muted);}
+  .nu-arrow{position:absolute;right:1.1rem;top:50%;transform:translateY(-50%);font-family:'Cormorant Garamond',Georgia,serif;font-size:1.6rem;color:var(--gold);transition:transform .2s;}
+  .nextup:hover .nu-arrow{transform:translate(4px,-50%);}
   .tiles{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;}
   .tile{position:relative;display:block;overflow:hidden;border-radius:12px;aspect-ratio:1/1.05;background:var(--green-dark);
     text-decoration:none;color:#fff;isolation:isolate;box-shadow:0 1px 2px rgba(22,41,29,0.12);
@@ -353,6 +366,21 @@ body.welcome-flying .nav-logo{opacity:0;}
 
 <div data-rivalry></div>
 
+<section class="nextup-wrap" aria-label="Next up">
+  <a class="nextup" id="nextup" href="2027.html">
+    <span class="nu-kicker" id="nu-kicker">Next up</span>
+    <span class="nu-title" id="nu-title">Algarve 2027</span>
+    <span class="nu-sub" id="nu-sub">23 to 25 April</span>
+    <span class="nu-arrow" aria-hidden="true">&rarr;</span>
+  </a>
+  <a class="nextup alt" id="nextup-2" href="draft.html" hidden>
+    <span class="nu-kicker">Teams</span>
+    <span class="nu-title" id="nu2-title">The draft</span>
+    <span class="nu-sub" id="nu2-sub"></span>
+    <span class="nu-arrow" aria-hidden="true">&rarr;</span>
+  </a>
+</section>
+
 <div class="section">
   <div class="section-title">Explore</div>
   <div class="tiles">
@@ -505,7 +533,9 @@ body.welcome-flying .nav-logo{opacity:0;}
   function updateCountdown(){
     const diff=cdTarget-new Date();
     if(diff<=0){
-      document.getElementById('countdown').outerHTML='<div class="cd-done">It\u2019s trip time</div>';
+      var cdEl=document.getElementById('countdown');
+      if(!cdEl){clearInterval(cdTimer);return;}
+      cdEl.outerHTML='<div class="cd-done">It\u2019s trip time</div>';
       clearInterval(cdTimer);return;
     }
     const d=Math.floor(diff/86400000);
@@ -647,5 +677,42 @@ body.welcome-flying .nav-logo{opacity:0;}
 <script src="hero-gallery.js"></script>
 <script src="live-tracker.js"></script>
 <script src="bci-features.js"></script>
+<script>
+/* Next up: the next thing that matters, by date. */
+(function(){
+  var now=new Date();
+  var BALANCE=new Date('2027-01-29T23:59:00');
+  var START=new Date('2027-04-23T00:00:00'),END=new Date('2027-04-26T00:00:00');
+  var PLAN=[['2027-04-23T12:30','Transfer to Quinta do Vale','Day 1 · Friday'],['2027-04-23T14:00','First tee, Quinta do Vale','Day 1 · Pairs'],
+    ['2027-04-23T15:00','Check in, Vila Galé Tavira','Day 1 · Friday'],['2027-04-24T10:30','Transfer to Isla Canela','Day 2 · Saturday'],
+    ['2027-04-24T12:00','First tee, Isla Canela','Day 2 · Singles'],['2027-04-25T12:00','Check out, Vila Galé Tavira','Day 3 · Sunday']];
+  function set(k,t,sub,href){document.getElementById('nu-kicker').textContent=k;document.getElementById('nu-title').textContent=t;
+    document.getElementById('nu-sub').textContent=sub;document.getElementById('nextup').href=href;}
+  function until(d){var n=Math.ceil((d-now)/86400000);return n<=0?'today':(n===1?'tomorrow':'in '+n+' days');}
+  if(now>=END){set('Final result','Algarve 2027','See how it finished','leaderboard.html');}
+  else if(now>=START){
+    var next=PLAN.filter(function(p){return new Date(p[0])>now;})[0];
+    if(next)set('Next up · '+next[2],next[1],next[0].slice(11)+(new Date(next[0]).toDateString()===now.toDateString()?' today':' tomorrow'),'2027.html#itinerary');
+    else set('Live','Leaderboard','Follow every match','leaderboard.html');
+  }
+  else if(now<BALANCE){set('Next up','Trip balance due 29 January','Due '+until(BALANCE)+' · pay on Golfbreaks','payment.html');}
+  else {var n=Math.ceil((START-now)/86400000);set('Next up','First tee, Friday 23 April',n+(n===1?' day':' days')+' to go · Quinta do Vale','2027.html');}
+
+  // The draft, while players are still to be picked.
+  if(now<START){
+    var SB='https://ccczckdewwlpofgjigdi.supabase.co',KEY='sb_publishable_9ZVOAL9qqv8uaLBq-DM_iA_ODMnweui';
+    fetch(SB+'/rest/v1/bci_team_assignments?select=player_name',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+      .then(function(r){return r.json();}).then(function(rows){
+        if(!Array.isArray(rows))return;
+        var roster=window.BCI_ROSTER||[];if(!roster.length)return;
+        var placed=rows.filter(function(a){return roster.indexOf(a.player_name)!==-1;}).length;
+        var left=roster.length-placed;if(left<=0)return;
+        document.getElementById('nu2-title').textContent=left+(left===1?' player':' players')+' still to draft';
+        document.getElementById('nu2-sub').textContent='Blue and Green captains pick in turn';
+        document.getElementById('nextup-2').hidden=false;
+      }).catch(function(){});
+  }
+})();
+</script>
 </body>
 </html>

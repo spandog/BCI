@@ -223,9 +223,9 @@
       var weffLead=c.status!=='upcoming'&&c.leader==='weff';
       return '<div class="summary-row" data-id="'+esc(m.id)+'">'
         +'<div class="sr-spacer" aria-hidden="true"></div>'
-        +'<div class="sr-pairing'+(baberLead?' leading lead-baber':'')+'">'+lastNames(m.baber_players)+'</div>'
+        +'<div class="sr-pairing'+(baberLead?' leading lead-baber':'')+'">'+faceStack(m.baber_players,'baber')+'<span class="sr-names">'+lastNames(m.baber_players)+'</span></div>'
         +'<div class="sr-mid">'+mid+'</div>'
-        +'<div class="sr-pairing sr-right'+(weffLead?' leading lead-weff':'')+'">'+lastNames(m.weff_players)+'</div>'
+        +'<div class="sr-pairing sr-right'+(weffLead?' leading lead-weff':'')+'">'+faceStack(m.weff_players,'weff')+'<span class="sr-names">'+lastNames(m.weff_players)+'</span></div>'
         +'<button class="sr-edit" data-id="'+esc(m.id)+'" aria-label="Enter score" title="Enter score">'
           +'<svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button>'
         +'</div>';
@@ -1247,6 +1247,16 @@
   function initials(name){
     var parts=name.trim().split(/\s+/);
     return ((parts[0]||'')[0]||'')+((parts[parts.length-1]||'')[0]||'');
+  }
+
+  /* Small overlapping faces for a match row, ringed in the team colour. */
+  function faceStack(pairText,team){
+    var names=(pairText||'').split('&').map(function(x){return x.trim();}).filter(Boolean);
+    if(!names.length||/^(pair|player) \d/i.test(names[0]))return '';
+    return '<span class="sr-faces '+team+'" aria-hidden="true">'+names.map(function(n){
+      var url=PLAYER_PHOTOS[n];
+      return url?'<img src="'+esc(url)+'" alt="" loading="lazy" decoding="async">':'<i>'+esc(initials(n))+'</i>';
+    }).join('')+'</span>';
   }
 
   function playerPhotosRow(pairText){

@@ -71,6 +71,14 @@
   .page-hero h1{font-family:var(--serif-display);font-weight:700;font-size:1.9rem;color:white;}
 
   .page{max-width:900px;margin:0 auto;padding:2.5rem 1.5rem;flex:1 0 auto;}
+  .quick-links{display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:2rem;}
+  .quick-links a,.section-link{display:inline-flex;align-items:center;gap:0.45rem;font-family:var(--serif-body);font-weight:600;font-size:0.78rem;
+    letter-spacing:1px;text-transform:uppercase;color:var(--green-dark);text-decoration:none;}
+  .quick-links a{border:1px solid var(--border);background:var(--card-bg);border-radius:999px;padding:0.6rem 0.85rem;transition:border-color .2s;}
+  .quick-links a:hover{border-color:var(--gold);}
+  .quick-links span,.section-link span{color:var(--gold);font-size:1rem;line-height:1;}
+  .section-link{margin:0 0 1rem;}
+  .stat-section-title{margin-bottom:1.1rem !important;}
   .stats-note{font-family:var(--serif-body);font-size:0.82rem;color:var(--text-muted);font-style:italic;margin-bottom:2.2rem;line-height:1.5;}
   .stats-note strong{color:var(--text-dark);font-style:normal;}
 
@@ -202,7 +210,10 @@
 
 <div class="page">
 
-  <div class="stats-note">Algarve 2027 figures are built from the hole-by-hole results entered on the <strong>leaderboard</strong> and update as matches finish. Marbella 2026 only has final results, so it shows each player's record. Career records are on the <a href="players.html" style="color:var(--green-dark);">players page</a>.</div>
+  <div class="quick-links" role="group" aria-label="Related pages">
+    <a href="players.html">Career records<span aria-hidden="true">&rarr;</span></a>
+    <a href="leaderboard.html">Live scores<span aria-hidden="true">&rarr;</span></a>
+  </div>
 
   <div id="stats-body">
     <div class="stat-loading">Crunching the numbers&hellip;</div>
@@ -210,7 +221,7 @@
 
   <div class="stat-section fade-up">
     <div class="stat-section-title">Longest Drive &amp; Nearest to Pin</div>
-    <div class="stat-section-sub">Logged on the day, on <a href="competitions.html" style="color:var(--green-dark);">competitions</a></div>
+    <a class="section-link" href="competitions.html">Log an entry<span aria-hidden="true">&rarr;</span></a>
     <div id="side-comp-body">
       <div class="stat-loading">Loading&hellip;</div>
     </div>
@@ -218,7 +229,6 @@
 
   <div class="stat-section fade-up" id="marbella-section">
     <div class="stat-section-title">Marbella 2026 in numbers</div>
-    <div class="stat-section-sub">Final results from the first BCI</div>
     <div class="figs">
       <div class="fig blue"><b>7</b><span>Blue points</span></div>
       <div class="fig green"><b>5</b><span>Green points</span></div>
@@ -438,31 +448,28 @@
       var mb=document.getElementById('marbella-section'),body=document.getElementById('stats-body');
       body.parentNode.insertBefore(mb,body);
       body.innerHTML='<div class="stat-section"><div class="stat-section-title">Algarve 2027</div>'
-        +'<div class="stat-section-sub">Holes won, biggest wins and team totals appear here once the first match finishes.</div></div>';
+        +'<div class="stat-section-sub">Starts once the first match finishes.</div></div>';
       return;
     }
     var th=s.teamHoles.baber+s.teamHoles.weff;
     html+='<div class="stat-section fade-up">'
       +'<div class="stat-section-title">Algarve 2027 so far</div>'
-      +'<div class="stat-section-sub">Updates as matches finish</div>'
       +'<div class="figs">'
         +'<div class="fig"><b>'+s.finals+'</b><span>Matches complete</span></div>'
         +'<div class="fig"><b>'+s.holesPlayed+'</b><span>Holes played</span></div>'
         +'<div class="fig blue"><b>'+s.teamHoles.baber+'</b><span>Holes won by Blue</span></div>'
         +'<div class="fig green"><b>'+s.teamHoles.weff+'</b><span>Holes won by Green</span></div>'
       +'</div>'
-      +(th?'<div class="chart split-chart" style="padding:1rem 1.1rem"><div class="split"><div class="b" style="--w:'+(s.teamHoles.baber/th*100)+'%">Blue</div><div class="g" style="--w:'+(s.teamHoles.weff/th*100)+'%">Green</div></div><div class="stat-section-sub" style="margin:0">Share of holes won, halved holes left out</div></div>':'')
+      +(th?'<div class="chart split-chart" style="padding:1rem 1.1rem"><div class="split"><div class="b" style="--w:'+(s.teamHoles.baber/th*100)+'%">Blue</div><div class="g" style="--w:'+(s.teamHoles.weff/th*100)+'%">Green</div></div></div>':'')
     +'</div>';
 
     html+='<div class="stat-section fade-up">'
       +'<div class="stat-section-title">Most Holes Won</div>'
-      +'<div class="stat-section-sub">Across all completed Algarve 2027 matches</div>'
       +topList(s.holesWon,'holes','holes')
     +'</div>';
 
     html+='<div class="stat-section fade-up">'
       +'<div class="stat-section-title">Biggest Wins</div>'
-      +'<div class="stat-section-sub">Largest winning margins so far</div>'
       +renderMargins(s.margins)
     +'</div>';
 

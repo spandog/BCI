@@ -858,7 +858,9 @@ try{localStorage.removeItem('bci-page-log');}catch(e){}
    them on are asked once. Skipping is fine, they still get messages sent
    to everyone. */
 (function(){
-  window.BCI_ROSTER=["Aaron Davies", "Aaron Sonatun", "Alex Tinawi", "Angus Killin", "Brian Hinojosa", "Dan Burr", "Dan Simkin", "Emory Garrett", "Jack Brown", "Jack Taggart", "James Baber", "Joe Hollinworth", "Kane Bailey", "Louis Kelly", "Luke Clark", "Mark Brackenridge", "Matt Higgins", "Matt Wreford", "Oscar Hinojosa", "Phil Smith", "Rich Horsley", "Sean Mongan", "Ted Keeling", "Will Dodgson", "Will Reed"];
+  window.BCI_ROSTER=["Aaron Davies","Aaron Sonatun","Alex Tinawi","Angus Killin","Brian Hinojosa","Dan Simkin","Emory Garrett","Harry Corbin",
+    "Jack Brown","Jack Taggart","Kane Bailey","Louis Kelly","Matt Higgins","Matt Wreford","Nick Lynch","Oscar Hinojosa","Rich Horsley",
+    "Sean Mongan","Will Dodgson","Will Reed"];
   var SB_URL='https://ccczckdewwlpofgjigdi.supabase.co';
   var SB_KEY='sb_publishable_9ZVOAL9qqv8uaLBq-DM_iA_ODMnweui';
   var FIREBASE_CONFIG={apiKey:'AIzaSyBHslzaSiXjCubkxoM5lQRIMaBeDM3r-h8',authDomain:'bci-notifications.firebaseapp.com',
@@ -887,9 +889,16 @@ try{localStorage.removeItem('bci-page-log');}catch(e){}
   window.bciAskPushName=function(el,knownToken,justEnabled){
     if(!el){el=document.createElement('div');el.id='bci-notify-banner';document.body.appendChild(el);}
     el.classList.add('with-picker');
-    el.innerHTML='<span>'+(justEnabled?'Notifications on. ':'')+'Who\u2019s this phone? Pick your name so messages can be sent just to you.</span>'+
+    // Sit just above the bottom bar on phones.
+    try{var bw=document.getElementById('bci-bottom-fixed-wrap');if(bw)el.style.bottom=(bw.getBoundingClientRect().height+12)+'px';}catch(e){}
+    var curName='',curLevel='all';
+    try{curName=localStorage.getItem('bci_push_name')||'';curLevel=localStorage.getItem('bci_push_level')||'all';}catch(e){}
+    var LEVELS=[['all','Everything, including live match updates'],['results','Results only, no hole-by-hole updates'],['mine','My matches and announcements only']];
+    el.innerHTML='<span>'+(justEnabled?'Notifications on. ':'')+'Who\u2019s this phone, and what do you want to hear about?</span>'+
+      '<select id="bci-level-select" aria-label="Which notifications">'+
+      LEVELS.map(function(l){return '<option value="'+l[0]+'"'+(l[0]===curLevel?' selected':'')+'>'+l[1]+'</option>';}).join('')+'</select>'+
       '<select id="bci-name-select" aria-label="Your name"><option value="">Choose your name</option>'+
-      window.BCI_ROSTER.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>';}).join('')+'</select>'+
+      window.BCI_ROSTER.map(function(n){return '<option value="'+esc(n)+'"'+(n===curName?' selected':'')+'>'+esc(n)+'</option>';}).join('')+'</select>'+
       '<button id="bci-name-save" type="button">Save</button><button id="bci-name-close" type="button" aria-label="Not now">&times;</button>';
     el.querySelector('#bci-name-close').addEventListener('click',function(){
       try{localStorage.setItem('bci_name_prompt_dismissed','1');}catch(e){}
@@ -897,14 +906,15 @@ try{localStorage.removeItem('bci-page-log');}catch(e){}
     });
     el.querySelector('#bci-name-save').addEventListener('click',function(){
       var name=el.querySelector('#bci-name-select').value;
+      var level=el.querySelector('#bci-level-select').value||'all';
       if(!name){el.querySelector('#bci-name-select').focus();return;}
       var btn=this;btn.disabled=true;btn.textContent='Saving\u2026';
       (knownToken?Promise.resolve(knownToken):getToken()).then(function(token){
         try{localStorage.setItem('bci_push_token',token);}catch(e){}
-        return client().then(function(sb){return sb.from('bci_push_subscriptions').upsert({token:token,player_name:name},{onConflict:'token'});});
+        return client().then(function(sb){return sb.from('bci_push_subscriptions').upsert({token:token,player_name:name,level:level},{onConflict:'token'});});
       }).then(function(r){
         if(r&&r.error)throw new Error(r.error.message);
-        try{localStorage.setItem('bci_push_name',name);}catch(e){}
+        try{localStorage.setItem('bci_push_name',name);localStorage.setItem('bci_push_level',level);}catch(e){}
         el.classList.remove('with-picker');
         el.innerHTML='<span>Thanks '+esc(name.split(' ')[0])+', you\u2019re all set.</span>';
         setTimeout(function(){el.remove();},2500);
@@ -914,6 +924,23 @@ try{localStorage.removeItem('bci-page-log');}catch(e){}
       });
     });
   };
+
+  /* A "Notification settings" link in the footer, once this phone has
+     notifications on, to change the name or how much it receives. */
+  try{
+    if('Notification' in window&&Notification.permission==='granted'&&localStorage.getItem('bci_push_token')){
+      var foot=document.querySelector('footer');
+      if(foot&&!document.getElementById('bci-notify-settings')){
+        var a=document.createElement('button');
+        a.type='button';a.id='bci-notify-settings';a.textContent='Notification settings';
+        a.addEventListener('click',function(){
+          var old=document.getElementById('bci-notify-banner');if(old)old.remove();
+          window.bciAskPushName(null,localStorage.getItem('bci_push_token'),false);
+        });
+        foot.appendChild(a);
+      }
+    }
+  }catch(e){}
 
   try{
     if('Notification' in window&&Notification.permission==='granted'&&'serviceWorker' in navigator&&

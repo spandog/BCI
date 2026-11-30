@@ -235,6 +235,100 @@
     .trip-header{grid-template-columns:1fr;gap:1.5rem;}
     .trip-logo{width:120px;}
   }
+
+  /* ================= Trip page redesign ================= */
+  :root{--t-night:#10211a;--t-cream:#f6f3ec;--t-paper:#fffdf8;--t-ink:#16291d;--t-muted:#5f665d;--t-line:#e3ddcf;}
+  body{background:var(--t-night);}
+  .t-wrap{max-width:1040px;margin:0 auto;padding-left:max(1.25rem,env(safe-area-inset-left,0px));padding-right:max(1.25rem,env(safe-area-inset-right,0px));}
+  .trip-hero{background-color:var(--t-night);}
+  .trip-hero::after{background:linear-gradient(180deg,rgba(14,28,20,.35) 0%,rgba(14,28,20,.15) 35%,rgba(14,28,20,.85) 85%,var(--t-night) 100%);}
+  .trip-hero-inner{max-width:1040px;}
+  .trip-hero-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem;}
+  .trip-hero-top .trip-crest{margin:0;}
+  .t-champs{display:inline-flex;align-items:center;gap:.5rem;font-size:.66rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:.45rem .8rem;
+    border-radius:999px;background:rgba(10,20,14,.55);border:1px solid rgba(221,194,126,.6);color:var(--gold-light);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
+  .t-champs i{width:9px;height:9px;border-radius:50%;background:#2f6fae;box-shadow:0 0 0 2px rgba(255,255,255,.7);}
+  .t-chapters{position:sticky;top:calc(60px + env(safe-area-inset-top,0px));z-index:150;background:rgba(16,33,26,.95);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid rgba(201,168,76,.25);}
+  .t-chapters .t-wrap{display:flex;gap:.2rem;overflow-x:auto;scrollbar-width:none;}
+  .t-chapters .t-wrap::-webkit-scrollbar{display:none;}
+  .t-chapters a{flex:0 0 auto;position:relative;padding:.85rem .75rem;font-family:'Public Sans',Arial,sans-serif;font-size:.7rem;font-weight:700;
+    letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.7);text-decoration:none;}
+  .t-chapters a.on{color:var(--gold);}
+  .t-chapters a.on::after{content:'';position:absolute;left:.75rem;right:.75rem;bottom:0;height:2px;background:var(--gold);}
+  .t-main{flex:1 0 auto;}
+  .t-band{padding-block:3.4rem;scroll-margin-top:calc(110px + env(safe-area-inset-top,0px));}
+  .t-band.light{background:var(--t-cream);color:var(--t-ink);}
+  .t-band.dark{background:var(--t-night);color:#fff;}
+  .t-kicker{font-family:'Public Sans',Arial,sans-serif;font-size:.68rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin:0 0 .4rem;}
+  .t-band.light .t-kicker{color:#9a7b2e;}
+  .t-band h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:clamp(2.2rem,7vw,3.2rem);line-height:1;margin:0 0 1.8rem;text-wrap:balance;}
+  .t-glance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;}
+  .t-tile{background:var(--t-paper);border:1px solid var(--t-line);border-radius:16px;padding:1.3rem;display:flex;flex-direction:column;gap:.6rem;}
+  .t-lab{font-family:'Public Sans',Arial,sans-serif;font-size:.64rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--t-muted);}
+  .t-big{font-family:'Lora',Georgia,serif;font-weight:700;font-size:2.4rem;line-height:1;font-variant-numeric:tabular-nums lining-nums;}
+  .t-big small{font-family:'Public Sans',Arial,sans-serif;font-size:.85rem;font-weight:600;color:var(--t-muted);margin-left:.35rem;}
+  .t-tile p{margin:0;color:var(--t-muted);font-size:.88rem;}
+  .t-btn{align-self:flex-start;margin-top:auto;display:inline-flex;background:var(--t-ink);color:var(--gold-light);border-radius:999px;padding:.65rem 1.1rem;
+    font-family:'Public Sans',Arial,sans-serif;font-size:.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;}
+  .t-btn:hover{background:#244331;}
+  .t-squads{display:flex;flex-direction:column;gap:.45rem;}
+  .t-squad{display:flex;align-items:center;gap:.6rem;font-size:.88rem;}
+  .t-squad b{font-family:'Lora',Georgia,serif;font-size:1.3rem;min-width:1.6rem;font-variant-numeric:tabular-nums;}
+  .t-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .t-dot.b{background:#2f6fae;}.t-dot.g{background:#2f8a55;}.t-dot.d{background:#c9c2b1;}
+  .t-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;}
+  .t-day{background:#152a1f;border:1px solid rgba(201,168,76,.22);border-radius:16px;overflow:hidden;}
+  .t-day-photo{position:relative;height:150px;background:var(--t-ink) center/cover no-repeat;}
+  .t-day-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(21,42,31,.96));}
+  .t-day-photo span{position:absolute;left:1rem;bottom:.7rem;z-index:1;font-family:'Public Sans',Arial,sans-serif;font-size:.64rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold-light);}
+  .t-day-body{padding:1rem 1.1rem 1.1rem;}
+  .t-day h3{font-family:'Lora',Georgia,serif;font-size:1.25rem;margin:0;}
+  .t-date{font-size:.8rem;color:rgba(255,255,255,.6);margin-bottom:.8rem;}
+  .t-slot{display:grid;grid-template-columns:3.2rem minmax(0,1fr) auto;align-items:center;gap:.6rem;padding:.55rem 0;border-top:1px solid rgba(255,255,255,.08);font-size:.9rem;}
+  .t-slot time{font-family:'Lora',Georgia,serif;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;}
+  .t-slot.golf .t-desc{font-weight:600;}
+  .t-desc a{color:var(--gold-light);text-decoration:none;border-bottom:1px solid rgba(201,168,76,.45);}
+  .t-next{display:inline-block;margin-left:.45rem;padding:1px 7px;border-radius:999px;background:var(--gold);color:var(--t-ink);font-size:.58rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;vertical-align:1px;}
+  .t-slot.is-next time{color:#fff;}
+  .t-break{position:relative;isolation:isolate;min-height:clamp(220px,36vw,340px);display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;
+    padding:2rem 1.25rem;background:var(--t-ink) url('images/course2.webp') center 55%/cover no-repeat;}
+  .t-break::after{content:'';position:absolute;inset:0;z-index:-1;background:rgba(12,24,17,.55);}
+  .t-break p{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:clamp(2rem,7vw,3.4rem);line-height:1.05;margin:0;text-wrap:balance;}
+  .t-break p span{color:var(--gold-light);}
+  .t-course{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--t-paper);border:1px solid var(--t-line);border-radius:18px;overflow:hidden;margin-bottom:1.5rem;}
+  .t-course.flip .t-c-photo{order:2;}
+  .t-c-photo{min-height:260px;background:var(--t-ink) center/cover no-repeat;}
+  .t-c-text{padding:1.6rem;}
+  .t-daytag{font-family:'Public Sans',Arial,sans-serif;font-size:.64rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#9a7b2e;}
+  .t-c-text h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:2.2rem;line-height:1;margin:.3rem 0 .9rem;}
+  .t-c-text p{margin:0 0 1.1rem;color:var(--t-muted);}
+  .t-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem 1rem;margin:0;}
+  .t-stats dt{font-family:'Public Sans',Arial,sans-serif;font-size:.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--t-muted);}
+  .t-stats dd{margin:.1rem 0 0;font-family:'Lora',Georgia,serif;font-weight:700;font-size:1.05rem;}
+  #map .trip-map{margin:0;}
+  #map .map-frame{border-radius:16px;}
+  #map .map-legend{margin-top:.9rem;justify-content:flex-start;}
+  .t-wx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;}
+  .t-wx-tile{background:var(--t-paper);border:1px solid var(--t-line);border-radius:16px;padding:1.2rem;display:flex;align-items:center;gap:1rem;}
+  .t-wx-tile.today{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);}
+  .t-wx-icon{display:block;width:44px;height:44px;flex-shrink:0;}
+  .t-wx-icon svg{width:100%;height:100%;}
+  .t-wx-day{font-family:'Public Sans',Arial,sans-serif;font-size:.64rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#9a7b2e;}
+  .t-wx-t{font-family:'Lora',Georgia,serif;font-weight:700;font-size:1.5rem;line-height:1.1;}
+  .t-wx-t small{font-size:1rem;color:var(--t-muted);font-weight:600;}
+  .t-wx-l{font-size:.8rem;color:var(--t-muted);}
+  .t-wx-tee{font-size:.75rem;color:var(--t-ink);margin-top:.25rem;font-weight:600;}
+  .t-wx-note{margin:1rem 0 0;font-size:.85rem;color:var(--t-muted);}
+  .t-rules{display:inline-block;margin-top:2rem;font-family:'Public Sans',Arial,sans-serif;font-size:.74rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--t-ink);text-decoration:none;border-bottom:2px solid var(--gold);padding-bottom:.2rem;}
+  @media(max-width:860px){.t-days{grid-template-columns:minmax(0,1fr);}}
+  @media(max-width:760px){
+    .t-glance,.t-wx{grid-template-columns:minmax(0,1fr);}
+    .t-course{grid-template-columns:minmax(0,1fr);}
+    .t-course.flip .t-c-photo{order:0;}
+    .t-c-photo{min-height:200px;}
+  }
 </style>
 </head>
 <body>
@@ -256,7 +350,6 @@
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </defs>
 </svg>
-<div class="bg-pattern"></div>
 <nav>
   <a href="index.html" class="nav-logo">BCI</a>
   <div style="position:relative;">
@@ -277,7 +370,10 @@
 
 <header class="trip-hero">
   <div class="trip-hero-inner">
-    <img src="images/logo.jpeg" alt="BCI Algarve 2027 crest" class="trip-crest">
+    <div class="trip-hero-top">
+      <img src="images/logo.jpeg" alt="BCI Algarve 2027 crest" class="trip-crest">
+      <span class="t-champs"><i></i>Defending champions &middot; Blue</span>
+    </div>
     <div class="trip-eyebrow">Book Club Invitational</div>
     <h1>Algarve <span>2027</span></h1>
     <ul class="trip-facts">
@@ -286,51 +382,106 @@
   </div>
 </header>
 
-<div class="page">
-  <div class="payment-banner fade-up fade-up-delay-1">
-    <div class="payment-banner-left">
-      <svg class="icon" aria-hidden="true"><use href="#i-card"/></svg>
-      <div>
-        <div class="payment-banner-title">Trip Balance</div>
-        <div class="payment-banner-sub">Due 29 January 2027</div>
+<div class="t-chapters" role="navigation" aria-label="On this page">
+  <div class="t-wrap">
+    <a href="#plan" class="on">Plan</a><a href="#itinerary">Itinerary</a><a href="#courses">Courses</a><a href="#map">Map</a><a href="#weather" id="chap-weather">Weather</a>
+  </div>
+</div>
+
+<main class="t-main">
+<section class="t-band light" id="plan">
+  <div class="t-wrap">
+    <p class="t-kicker">At a glance</p>
+    <h2>Your trip</h2>
+    <div class="t-glance">
+      <div class="t-tile">
+        <span class="t-lab">First tee</span>
+        <span class="t-big" id="t-days">&ndash;<small>days</small></span>
+        <p>Friday 23 April at Quinta do Vale. Transfer at 12:30.</p>
+      </div>
+      <div class="t-tile">
+        <span class="t-lab">Trip balance</span>
+        <span class="t-big">Due<small>29 January</small></span>
+        <p>Pay on Golfbreaks in instalments and log each payment.</p>
+        <a class="t-btn" href="payment.html">Make payment</a>
+      </div>
+      <div class="t-tile">
+        <span class="t-lab">Teams</span>
+        <div class="t-squads" id="t-squads">
+          <div class="t-squad"><span class="t-dot b"></span><b id="t-blue">&ndash;</b><span id="t-blue-l">Blue</span></div>
+          <div class="t-squad"><span class="t-dot g"></span><b id="t-green">&ndash;</b><span id="t-green-l">Green</span></div>
+          <div class="t-squad" id="t-pool-row"><span class="t-dot d"></span><b id="t-pool">&ndash;</b><span>still to be drafted</span></div>
+        </div>
+        <a class="t-btn" href="draft.html">See the draft</a>
       </div>
     </div>
-    <a href="payment.html" class="payment-banner-btn">Make Payment</a>
   </div>
+</section>
 
-  <div class="teams-coming fade-up fade-up-delay-2">
-    <div class="teams-coming-left">
-      <span class="teams-coming-title">Team Announcements</span>
-      <span class="teams-coming-soon">Coming soon</span>
-    </div>
-    <div class="teams-coming-chips">
-      <span class="team-chip">Blue Team</span>
-      <span class="team-chip-vs">vs</span>
-      <span class="team-chip">Green Team</span>
+<section class="t-band dark" id="itinerary">
+  <div class="t-wrap">
+    <p class="t-kicker">Itinerary</p>
+    <h2>Three days in the Algarve</h2>
+    <div class="t-days">
+      <article class="t-day">
+        <div class="t-day-photo" style="background-image:url('images/comp/d1-pin.webp');background-position:30% 50%"><span>Day 1 &middot; Pairs</span></div>
+        <div class="t-day-body"><h3>Friday</h3><div class="t-date">23 April</div>
+          <div class="t-slot" data-ics-date="2027-04-23" data-ics-time="12:30" data-ics-duration="30" data-ics-title="Transfer to Quinta do Vale Golf Course"><time>12:30</time><span class="t-desc">Transfer to Quinta do Vale</span><button class="ics-add-btn" aria-label="Add to calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cal-plus"/></svg></button></div>
+          <div class="t-slot golf" data-ics-date="2027-04-23" data-ics-time="14:00" data-ics-duration="270" data-ics-title="Golf — Quinta do Vale Golf Course"><time>14:00</time><span class="t-desc">Golf &middot; <a href="https://www.quintadovalegolf.com/" target="_blank" rel="noopener">Quinta do Vale</a></span><button class="ics-add-btn" aria-label="Add to calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cal-plus"/></svg></button></div>
+          <div class="t-slot" data-ics-date="2027-04-23" data-ics-time="15:00" data-ics-duration="30" data-ics-title="Check in — Vila Gale Tavira"><time>15:00</time><span class="t-desc">Check in &middot; Vila Galé Tavira</span><button class="ics-add-btn" aria-label="Add to calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cal-plus"/></svg></button></div>
+        </div>
+      </article>
+      <article class="t-day">
+        <div class="t-day-photo" style="background-image:url('images/comp/d2-pin.webp');background-position:center 70%"><span>Day 2 &middot; Singles</span></div>
+        <div class="t-day-body"><h3>Saturday</h3><div class="t-date">24 April</div>
+          <div class="t-slot" data-ics-date="2027-04-24" data-ics-time="10:30" data-ics-duration="30" data-ics-title="Transfer to Isla Canela Links Course"><time>10:30</time><span class="t-desc">Transfer to Isla Canela Links</span><button class="ics-add-btn" aria-label="Add to calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cal-plus"/></svg></button></div>
+          <div class="t-slot golf" data-ics-date="2027-04-24" data-ics-time="12:00" data-ics-duration="270" data-ics-title="Golf — Isla Canela Links Course"><time>12:00</time><span class="t-desc">Golf &middot; <a href="https://www.islacanela.es/en/golf" target="_blank" rel="noopener">Isla Canela Links</a></span><button class="ics-add-btn" aria-label="Add to calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cal-plus"/></svg></button></div>
+        </div>
+      </article>
+      <article class="t-day">
+        <div class="t-day-photo" style="background-image:url('images/hotel1.webp')"><span>Day 3 &middot; Home</span></div>
+        <div class="t-day-body"><h3>Sunday</h3><div class="t-date">25 April</div>
+          <div class="t-slot" data-ics-date="2027-04-25" data-ics-time="12:00" data-ics-duration="30" data-ics-title="Check out — Vila Gale Tavira"><time>12:00</time><span class="t-desc">Check out &middot; Vila Galé Tavira</span><button class="ics-add-btn" aria-label="Add to calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cal-plus"/></svg></button></div>
+        </div>
+      </article>
     </div>
   </div>
+</section>
 
-  <div class="itinerary fade-up fade-up-delay-3">
-    <div class="section-title">Itinerary</div>
-    <div class="itin-day">
-      <div class="itin-day-title">Day 1 &nbsp;&middot;&nbsp; Fri 23 April</div>
-      <div class="itin-item" data-ics-date="2027-04-23" data-ics-time="12:30" data-ics-duration="30" data-ics-title="Transfer to Quinta do Vale Golf Course"><span class="itin-time">12:30</span><span class="itin-desc">Transfer to Quinta do Vale Golf Course</span><button class="ics-add-btn" aria-label="Add to calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cal-plus"/></svg></button></div>
-      <div class="itin-item" data-ics-date="2027-04-23" data-ics-time="14:00" data-ics-duration="270" data-ics-title="Golf — Quinta do Vale Golf Course"><span class="itin-time">14:00</span><span class="itin-desc">Golf &middot; <a href="https://www.quintadovalegolf.com/" target="_blank" style="color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(201,168,76,0.4);">Quinta do Vale Golf Course</a></span><button class="ics-add-btn" aria-label="Add to calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cal-plus"/></svg></button></div>
-      <div class="itin-item" data-ics-date="2027-04-23" data-ics-time="15:00" data-ics-duration="30" data-ics-title="Check in — Vila Gale Tavira"><span class="itin-time">15:00</span><span class="itin-desc">Check in &middot; Vila Gale Tavira</span><button class="ics-add-btn" aria-label="Add to calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cal-plus"/></svg></button></div>
-    </div>
-    <div class="itin-day">
-      <div class="itin-day-title">Day 2 &nbsp;&middot;&nbsp; Sat 24 April</div>
-      <div class="itin-item" data-ics-date="2027-04-24" data-ics-time="10:30" data-ics-duration="30" data-ics-title="Transfer to Isla Canela Links Course"><span class="itin-time">10:30</span><span class="itin-desc">Transfer to Isla Canela Links Course</span><button class="ics-add-btn" aria-label="Add to calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cal-plus"/></svg></button></div>
-      <div class="itin-item" data-ics-date="2027-04-24" data-ics-time="12:00" data-ics-duration="270" data-ics-title="Golf — Isla Canela Links Course"><span class="itin-time">12:00</span><span class="itin-desc">Golf &middot; <a href="https://www.islacanela.es/en/golf" target="_blank" style="color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(201,168,76,0.4);">Isla Canela Links Course</a></span><button class="ics-add-btn" aria-label="Add to calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cal-plus"/></svg></button></div>
-    </div>
-    <div class="itin-day">
-      <div class="itin-day-title">Day 3 &nbsp;&middot;&nbsp; Sun 25 April</div>
-      <div class="itin-item" data-ics-date="2027-04-25" data-ics-time="12:00" data-ics-duration="30" data-ics-title="Check out — Vila Gale Tavira"><span class="itin-time">12:00</span><span class="itin-desc">Check out &middot; Vila Gale Tavira</span><button class="ics-add-btn" aria-label="Add to calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cal-plus"/></svg></button></div>
-    </div>
+<div class="t-break"><p>Two courses. Two days. <span>18 points.</span></p></div>
+
+<section class="t-band light" id="courses">
+  <div class="t-wrap">
+    <p class="t-kicker">The courses</p>
+    <h2>Where it&rsquo;s played</h2>
+    <article class="t-course">
+      <div class="t-c-photo" style="background-image:url('images/comp/d1-pin.webp');background-position:30% 50%"></div>
+      <div class="t-c-text">
+        <span class="t-daytag">Day 1 &middot; Pairs</span>
+        <h3>Quinta do Vale</h3>
+        <p>Six par 3s, six par 4s and six par 5s. A Seve Ballesteros design on the Portugal&ndash;Spain border near Castro Marim.</p>
+        <dl class="t-stats"><div><dt>Par</dt><dd>72</dd></div><div><dt>Designer</dt><dd>Seve Ballesteros</dd></div>
+          <div><dt>Length</dt><dd>6,206m</dd></div><div><dt>Slope &middot; Rating</dt><dd>132 &middot; 74.0</dd></div></dl>
+      </div>
+    </article>
+    <article class="t-course flip">
+      <div class="t-c-photo" style="background-image:url('images/comp/d2-pin.webp');background-position:center 70%"></div>
+      <div class="t-c-text">
+        <span class="t-daytag">Day 2 &middot; Singles</span>
+        <h3>Isla Canela Links</h3>
+        <p>In a nature reserve where the Guadiana meets the Atlantic. Wide fairways between dunes, with orange, olive and eucalyptus trees as hazards.</p>
+        <dl class="t-stats"><div><dt>Par</dt><dd>72</dd></div><div><dt>Designer</dt><dd>Juan Catarineu</dd></div>
+          <div><dt>Length</dt><dd>7,143 yds</dd></div><div><dt>Slope &middot; Rating</dt><dd>127 &middot; 75.3</dd></div></dl>
+      </div>
+    </article>
   </div>
-  <div class="trip-map fade-up">
-    <div class="section-title">Where we're playing</div>
-    <div class="map-frame">
+</section>
+
+<section class="t-band dark" id="map">
+  <div class="t-wrap">
+    <p class="t-kicker">Getting around</p>
+    <h2>Hotel and courses</h2>
+    <div class="trip-map"><div class="map-frame">
 <svg class="map-svg" viewBox="0 0 600 358" role="img" aria-labelledby="map-title map-desc">
   <title id="map-title">Map of the 2027 trip</title>
   <desc id="map-desc">The hotel, Vila Galé Tavira, is on the coast at Tavira. Day 1 is at Quinta do Vale near Castro Marim, north-east of the hotel. Day 2 is at Isla Canela Links, across the Guadiana river in Spain.</desc>
@@ -363,190 +514,136 @@
     <text x="0" y="-34" class="pin-label">Isla Canela Links</text><text x="0" y="-18" class="pin-sub">Day 2 &#183; Singles</text>
   </g>
 </svg>
-    </div>
+    </div></div>
     <div class="map-legend"><span><i></i>Route from the hotel</span><span><b></b>Portugal and Spain border</span></div>
   </div>
-  <div class="defending fade-up fade-up-delay-3">Defending Champions &nbsp;&middot;&nbsp; Blue Team</div>
+</section>
 
-  <div class="course-cards fade-up fade-up-delay-3">
-    <div class="course-card">
-      <div class="course-card-header" style="--photo:url('images/comp/d1-pin.webp');--focus:30% 50%">
-        <div class="course-card-day">Day 1 &middot; Pairs</div>
-        <div class="course-card-name">Quinta do Vale</div>
-      </div>
-      <div class="course-card-body">
-        <div class="course-stats">
-          <div class="course-stat"><div class="cs-label">Par</div><div class="cs-val">72</div></div>
-          <div class="course-stat"><div class="cs-label">Designer</div><div class="cs-val">Severiano Ballesteros</div></div>
-          <div class="course-stat"><div class="cs-label">Championship Length</div><div class="cs-val">6,206m</div></div>
-          <div class="course-stat"><div class="cs-label">Slope &middot; Rating</div><div class="cs-val">132 &middot; 74.0</div></div>
-        </div>
-        <div class="course-desc">Six par 3s, six par 4s and six par 5s. A Seve Ballesteros design on the Portugal–Spain border near Castro Marim.</div>
-      </div>
+<section class="t-band light" id="weather">
+  <div class="t-wrap">
+    <p class="t-kicker" id="wx-kicker">Weather</p>
+    <h2 id="wx-title">Tavira in late April</h2>
+    <div class="t-wx" id="wx-tiles">
+      <div class="t-wx-tile"><span class="t-wx-icon" data-icon="sun"></span><div><div class="t-wx-t">About 21&deg;C</div><div class="t-wx-l">Typical daytime high</div></div></div>
+      <div class="t-wx-tile"><span class="t-wx-icon" data-icon="moon"></span><div><div class="t-wx-t">About 12&deg;C</div><div class="t-wx-l">Typical overnight low</div></div></div>
+      <div class="t-wx-tile"><span class="t-wx-icon" data-icon="shower"></span><div><div class="t-wx-t">Mostly dry</div><div class="t-wx-l">Occasional showers</div></div></div>
     </div>
-    <div class="course-card">
-      <div class="course-card-header" style="--photo:url('images/comp/d2-pin.webp');--focus:center 70%">
-        <div class="course-card-day">Day 2 &middot; Singles</div>
-        <div class="course-card-name">Isla Canela Links</div>
-      </div>
-      <div class="course-card-body">
-        <div class="course-stats">
-          <div class="course-stat"><div class="cs-label">Par</div><div class="cs-val">72</div></div>
-          <div class="course-stat"><div class="cs-label">Designer</div><div class="cs-val">Juan Catarineu</div></div>
-          <div class="course-stat"><div class="cs-label">Championship Length</div><div class="cs-val">7,143 yds</div></div>
-          <div class="course-stat"><div class="cs-label">Slope &middot; Rating</div><div class="cs-val">127 &middot; 75.3</div></div>
-        </div>
-        <div class="course-desc">In a nature reserve where the Guadiana meets the Atlantic. Wide fairways between dunes, with orange, olive and eucalyptus trees as hazards.</div>
-      </div>
-    </div>
+    <p class="t-wx-note" id="wx-note">Typical conditions for the time of year. The forecast for each trip day appears here about 16 days out.</p>
+    <a href="scoring_rules.html" class="t-rules">Scoring rules and format &rarr;</a>
   </div>
-
-  <div class="weather fade-up fade-up-delay-3" style="margin-top:2rem;">
-    <div class="weather-header">
-      <span class="weather-title">Weather &middot; Tavira, Algarve</span>
-      <span class="weather-location" id="weather-updated"></span>
-    </div>
-    <div id="weather-body"><div class="weather-loading">Loading weather...</div></div>
-    <div id="forecast-body"></div>
-    <div id="tee-forecast"></div>
-  </div>
-
-  <a href="scoring_rules.html" class="scoring-link fade-up">
-    <svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg>
-    Scoring Rules &amp; Format
-    <svg class="icon" aria-hidden="true" style="transform:rotate(180deg);"><use href="#i-arrow-left"/></svg>
-  </a>
-</div>
+</section>
+</main>
 
 <footer><p><span>Book Club Invitational</span></p></footer>
 <script>
 (function(){
-  document.getElementById('menu-btn').addEventListener('click',function(){
-    document.getElementById('menu-btn').classList.toggle('open');
-    document.getElementById('dropdown').classList.toggle('open');
-  });
-  document.addEventListener('click',function(e){
-    if(!e.target.closest('#menu-btn')&&!e.target.closest('#dropdown')){
-      document.getElementById('menu-btn').classList.remove('open');
-      document.getElementById('dropdown').classList.remove('open');
-    }
-  });
-  var obs=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:0.1});
-  document.querySelectorAll('.fade-up').forEach(function(el){obs.observe(el);});
-
-  fetch('https://api.openweathermap.org/data/2.5/weather?q=Tavira,PT&units=metric&appid=e2381274526d59f34c7c09e3d4a3ebb7')
-    .then(function(r){return r.json();})
-    .then(function(d){
-      var temp=Math.round(d.main.temp);
-      var feels=Math.round(d.main.feels_like);
-      var desc=d.weather[0].description;
-      var icon='https://openweathermap.org/img/wn/'+d.weather[0].icon+'@2x.png';
-      var wind=Math.round(d.wind.speed*3.6);
-      var humidity=d.main.humidity;
-      var now=new Date();
-      document.getElementById('weather-updated').textContent='Updated '+now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
-      document.getElementById('weather-body').innerHTML=
-        '<div class="weather-body">'+
-          '<div class="weather-main">'+
-            '<img class="weather-icon-img" src="'+icon+'" alt="'+desc+'">'+
-            '<div><div class="weather-temp">'+temp+'°C</div><div class="weather-desc">'+desc+'</div></div>'+
-          '</div>'+
-          '<div class="weather-details">'+
-            '<div class="weather-detail"><span class="wd-label">Feels like</span><span class="wd-val">'+feels+'°C</span></div>'+
-            '<div class="weather-detail"><span class="wd-label">Wind</span><span class="wd-val">'+wind+' km/h</span></div>'+
-            '<div class="weather-detail"><span class="wd-label">Humidity</span><span class="wd-val">'+humidity+'%</span></div>'+
-          '</div>'+
-        '</div>';
-    })
-    .catch(function(){
-      document.getElementById('weather-body').innerHTML='<div class="weather-loading">Weather unavailable</div>';
+  var mb=document.getElementById('menu-btn'),dd=document.getElementById('dropdown');
+  if(mb&&dd){
+    mb.addEventListener('click',function(){mb.classList.toggle('open');dd.classList.toggle('open');});
+    document.addEventListener('click',function(e){
+      if(!e.target.closest('#menu-btn')&&!e.target.closest('#dropdown')){mb.classList.remove('open');dd.classList.remove('open');}
     });
+  }
 
-  fetch('https://api.openweathermap.org/data/2.5/forecast?q=Tavira,PT&units=metric&appid=e2381274526d59f34c7c09e3d4a3ebb7')
-    .then(function(r){return r.json();})
-    .then(function(d){
-      var tripDates=['2027-04-23','2027-04-24','2027-04-25'];
-      var dayLabels=['Fri 23 Apr','Sat 24 Apr','Sun 25 Apr'];
-      var forecasts={};
-      d.list.forEach(function(item){
-        var date=item.dt_txt.split(' ')[0];
-        var hour=parseInt(item.dt_txt.split(' ')[1]);
-        if(tripDates.indexOf(date)>-1 && !forecasts[date]){
-          forecasts[date]=item;
-        } else if(tripDates.indexOf(date)>-1 && hour===12){
-          forecasts[date]=item;
-        }
-      });
-      var html='<div class="forecast-grid">';
-      tripDates.forEach(function(date,i){
-        var f=forecasts[date];
-        if(f){
-          var max=Math.round(f.main.temp_max);
-          var min=Math.round(f.main.temp_min);
-          var fdesc=f.weather[0].description;
-          var ficon='https://openweathermap.org/img/wn/'+f.weather[0].icon+'@2x.png';
-          html+='<div class="forecast-day">'+
-            '<div class="forecast-date">'+dayLabels[i]+'</div>'+
-            '<img class="forecast-icon" src="'+ficon+'" alt="'+fdesc+'">'+
-            '<div class="forecast-temp">'+max+'°<span>/ '+min+'°</span></div>'+
-            '<div class="forecast-desc">'+fdesc+'</div>'+
-          '</div>';
-        } else {
-          html+='<div class="forecast-day">'+
-            '<div class="forecast-date">'+dayLabels[i]+'</div>'+
-            '<div style="font-family:var(--serif-body);font-size:0.8rem;font-style:italic;color:rgba(255,255,255,0.3);margin-top:1rem;">Available closer to the trip</div>'+
-          '</div>';
-        }
-      });
-      html+='</div>';
-      document.getElementById('forecast-body').innerHTML=html;
-    })
-    .catch(function(){
-      document.getElementById('forecast-body').innerHTML='';
-    });
+  /* ---------- days to the first tee ---------- */
+  var FIRST_TEE=new Date('2027-04-23T08:00:00');
+  var days=Math.max(0,Math.floor((FIRST_TEE-new Date())/86400000));
+  document.getElementById('t-days').innerHTML=(new Date()>=FIRST_TEE?'Today':days)+'<small>'+(new Date()>=FIRST_TEE?'':(days===1?'day':'days'))+'</small>';
 
-  /* Tee time forecast at each course, appears once the trip is inside
-     the forecast window (roughly the final five days before play). */
-  var OWM_KEY='e2381274526d59f34c7c09e3d4a3ebb7';
-  var tees=[
-    {label:'Quinta do Vale',day:'Day 1 \u00B7 Fri 23 Apr',date:'2027-04-23',hour:14,time:'14:00',lat:37.235,lon:-7.435},
-    {label:'Isla Canela',day:'Day 2 \u00B7 Sat 24 Apr',date:'2027-04-24',hour:12,time:'12:00',lat:37.19,lon:-7.34}
-  ];
-  Promise.all(tees.map(function(t){
-    return fetch('https://api.openweathermap.org/data/2.5/forecast?lat='+t.lat+'&lon='+t.lon+'&units=metric&appid='+OWM_KEY)
-      .then(function(r){return r.json();})
-      .catch(function(){return null;});
-  })).then(function(results){
-    var cards='';
-    results.forEach(function(d,i){
-      var t=tees[i];
-      if(!d||!d.list)return;
-      var best=null,bestDiff=99;
-      d.list.forEach(function(item){
-        var date=item.dt_txt.split(' ')[0];
-        if(date!==t.date)return;
-        var diff=Math.abs(parseInt(item.dt_txt.split(' ')[1],10)-t.hour);
-        if(diff<bestDiff){bestDiff=diff;best=item;}
+  /* ---------- team counts from the draft ---------- */
+  var SB='https://ccczckdewwlpofgjigdi.supabase.co',KEY='sb_publishable_9ZVOAL9qqv8uaLBq-DM_iA_ODMnweui';
+  var SQUAD=['Aaron Davies','Aaron Sonatun','Alex Tinawi','Angus Killin','Brian Hinojosa','Dan Simkin','Emory Garrett','Harry Corbin',
+    'Jack Brown','Jack Taggart','Kane Bailey','Louis Kelly','Matt Higgins','Matt Wreford','Nick Lynch','Oscar Hinojosa','Rich Horsley',
+    'Sean Mongan','Will Dodgson','Will Reed'];
+  fetch(SB+'/rest/v1/bci_team_assignments?select=player_name,team,locked',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+    .then(function(r){return r.json();}).then(function(rows){
+      if(!Array.isArray(rows))return;
+      var blue=0,green=0,picked=0;
+      rows.forEach(function(a){
+        if(SQUAD.indexOf(a.player_name)===-1)return;
+        if(a.team==='blue')blue++;else if(a.team==='green')green++;
+        if(!a.locked)picked++;
       });
-      if(!best)return;
-      var temp=Math.round(best.main.temp);
-      var desc=best.weather[0].description;
-      var icon='https://openweathermap.org/img/wn/'+best.weather[0].icon+'@2x.png';
-      var wind=Math.round(best.wind.speed*3.6);
-      cards+='<div class="forecast-day">'
-        +'<div class="forecast-date">'+t.day+'</div>'
-        +'<div style="font-family:var(--serif-display);font-size:0.72rem;letter-spacing:1.5px;color:var(--gold);margin-top:2px;">'+t.label+' \u00B7 Tee '+t.time+'</div>'
-        +'<img class="forecast-icon" src="'+icon+'" alt="'+desc+'">'
-        +'<div class="forecast-temp">'+temp+'\u00B0</div>'
-        +'<div class="forecast-desc">'+desc+' \u00B7 wind '+wind+' km/h</div>'
-      +'</div>';
-    });
-    if(cards){
-      document.getElementById('tee-forecast').innerHTML=
-        '<div class="weather-header" style="border-top:1px solid rgba(201,168,76,0.15);"><span class="weather-title">Tee Time Forecast</span></div>'
-        +'<div class="forecast-grid" style="grid-template-columns:1fr 1fr;">'+cards+'</div>';
-    }
-  });
+      var pool=SQUAD.length-blue-green;
+      document.getElementById('t-blue').textContent=blue;
+      document.getElementById('t-green').textContent=green;
+      document.getElementById('t-blue-l').textContent=picked?'Blue':'Blue, returning';
+      document.getElementById('t-green-l').textContent=picked?'Green':'Green, returning';
+      document.getElementById('t-pool').textContent=pool;
+      if(!pool)document.getElementById('t-pool-row').style.display='none';
+    }).catch(function(){});
+
+  /* ---------- weather ----------
+     Typical late-April conditions until Open-Meteo's 16-day forecast
+     reaches the first trip day; then one tile per trip day. Forecasts
+     more than a week out are labelled as an early outlook. The section
+     hides once the trip is over. */
+  var TRIP=[['2027-04-23','Friday','14:00'],['2027-04-24','Saturday','12:00'],['2027-04-25','Sunday','']];
+  var ICONS={
+    sun:'<svg viewBox="0 0 48 48" fill="none" stroke="#c9a84c" stroke-width="2" stroke-linecap="round"><circle cx="24" cy="24" r="9"/><path d="M24 5v5M24 38v5M5 24h5M38 24h5M10.6 10.6l3.5 3.5M33.9 33.9l3.5 3.5M10.6 37.4l3.5-3.5M33.9 14.1l3.5-3.5"/></svg>',
+    part:'<svg viewBox="0 0 48 48" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="18" r="7" stroke="#c9a84c"/><path d="M18 5v3M5 18h3M8.8 8.8l2.1 2.1M27.2 8.8l-2.1 2.1" stroke="#c9a84c"/><path d="M17 38a7 7 0 0 1 1.5-13.8A9.5 9.5 0 0 1 36 27a5.5 5.5 0 0 1-.5 11H17z" stroke="#5f665d"/></svg>',
+    cloud:'<svg viewBox="0 0 48 48" fill="none" stroke="#5f665d" stroke-width="2" stroke-linecap="round"><path d="M14 36a8 8 0 0 1 2-15.7A11 11 0 0 1 37 24a7 7 0 0 1-1 12H14z"/></svg>',
+    shower:'<svg viewBox="0 0 48 48" fill="none" stroke="#2f6fae" stroke-width="2" stroke-linecap="round"><path d="M14 30a8 8 0 0 1 2-15.7A11 11 0 0 1 37 18a7 7 0 0 1-1 12H14z"/><path d="M18 36l-2 4M26 36l-2 4M34 36l-2 4"/></svg>',
+    storm:'<svg viewBox="0 0 48 48" fill="none" stroke="#5f665d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 28a8 8 0 0 1 2-15.7A11 11 0 0 1 37 16a7 7 0 0 1-1 12H14z"/><path d="M25 30l-4 7h6l-4 7" stroke="#c9a84c"/></svg>',
+    fog:'<svg viewBox="0 0 48 48" fill="none" stroke="#5f665d" stroke-width="2" stroke-linecap="round"><path d="M8 18h32M6 25h36M10 32h28"/></svg>',
+    moon:'<svg viewBox="0 0 48 48" fill="none" stroke="#5f665d" stroke-width="2" stroke-linecap="round"><path d="M30 10a14 14 0 1 0 8 25A12 12 0 0 1 30 10z"/></svg>'
+  };
+  function fill(){[].forEach.call(document.querySelectorAll('.t-wx-icon[data-icon]'),function(el){el.innerHTML=ICONS[el.getAttribute('data-icon')]||'';});}
+  function wmo(c){
+    if(c===0)return ['sun','Clear'];if(c<=2)return ['part','Partly cloudy'];if(c===3)return ['cloud','Overcast'];
+    if(c===45||c===48)return ['fog','Fog'];if(c>=51&&c<=57)return ['shower','Drizzle'];if(c>=61&&c<=67)return ['shower','Rain'];
+    if(c>=80&&c<=82)return ['shower','Showers'];if(c>=95)return ['storm','Thunderstorms'];return ['cloud','Cloudy'];
+  }
+  fill();
+  var now=new Date();
+  if(now>new Date('2027-04-26T00:00:00')){
+    document.getElementById('weather').style.display='none';
+    document.getElementById('chap-weather').style.display='none';
+  } else {
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=37.127&longitude=-7.650&timezone=Europe%2FLisbon&forecast_days=16&past_days=3'+
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=temperature_2m,wind_speed_10m')
+      .then(function(r){return r.json();}).then(function(w){
+        if(!w||!w.daily||!w.daily.time)return;
+        var idx={};w.daily.time.forEach(function(d,i){idx[d]=i;});
+        if(idx[TRIP[0][0]]===undefined)return; // first trip day not in range yet: keep the typical tiles
+        var today=new Date().toISOString().slice(0,10);
+        var far=Math.round((new Date(TRIP[0][0])-new Date(today))/86400000)>7;
+        document.getElementById('wx-kicker').textContent=far?'Early outlook':'Forecast';
+        document.getElementById('wx-title').textContent='Tavira, 23 to 25 April';
+        document.getElementById('wx-tiles').innerHTML=TRIP.map(function(t){
+          var i=idx[t[0]];
+          if(i===undefined){
+            var from=new Date(new Date(t[0]).getTime()-15*86400000);
+            return '<div class="t-wx-tile"><div><div class="t-wx-t">'+t[1]+'</div><div class="t-wx-l">Forecast from '+from.getDate()+' '+from.toLocaleString('en-GB',{month:'long'})+'</div></div></div>';
+          }
+          var k=wmo(w.daily.weather_code[i]);
+          var hi=Math.round(w.daily.temperature_2m_max[i]),lo=Math.round(w.daily.temperature_2m_min[i]);
+          var rain=w.daily.precipitation_probability_max?w.daily.precipitation_probability_max[i]:null;
+          var tee='';
+          if(t[2]&&w.hourly&&w.hourly.time){
+            var h=w.hourly.time.indexOf(t[0]+'T'+t[2]);
+            if(h>-1)tee='<div class="t-wx-tee">'+t[2]+' tee: '+Math.round(w.hourly.temperature_2m[h])+'&deg;C, wind '+Math.round(w.hourly.wind_speed_10m[h])+' km/h</div>';
+          }
+          return '<div class="t-wx-tile'+(t[0]===today?' today':'')+'"><span class="t-wx-icon">'+ICONS[k[0]]+'</span><div>'
+            +'<div class="t-wx-day">'+t[1]+'</div><div class="t-wx-t">'+hi+'&deg; <small>/ '+lo+'&deg;</small></div>'
+            +'<div class="t-wx-l">'+k[1]+(rain!==null?' &middot; '+rain+'% rain':'')+'</div>'+tee+'</div></div>';
+        }).join('');
+        document.getElementById('wx-note').textContent=far?'An early outlook more than a week out, so expect it to change.':'Forecast from Open-Meteo, updated through the day.';
+      }).catch(function(){/* keep the typical tiles */});
+  }
+
+  /* ---------- chapter menu follows the section in view ---------- */
+  var links=[].slice.call(document.querySelectorAll('.t-chapters a'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting)links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id);});
+    });},{rootMargin:'-45% 0px -50% 0px'});
+    document.querySelectorAll('.t-band').forEach(function(sec){io.observe(sec);});
+    // Draw the map routes when the map scrolls into view.
+    var mp=document.querySelector('.trip-map');
+    var mo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){mp.classList.add('visible');mo.disconnect();}});},{threshold:0.25});
+    mo.observe(mp);
+  } else { document.querySelector('.trip-map').classList.add('visible'); }
 })();
 </script>
 <script src="live-tracker.js"></script>
@@ -554,7 +651,7 @@
 <script>
 /* During the trip, mark the next item on the itinerary. */
 (function(){
-  var items=document.querySelectorAll('.itin-item[data-ics-date]');
+  var items=document.querySelectorAll('.t-slot[data-ics-date]');
   if(!items.length)return;
   function mark(){
     var now=new Date(),next=null;
@@ -562,15 +659,15 @@
     if(now<first-86400000)return; // only from the day before the trip
     items.forEach(function(it){
       it.classList.remove('is-next');
-      var tag=it.querySelector('.itin-next-tag');if(tag)tag.remove();
+      var tag=it.querySelector('.t-next');if(tag)tag.remove();
       var start=new Date(it.getAttribute('data-ics-date')+'T'+it.getAttribute('data-ics-time')+':00');
       var end=new Date(start.getTime()+(parseInt(it.getAttribute('data-ics-duration'),10)||30)*60000);
       if(!next&&end>now)next=it;
     });
     if(next){
       next.classList.add('is-next');
-      var t=document.createElement('span');t.className='itin-next-tag';t.textContent='Next';
-      next.querySelector('.itin-desc').appendChild(t);
+      var t=document.createElement('span');t.className='t-next';t.textContent='Next';
+      next.querySelector('.t-desc').appendChild(t);
     }
   }
   mark();setInterval(mark,60000);

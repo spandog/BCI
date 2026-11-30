@@ -1244,6 +1244,15 @@
     }).catch(function(){/* photo overrides are best-effort — hardcoded fallbacks still show */});
   }
 
+  // Captains from the draft settings, shown under each team name.
+  if(sb){
+    sb.from('bci_draft_settings').select('blue_captain,green_captain').eq('id',1).maybeSingle().then(function(r){
+      var d=r&&r.data;if(!d)return;
+      if(d.blue_captain)document.getElementById('cap-baber').textContent='Captain '+d.blue_captain;
+      if(d.green_captain)document.getElementById('cap-weff').textContent='Captain '+d.green_captain;
+    }).catch(function(){});
+  }
+
   function initials(name){
     var parts=name.trim().split(/\s+/);
     return ((parts[0]||'')[0]||'')+((parts[parts.length-1]||'')[0]||'');

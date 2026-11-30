@@ -517,3 +517,18 @@
   .sr-right .sr-faces img:first-child,.sr-right .sr-faces i:first-child{margin-right:0;}
   .sr-faces.baber{--ring:#2f6fae;}.sr-faces.weff{--ring:#2f8a55;}
   .sr-faces.baber i{background:#2f6fae;}.sr-faces.weff i{background:#2f8a55;}
+
+  /* ================= Score banner ================= */
+  .score-banner{position:relative;border:none;border-radius:18px;background:#10211a;box-shadow:0 14px 34px rgba(16,33,26,0.28);margin-bottom:0.75rem;}
+  .score-team{position:relative;padding:1.4rem 1rem 1.2rem;overflow:hidden;}
+  .score-team.baber{background:linear-gradient(150deg,#1e4f7d,#2f6fae);}
+  .score-team.weff{background:linear-gradient(210deg,#1f5f3b,#2f8a55);}
+  .score-team::after{content:'';position:absolute;width:160px;height:160px;border-radius:50%;border:22px solid rgba(255,255,255,0.06);top:-60px;pointer-events:none;}
+  .score-team.baber::after{left:-50px;}.score-team.weff::after{right:-50px;}
+  .score-team .team-crest{width:38px;height:46px;margin-bottom:0.4rem;}
+  .score-team .t-name{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:clamp(1.5rem,6vw,2rem);letter-spacing:0;color:#fff;line-height:1;margin:0;}
+  .score-team .t-label{font-family:'Public Sans',Arial,sans-serif;font-size:0.62rem;letter-spacing:1.5px;color:rgba(255,255,255,0.75);margin:0.3rem 0 0.5rem;}
+  .score-team .t-score{font-family:'Lora',Georgia,serif;font-size:clamp(3rem,15vw,4.4rem);color:#fff;line-height:1;text-shadow:0 2px 14px rgba(0,0,0,0.25);}
+  .score-team.winning .t-score{color:var(--gold-light);}
+  .score-divider{background:#10211a;padding:0.75rem 0.6rem;}
+  .score-divider .vs{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.3rem;letter-spacing:0;text-transform:none;color:var(--gold);}

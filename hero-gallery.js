@@ -21,7 +21,9 @@
     'competitions.html':'images/photo2.webp',
     'payment.html':'images/hotel1.webp',
     'scoring_rules.html':'images/course1.webp',
-    'upload.html':'images/photo1.jpeg'
+    'upload.html':'images/photo1.jpeg',
+    'login.html':'images/course1.webp',
+    'signup.html':'images/photo7.jpeg'
   };
   // Where to focus each photo when it's cropped into a wide header.
   var FOCUS={'editions.html':'center 35%','players.html':'center 42%','upload.html':'center 35%'};

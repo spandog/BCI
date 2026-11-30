@@ -206,6 +206,19 @@
   .upload-status{font-size:0.82rem;margin-top:0.75rem;text-align:center;min-height:1.2em;}
   .upload-status.success{color:var(--green-mid);}
   .upload-status.error{color:#b0532b;}
+
+  /* ---------- Card backs in team colours with a pip record ---------- */
+  .card-back.team-baber .player-body{background:linear-gradient(160deg,#1e4f7d,#173d61);}
+  .card-back.team-weff .player-body{background:linear-gradient(160deg,#1f5f3b,#174a2e);}
+  .card-back .player-team.baber,.card-back .player-team.weff{color:#fff;opacity:.85;}
+  .back-record{margin-top:auto;padding-top:.5rem;border-top:1px solid rgba(255,255,255,.15);}
+  .back-record-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:.35rem;}
+  .br-score{font-family:'Lora',Georgia,serif;font-weight:700;font-size:1.05rem;color:#fff;font-variant-numeric:tabular-nums;}
+  .pips{display:flex;gap:4px;}
+  .pip{display:block;width:22px;height:9px;border-radius:3px;}
+  .pip.w.baber{background:#7db3e6;}.pip.w.weff{background:#79cf98;}.pip.w.tbc{background:var(--gold-light);}
+  .pip.h{background:var(--gold);}.pip.l{background:rgba(255,255,255,.22);}
+  .br-tag{display:inline-block;margin-top:.4rem;font-size:.52rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#16291d;background:var(--gold);padding:.15rem .45rem;border-radius:999px;}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 </head>
@@ -639,8 +652,18 @@
     }).join('');
   }
 
-  function buildRecord(w,l,t,dark){
+  function buildRecord(w,l,t,dark,team){
     var total=w+l+t;
+    // On the back of the card: one pip per match, in the player's team colour.
+    if(dark&&total>0){
+      var tc=team==='baber'||team==='weff'?team:'tbc',pips='';
+      for(var i=0;i<w;i++)pips+='<i class="pip w '+tc+'"></i>';
+      for(var j=0;j<t;j++)pips+='<i class="pip h"></i>';
+      for(var k=0;k<l;k++)pips+='<i class="pip l"></i>';
+      return '<div class="back-record"><div class="back-record-top"><span class="back-trips-label" style="margin:0">Record</span>'
+        +'<span class="br-score">'+w+'&ndash;'+l+(t?'&ndash;'+t:'')+'</span></div><div class="pips">'+pips+'</div>'
+        +(l===0?'<span class="br-tag">Unbeaten</span>':'')+'</div>';
+    }
     var cls='record-stats'+(dark?' dark':'');
     if(total===0)return '<div style="font-family:var(--serif-body);font-size:0.8rem;font-style:italic;color:'+(dark?'rgba(255,255,255,0.5)':'var(--text-muted)')+';">No matches yet</div>';
     return '<div class="'+cls+'">'
@@ -749,7 +772,7 @@
               '<div class="flip-hint">Tap for team, record &amp; trips</div>'+
             '</div>'+
           '</div>'+
-          '<div class="card-face card-back">'+
+          '<div class="card-face card-back team-'+(p.team==='baber'||p.team==='weff'?p.team:'tbc')+'">'+
             actionPhotoHTML+
             '<div class="player-body">'+
               '<div class="player-team '+p.team+'">'+(p.team==='baber'?'Blue Team':p.team==='weff'?'Green Team':'TBC Team')+'</div>'+
@@ -757,7 +780,7 @@
               (p.bio?'<div class="back-bio">'+p.bio+'</div>':'')+
               '<div class="back-trips-label">Trips</div>'+
               '<div class="back-trips">'+buildTrips(p.trips)+'</div>'+
-              buildRecord(p.wins,p.losses,p.ties,true)+
+              buildRecord(p.wins,p.losses,p.ties,true,p.team)+
             '</div>'+
           '</div>'+
         '</div>';

@@ -157,6 +157,58 @@
   .side-comp-day{font-family:var(--serif-body);font-size:0.62rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.15rem;}
   .side-comp-title{font-family:var(--serif-display);font-weight:700;font-size:0.88rem;color:var(--text-dark);}
   .side-comp-winner{font-family:var(--serif-body);font-size:0.82rem;color:var(--green-mid);margin-top:0.1rem;}
+
+  /* ---------- Stats: a dark stats centre ---------- */
+  body{background:#0f1d15;color:#f4f2ec;}
+  .page{max-width:760px;}
+  .at{background:linear-gradient(160deg,#16291d,#0c1811);border:1px solid rgba(201,168,76,.3);border-radius:16px;padding:1.3rem 1.25rem 1.1rem;margin-bottom:1.4rem;box-shadow:0 18px 40px rgba(0,0,0,.35);}
+  .at-k{text-align:center;font-size:.6rem;letter-spacing:3.5px;text-transform:uppercase;color:var(--gold);font-weight:700;}
+  .at-score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:.8rem;}
+  .at-team{text-align:center;}
+  .at-team b{display:block;font-family:'Lora',Georgia,serif;font-size:3.4rem;line-height:1;}
+  .at-team.b b{color:#7db3e6;}.at-team.g b{color:#7fcf9f;}
+  .at-team span{display:block;margin-top:.35rem;font-size:.62rem;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.6);}
+  .at-mid{text-align:center;font-size:.6rem;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.5);}
+  .at-mid span{display:block;font-family:'Lora',Georgia,serif;font-size:1.2rem;letter-spacing:0;color:#fff;}
+  .at-bar{display:flex;height:8px;border-radius:999px;overflow:hidden;margin:1rem 0 1rem;background:rgba(255,255,255,.1);}
+  .at-bar i{display:block;height:100%;transition:width .8s ease;}
+  .at-bar i.b{background:#2f6fae;}.at-bar i.g{background:#2f8a55;}
+  .at-trips{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;}
+  .at-trips div{background:rgba(255,255,255,.05);border-radius:10px;padding:.6rem .75rem;}
+  .at-trips span{display:block;font-size:.6rem;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.55);}
+  .at-trips b{display:block;font-family:'Lora',Georgia,serif;font-size:1rem;margin-top:.15rem;}
+  .quick-links a,.section-link{color:var(--gold-light,#ddc27e)!important;border-color:rgba(201,168,76,.4)!important;background:transparent!important;}
+  .stat-section{margin-top:2.2rem;}
+  .stat-section-title{color:#fff!important;font-family:'Cormorant Garamond',Georgia,serif!important;font-weight:700;font-size:1.7rem!important;}
+  .stat-section-title::after,.stat-section-title::before{opacity:.6;}
+  .stat-section-sub,.stat-loading,.empty-stat{color:rgba(255,255,255,.6)!important;}
+  .fig,.chart,.side-comp-card{background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.1)!important;color:#f4f2ec;}
+  .fig b{color:#fff;font-family:'Lora',Georgia,serif;}
+  .fig.blue b{color:#7db3e6;}.fig.green b{color:#7fcf9f;}
+  .fig span,.rec-legend{color:rgba(255,255,255,.6)!important;}
+  .bar-row{border-color:rgba(255,255,255,.07)!important;}
+  .bar-name{color:#f4f2ec!important;display:flex;align-items:center;gap:.55rem;min-width:0;}
+  .bar-name>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bar-val{color:#fff!important;font-family:'Lora',Georgia,serif;}
+  .bar-track{background:rgba(255,255,255,.08)!important;}
+  .rec-tag{color:var(--gold-light,#ddc27e)!important;}
+  .pip.l{background:rgba(255,255,255,.14)!important;}
+  .bar-row.rec{position:relative;padding-left:.7rem!important;}
+  .bar-row.rec::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:3px;border-radius:2px;background:#2f6fae;}
+  .bar-row.rec.weff::before{background:#2f8a55;}
+  .mini{position:relative;flex-shrink:0;width:28px;height:28px;border-radius:50%;overflow:hidden;background:#24392c;display:inline-flex;align-items:center;justify-content:center;}
+  .mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .mini em{font-style:normal;font-size:.6rem;font-weight:700;color:var(--gold-light,#ddc27e);}
+  .honour{margin:1.1rem 0 1rem;padding:1rem;border-radius:12px;background:linear-gradient(120deg,rgba(201,168,76,.18),rgba(201,168,76,.04));border:1px solid rgba(201,168,76,.35);}
+  .honour-k{font-size:.6rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:.8rem;}
+  .honour-faces{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;text-align:center;}
+  .hf .mini{width:56px;height:56px;box-shadow:0 0 0 2px #2f6fae;}
+  .hf.weff .mini{box-shadow:0 0 0 2px #2f8a55;}
+  .hf .mini em{font-size:1rem;}
+  .hf b{display:block;margin-top:.45rem;font-size:.85rem;}
+  .hf span{display:block;font-family:'Lora',Georgia,serif;font-size:.8rem;color:var(--gold-light,#ddc27e);}
+  .side-comp-title,.side-comp-winner{color:#fff!important;}
+  .side-comp-day{color:var(--gold)!important;}
 </style>
 </head>
 <body>
@@ -210,6 +262,21 @@
 
 <div class="page">
 
+  <!-- All-time: Marbella plus every finished 2027 match. -->
+  <section class="at" aria-label="All-time record">
+    <div class="at-k">All time &middot; Blue v Green</div>
+    <div class="at-score">
+      <div class="at-team b"><b id="at-blue">7</b><span>Blue</span></div>
+      <div class="at-mid"><span id="at-matches">12</span>matches</div>
+      <div class="at-team g"><b id="at-green">5</b><span>Green</span></div>
+    </div>
+    <div class="at-bar"><i class="b" id="at-bar-b" style="width:58.3%"></i><i class="g" id="at-bar-g" style="width:41.7%"></i></div>
+    <div class="at-trips">
+      <div><span>Marbella 2026</span><b>Blue 7&ndash;5</b></div>
+      <div><span>Algarve 2027</span><b id="at-2027">To come</b></div>
+    </div>
+  </section>
+
   <div class="quick-links" role="group" aria-label="Related pages">
     <a href="players.html">Career records<span aria-hidden="true">&rarr;</span></a>
     <a href="leaderboard.html">Live scores<span aria-hidden="true">&rarr;</span></a>
@@ -228,12 +295,10 @@
   </div>
 
   <div class="stat-section fade-up" id="marbella-section">
-    <div class="stat-section-title">Marbella 2026 in numbers</div>
-    <div class="figs">
-      <div class="fig blue"><b>7</b><span>Blue points</span></div>
-      <div class="fig green"><b>5</b><span>Green points</span></div>
-      <div class="fig"><b>12</b><span>Matches</span></div>
-      <div class="fig"><b>4</b><span>Unbeaten players</span></div>
+    <div class="stat-section-title">Marbella 2026 player records</div>
+    <div class="honour">
+      <div class="honour-k">Unbeaten in Marbella</div>
+      <div class="honour-faces" id="unbeaten"></div>
     </div>
     <div class="chart" id="marbella-chart">
       <div class="rec-legend"><span><i style="background:#2f6fae"></i>Blue win</span><span><i style="background:#2f8a55"></i>Green win</span><span><i style="background:#e4dfd3"></i>Loss</span></div>
@@ -301,13 +366,21 @@
     ['Rich Horsley','weff',1,1],['Sean Mongan','weff',1,1],['Jack Taggart','weff',1,1],['Matt Wreford','weff',1,1],
     ['Mark Brackenridge','baber',0,2],['Matt Higgins','weff',0,2],['Brian Hinojosa','weff',0,2],['Alex Tinawi','weff',0,2]
   ];
+  function face(n){
+    var slug=n.toLowerCase().replace(/[^a-z]+/g,'-');
+    var parts=n.split(' ');
+    return '<span class="mini"><img src="images/players/'+slug+'-face.webp" alt="" loading="lazy" onerror="this.remove()"><em>'+esc(parts[0][0]+parts[parts.length-1][0])+'</em></span>';
+  }
+  document.getElementById('unbeaten').innerHTML=MARBELLA.filter(function(r){return r[3]===0;}).map(function(r){
+    return '<div class="hf '+r[1]+'">'+face(r[0])+'<b>'+esc(r[0].split(' ')[0])+'</b><span>'+r[2]+'&ndash;0</span></div>';
+  }).join('');
   (function(){
     var c=document.getElementById('marbella-chart');
     c.insertAdjacentHTML('beforeend',MARBELLA.map(function(r,i){
       var pips='';
       for(var k=0;k<r[2];k++)pips+='<span class="pip w '+r[1]+'" style="transition-delay:'+(i*40+k*80)+'ms"></span>';
       for(var k2=0;k2<r[3];k2++)pips+='<span class="pip l" style="transition-delay:'+(i*40+(r[2]+k2)*80)+'ms"></span>';
-      return '<div class="bar-row"><span class="bar-name">'+esc(r[0])+'</span><span class="pips">'+pips+'</span>'+
+      return '<div class="bar-row rec '+r[1]+'"><span class="bar-name">'+face(r[0])+'<span>'+esc(r[0])+'</span></span><span class="pips">'+pips+'</span>'+
         '<span class="bar-val">'+r[2]+'&ndash;'+r[3]+(r[3]===0?' <span class="rec-tag">Unbeaten</span>':'')+'</span></div>';
     }).join(''));
     drawWhenVisible(c);
@@ -439,7 +512,24 @@
     }).catch(function(){});
   }
 
+  function allTime(matches){
+    var b=0,g=0,n=0;
+    matches.forEach(function(m){
+      if(m.status!=='final')return;
+      if(/pair \d|player \d/i.test((m.baber_players||'')+(m.weff_players||'')))return;
+      n++;if(m.leader==='baber')b+=1;else if(m.leader==='weff')g+=1;else{b+=.5;g+=.5;}
+    });
+    if(!n)return;
+    var B=7+b,G=5+g,T=B+G;
+    document.getElementById('at-blue').textContent=fmtPts(B);
+    document.getElementById('at-green').textContent=fmtPts(G);
+    document.getElementById('at-matches').textContent=12+n;
+    document.getElementById('at-bar-b').style.width=(B/T*100)+'%';
+    document.getElementById('at-bar-g').style.width=(G/T*100)+'%';
+    document.getElementById('at-2027').textContent=(b===g?'Level ':b>g?'Blue ':'Green ')+fmtPts(Math.max(b,g))+'\u2013'+fmtPts(Math.min(b,g));
+  }
   function render(matches){
+    allTime(matches);
     var s=computeStats(matches);
     lastTeamOf=s.teamOf;
     var html='';

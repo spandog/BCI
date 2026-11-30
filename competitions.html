@@ -130,7 +130,7 @@
   .ld-arc{fill:none;stroke:#fff3c9;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;
     filter:drop-shadow(0 0 4px rgba(221,194,126,0.9));}
   .cc.on .ld-arc{transition:stroke-dashoffset 1.5s cubic-bezier(0.3,0.6,0.35,1) 0.3s;stroke-dashoffset:0;}
-  .ld-ball{position:absolute;z-index:1;left:90.5%;top:78.7%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#fff;
+  .ld-ball{position:absolute;z-index:1;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;
     box-shadow:0 0 10px rgba(255,255,255,0.9);opacity:0;}
   .cc.on .ld-ball{transition:opacity 0.25s 1.75s;opacity:1;}
   .ntp-mark{position:absolute;z-index:1;width:0;height:0;}
@@ -315,9 +315,10 @@
   // a gold shot tracer over the fairway; Nearest to Pin a soft gold ring
   // pulsing on the green. pin is where the green sits in the cropped photo.
   var PHOTOS={
-    1:{ld:{src:'images/comp/d1-drive.webp',pos:'center 62%'},
+    // arc: the shot's path in a 400x150 box; ball: where it lands, in %.
+    1:{ld:{src:'images/comp/d1-drive.webp',pos:'center 50%',arc:'M16,70 Q150,0 288,99',ball:[72,66]},
        ntp:{src:'images/comp/d1-pin.webp',pos:'20% 50%',pin:[39.5,50]}},
-    2:{ld:{src:'images/comp/d2-drive.webp',pos:'center 70%'},
+    2:{ld:{src:'images/comp/d2-drive.webp',pos:'center 70%',arc:'M186,150 C190,40 236,22 224,71',ball:[56,47.5]},
        ntp:{src:'images/comp/d2-pin.webp',pos:'center 82%',pin:[33,74]}}
   };
   function art(type){
@@ -325,8 +326,8 @@
     var img='<img class="cc-photo" src="'+ph.src+'" alt="" style="object-position:'+ph.pos+'" loading="lazy" decoding="async">';
     if(type==='ld'){
       return img+'<svg class="cc-tracer" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">'
-        +'<path d="M30,142 Q200,-30 362,118" class="ld-arc" pathLength="1"/></svg>'
-        +'<span class="ld-ball" aria-hidden="true"></span>';
+        +'<path d="'+ph.arc+'" class="ld-arc" pathLength="1"/></svg>'
+        +'<span class="ld-ball" style="left:'+ph.ball[0]+'%;top:'+ph.ball[1]+'%" aria-hidden="true"></span>';
     }
     return img+'<span class="ntp-mark" style="left:'+ph.pin[0]+'%;top:'+ph.pin[1]+'%" aria-hidden="true"><i></i><i></i></span>';
   }

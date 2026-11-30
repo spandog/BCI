@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>The Teams · Book Club Invitational</title>
+<meta name="description" content="Captain's picks for the Book Club Invitational, Algarve 2027.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Book Club Invitational">
+<meta property="og:title" content="The 2027 teams · Book Club Invitational">
+<meta property="og:description" content="Captain's picks for Algarve 2027, revealed one by one.">
+<meta property="og:url" content="https://www.bcinvitational.com/teams.html">
+<meta property="og:image" content="https://www.bcinvitational.com/og-card-2027.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.bcinvitational.com/og-card-2027.jpg">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#07100b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="BCI">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Lora:wght@600;700&family=Public+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: a golf broadcast graphic over a darkened course photo. Captain
+   cards with empty team sheets at the top, the players the captains
+   picked as tiles below. A gold selection frame scans the tiles and locks
+   on; a lower-third slides in with the pick; the name lands in the team
+   sheet. At the end both sheets expand to the full squads. */
+:root{
+  color-scheme:dark;
+  --night:#07100b;
+  --ink:#10211a;
+  --gold:#c9a84c;
+  --gold-light:#e6cf8f;
+  --blue:#1f4f7e;--blue-hi:#2f6fae;--blue-ink:#0f2a44;
+  --green:#1f6040;--green-hi:#2f8a55;--green-ink:#0f3121;
+  --text:#f4f2ec;
+  --muted:rgba(244,242,236,.68);
+  --line:rgba(255,255,255,.12);
+  --cond:'Public Sans',Arial,sans-serif;
+  --lora:'Lora',Georgia,serif;
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --body:'Public Sans',Arial,sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{margin:0;color:var(--text);font-family:var(--body);overflow:hidden;background:var(--night);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+.bg{position:fixed;inset:-20px;z-index:-2;background:url('images/course4.webp') center 60%/cover no-repeat;filter:blur(6px) saturate(.9);transform:scale(1.05);}
+.bg::after{content:'';position:fixed;inset:0;background:linear-gradient(180deg,rgba(6,14,9,.82) 0%,rgba(6,14,9,.74) 40%,rgba(6,14,9,.9) 100%);}
+.cap{font-family:var(--cond);text-transform:uppercase;letter-spacing:.04em;}
+
+/* ---------- opening ---------- */
+.title{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .8s ease;}
+.title.gone{opacity:0;pointer-events:none;}
+.crest{width:70px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);margin-bottom:1.1rem;}
+.t-k{font-family:var(--cond);font-weight:700;font-size:1rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);}
+.t-h{font-family:var(--cond);font-weight:800;font-size:clamp(3.4rem,17vw,7rem);line-height:.9;letter-spacing:.01em;margin:.35rem 0 0;}
+.t-h span{color:var(--gold-light);}
+.rule{width:0;height:3px;background:var(--gold);margin-top:1rem;}
+.playing .rule{animation:rule .9s cubic-bezier(.65,0,.35,1) 1.4s forwards;}
+@keyframes rule{to{width:120px;}}
+.rv{opacity:0;transform:translateY(16px);}
+.playing .rv{animation:rv .8s cubic-bezier(.16,1,.3,1) forwards;animation-delay:var(--d,0s);}
+@keyframes rv{to{opacity:1;transform:none;}}
+
+/* ---------- board ---------- */
+.board{position:fixed;inset:0;display:flex;flex-direction:column;gap:.85rem;padding:calc(2.2rem + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-left,0px)) 4.6rem;
+  max-width:820px;margin:0 auto;}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+.team{border-radius:10px;overflow:hidden;background:rgba(8,16,11,.72);border:1px solid var(--line);transition:box-shadow .4s,border-color .4s;}
+.team.live{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);}
+.band{display:flex;align-items:center;gap:.55rem;padding:.55rem .6rem;}
+.blue .band{background:linear-gradient(90deg,var(--blue),var(--blue-hi));}
+.green .band{background:linear-gradient(90deg,var(--green),var(--green-hi));}
+.band img{width:42px;height:42px;border-radius:6px;object-fit:cover;border:2px solid rgba(255,255,255,.9);flex-shrink:0;}
+.band .who{min-width:0;}
+.band .lab{font-family:var(--cond);font-weight:700;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.8);}
+.band .nm{font-family:var(--cond);font-weight:800;font-size:1.15rem;line-height:1;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sheet{list-style:none;margin:0;padding:.3rem .55rem .45rem;}
+.row{display:grid;grid-template-columns:1.1rem 22px minmax(0,1fr);align-items:center;gap:.4rem;height:28px;border-bottom:1px solid rgba(255,255,255,.06);}
+.row:last-child{border-bottom:none;}
+.row .no{font-family:var(--cond);font-weight:700;font-size:.85rem;color:var(--muted);text-align:right;}
+.row .f{width:22px;height:22px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;
+  font-family:var(--cond);font-weight:700;font-size:.62rem;}
+.row .f img{width:100%;height:100%;object-fit:cover;}
+.row .n{font-family:var(--cond);font-weight:700;font-size:.95rem;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.row.empty .f{background:none;border:1px dashed rgba(255,255,255,.22);}
+.row.empty .n{height:2px;width:70%;background:rgba(255,255,255,.14);border-radius:1px;}
+.row.land{animation:land .7s cubic-bezier(.2,1,.3,1);}
+@keyframes land{0%{background:rgba(230,207,143,.35);}100%{background:transparent;}}
+
+.chip{align-self:center;display:inline-flex;align-items:center;gap:.6rem;min-height:2rem;padding:.3rem .9rem;border-radius:4px;background:rgba(8,16,11,.8);border:1px solid var(--line);
+  font-family:var(--cond);font-weight:700;font-size:.95rem;letter-spacing:.12em;text-transform:uppercase;opacity:0;transition:opacity .3s;}
+.chip.on{opacity:1;}
+.chip .tm{padding:.1rem .45rem;border-radius:3px;font-size:.8rem;}
+.chip .tm.blue{background:var(--blue-hi);}.chip .tm.green{background:var(--green-hi);}
+
+.pool-head{display:flex;align-items:center;gap:.6rem;font-family:var(--cond);font-weight:700;font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);}
+.pool-head::after{content:'';flex:1;height:1px;background:var(--line);}
+.pool{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;}
+.tile{position:relative;border-radius:6px;overflow:hidden;background:rgba(8,16,11,.75);border:1px solid var(--line);transition:opacity .35s,transform .35s,filter .35s;}
+.tile .ph{aspect-ratio:1/1;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-family:var(--cond);font-weight:800;font-size:1.5rem;color:rgba(255,255,255,.7);}
+.tile .ph img{width:100%;height:100%;object-fit:cover;display:block;}
+.tile .nm{padding:.3rem .35rem .35rem;font-family:var(--cond);font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pool.scan .tile{filter:brightness(.5) saturate(.6);}
+.tile.taken{opacity:0;transform:scale(.85);pointer-events:none;}
+/* the selection frame */
+.frame{position:absolute;z-index:3;pointer-events:none;opacity:0;transition:left .16s ease,top .16s ease,width .16s ease,height .16s ease,opacity .2s;}
+.frame.on{opacity:1;}
+.frame::before,.frame::after,.frame i::before,.frame i::after{content:'';position:absolute;width:14px;height:14px;border:3px solid var(--gold-light);}
+.frame::before{left:-4px;top:-4px;border-right:none;border-bottom:none;}
+.frame::after{right:-4px;top:-4px;border-left:none;border-bottom:none;}
+.frame i::before{left:-4px;bottom:-4px;border-right:none;border-top:none;}
+.frame i::after{right:-4px;bottom:-4px;border-left:none;border-top:none;}
+.frame.lock{animation:lock .5s ease;}
+@keyframes lock{0%{transform:scale(1.15);}100%{transform:scale(1);}}
+.lit{filter:none!important;box-shadow:0 0 0 1px var(--gold-light),0 0 22px rgba(230,207,143,.35);}
+
+/* ---------- lower third ---------- */
+.shade{position:fixed;inset:0;z-index:30;background:rgba(5,10,7,.55);opacity:0;pointer-events:none;transition:opacity .4s;}
+.shade.on{opacity:1;}
+.wipe{position:fixed;top:0;bottom:0;width:60%;z-index:31;pointer-events:none;transform:translateX(-200%) skewX(-14deg);}
+.wipe.blue{background:linear-gradient(90deg,transparent,rgba(47,111,174,.55),transparent);}
+.wipe.green{background:linear-gradient(90deg,transparent,rgba(47,138,85,.55),transparent);}
+.wipe.go{animation:wipe .75s cubic-bezier(.65,0,.35,1);}
+@keyframes wipe{to{transform:translateX(260%) skewX(-14deg);}}
+.l3{position:fixed;left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));bottom:6.2rem;z-index:32;max-width:640px;margin:0 auto;
+  display:grid;grid-template-columns:auto minmax(0,1fr);border-radius:8px;overflow:hidden;box-shadow:0 22px 50px rgba(0,0,0,.55);
+  transform:translateX(-115%);transition:transform .6s cubic-bezier(.2,.9,.25,1);}
+.l3.green{transform:translateX(115%);}
+.l3.on{transform:none;}
+.l3 .pic{width:clamp(110px,32vw,160px);aspect-ratio:1;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;
+  font-family:var(--cond);font-weight:800;font-size:2.6rem;}
+.l3 .pic img{width:100%;height:100%;object-fit:cover;display:block;}
+.l3 .txt{display:flex;flex-direction:column;justify-content:center;padding:.8rem 1rem;min-width:0;}
+.l3.blue .txt{background:linear-gradient(100deg,var(--blue),var(--blue-ink));}
+.l3.green .txt{background:linear-gradient(100deg,var(--green),var(--green-ink));}
+.l3 .k{font-family:var(--cond);font-weight:700;font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-light);}
+.l3 .n1{font-family:var(--cond);font-weight:600;font-size:1.1rem;text-transform:uppercase;letter-spacing:.05em;color:rgba(255,255,255,.85);margin-top:.25rem;line-height:1;}
+.l3 .n2{font-family:var(--cond);font-weight:800;font-size:clamp(2.2rem,10vw,3.2rem);text-transform:uppercase;line-height:.92;letter-spacing:.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.l3 .meta{display:flex;gap:.9rem;margin-top:.45rem;font-family:var(--cond);font-weight:600;font-size:.9rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8);}
+.l3 .meta b{color:#fff;}
+.l3 .meta span{white-space:nowrap;}
+.l3 .meta{flex-wrap:wrap;gap:.1rem .9rem;}
+.l3 .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--gold);transform-origin:left;transform:scaleX(0);}
+.l3.on .bar{animation:barin .8s cubic-bezier(.65,0,.35,1) .35s forwards;}
+@keyframes barin{to{transform:scaleX(1);}}
+
+/* ---------- final team sheets ---------- */
+.final .pool,.final .pool-head{display:none;}
+.final .sheet{padding:.35rem .55rem .5rem;}
+.final .row{height:32px;grid-template-columns:1.1rem 26px minmax(0,1fr) auto;}
+.final .row .f{width:26px;height:26px;}
+.row .tag{font-family:var(--cond);font-weight:700;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;padding:.1rem .35rem;border-radius:3px;}
+.row .tag.pk{background:var(--gold);color:var(--ink);}
+.row .tag.cp{border:1px solid var(--gold-light);color:var(--gold-light);}
+.row .hc{font-family:var(--cond);font-weight:600;font-size:.8rem;color:var(--muted);margin-left:.25rem;}
+.row.new{opacity:0;}
+.final .row.new{animation:rv .45s ease forwards;animation-delay:calc(.2s + var(--i) * .07s);}
+.final-head{display:none;text-align:center;}
+.final .final-head{display:block;}
+.final-head .k{font-family:var(--cond);font-weight:700;font-size:.85rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);}
+.final-head .h{font-family:var(--cond);font-weight:800;font-size:clamp(1.8rem,8vw,2.6rem);line-height:1;text-transform:uppercase;}
+@media(max-width:420px){.final .row .hc{display:none;}}
+
+/* ---------- controls ---------- */
+.controls{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;justify-content:center;gap:.7rem;
+  padding:.8rem max(16px,env(safe-area-inset-right,0px)) calc(.8rem + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  background:linear-gradient(0deg,rgba(6,14,9,.95),transparent);}
+.progress{flex:1;max-width:300px;height:3px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden;}
+.progress i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s ease;}
+button{font-family:var(--cond);font-weight:700;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;border-radius:4px;padding:.5rem .9rem;cursor:pointer;
+  border:1px solid rgba(201,168,76,.6);background:rgba(6,14,9,.6);color:var(--gold-light);}
+button.primary{background:var(--gold);color:var(--ink);border-color:var(--gold);font-size:1rem;padding:.75rem 1.4rem;}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.start{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;transition:opacity .5s;}
+.start p{color:var(--muted);font-size:.85rem;margin:0;}
+.playing .start{opacity:0;pointer-events:none;}
+.board{opacity:0;transition:opacity .6s;}
+.boarding .board{opacity:1;}
+@media(min-width:760px){.pool{grid-template-columns:repeat(8,minmax(0,1fr));}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important;}}
+
+/* ---------- Site typefaces: Cormorant for names and titles, Lora for the
+   sheets and numbers, Public Sans in spaced capitals for labels. ---------- */
+.t-k{font-size:.72rem;letter-spacing:.4em;}
+.t-h{font-family:var(--serif);font-weight:700;letter-spacing:0;font-size:clamp(3.2rem,15vw,6.2rem);line-height:.95;}
+.band .lab{font-size:.56rem;letter-spacing:.22em;}
+.band .nm{font-family:var(--serif);font-weight:700;font-size:1.35rem;text-transform:none;letter-spacing:0;}
+.row .no{font-family:var(--lora);font-size:.78rem;}
+.row .n{font-family:var(--lora);font-weight:600;font-size:.9rem;text-transform:none;letter-spacing:0;}
+.row .f{font-family:var(--lora);}
+.chip{font-family:var(--cond);font-size:.66rem;letter-spacing:.2em;font-weight:700;}
+.chip .tm{font-size:.6rem;}
+.pool-head{font-size:.6rem;letter-spacing:.3em;}
+.tile .ph{font-family:var(--lora);font-size:1.2rem;}
+.tile .nm{font-family:var(--lora);font-weight:600;font-size:.78rem;text-transform:none;letter-spacing:0;}
+.l3 .k{font-size:.6rem;letter-spacing:.22em;}
+.l3 .n1{font-family:var(--serif);font-weight:600;font-size:1.25rem;text-transform:none;letter-spacing:0;margin-top:.4rem;}
+.l3 .n2{font-family:var(--serif);font-weight:700;font-size:clamp(2.4rem,11vw,3.4rem);text-transform:none;letter-spacing:0;line-height:.95;}
+.l3 .meta{font-family:var(--cond);font-size:.62rem;letter-spacing:.16em;margin-top:.55rem;}
+.l3 .meta b{font-family:var(--lora);font-size:.9rem;letter-spacing:0;text-transform:none;}
+.l3 .pic{font-family:var(--lora);font-size:2rem;}
+.final-head .k{font-size:.62rem;letter-spacing:.35em;}
+.final-head .h{font-family:var(--serif);font-weight:700;text-transform:none;font-size:clamp(2.2rem,9vw,3rem);}
+.row .hc{font-family:var(--lora);font-size:.72rem;}
+.row .tag{font-family:var(--cond);font-size:.5rem;letter-spacing:.14em;}
+button{font-family:var(--cond);font-size:.62rem;letter-spacing:.18em;}
+button.primary{font-size:.72rem;}
+/* Full names on the sheets: wrap rather than cut off, handicap underneath. */
+.row{height:auto;min-height:28px;padding:.2rem 0;}
+.row .n{white-space:normal;overflow:visible;line-height:1.15;}
+.final .row{height:auto;min-height:34px;}
+.final .row .hc{display:block;margin:.1rem 0 0;font-family:var(--cond);font-size:.5rem;letter-spacing:.14em;text-transform:uppercase;}
+@media(max-width:420px){.final .row .hc{display:block;}}
+@media(max-width:440px){
+  .band{gap:.45rem;padding:.5rem .5rem;}
+  .band img{width:36px;height:36px;}
+  .band .lab{font-size:.5rem;letter-spacing:.14em;white-space:nowrap;}
+  .band .nm{font-size:1.08rem;white-space:normal;line-height:1.05;}
+  .final .row{grid-template-columns:.9rem 24px minmax(0,1fr) auto;gap:.3rem;}
+  .final .row .f{width:24px;height:24px;}
+  .final .row .n{font-size:.8rem;}
+  .row .tag{font-size:.44rem;padding:.08rem .22rem;letter-spacing:.1em;}
+}
+
+/* No numbers on the sheets; flags after the name. */
+.row{grid-template-columns:22px minmax(0,1fr)!important;}
+.final .row{grid-template-columns:26px minmax(0,1fr) auto!important;}
+.flag{display:inline-block;width:16px;height:11px;margin-left:.3rem;vertical-align:0;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.25);}
+@media(max-width:440px){.final .row{grid-template-columns:24px minmax(0,1fr) auto!important;}.flag{width:14px;height:10px;}}
+/* Name and flag always on one line; smaller text on phones so it fits. */
+.row .n .nmf{white-space:nowrap;}
+@media(max-width:440px){
+  .row .n{font-size:.7rem;}
+  .final .row .n{font-size:.7rem;}
+  .row .tag{font-size:.4rem;padding:.06rem .2rem;letter-spacing:.08em;}
+  .flag{width:12px;height:8px;margin-left:.22rem;}
+  .final .row .hc{font-size:.44rem;}
+}
+@media(max-width:380px){
+  .teams{gap:.4rem;}
+  .final .sheet{padding:.3rem .4rem .45rem;}
+  .final .row{grid-template-columns:20px minmax(0,1fr) auto!important;gap:.25rem;}
+  .final .row .f{width:20px;height:20px;}
+  .row .n,.final .row .n{font-size:.62rem;}
+}
+
+/* ---------- the live page around the reveal ---------- */
+.home{position:fixed;top:calc(.6rem + env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));z-index:70;
+  font-family:var(--serif);font-weight:700;font-size:1.15rem;letter-spacing:.08em;color:var(--gold-light);text-decoration:none;opacity:.85;}
+.home:hover{opacity:1;}
+.playing:not(.done) .home{opacity:0;pointer-events:none;}
+.hold{position:fixed;inset:0;z-index:45;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px;}
+.holding .hold{display:flex;}
+.holding .start,.holding .controls,.holding .board,.holding .title{display:none;}
+.hold .t-h{margin-top:.35rem;}
+.hold .rule{width:120px;}
+.hold-count{margin-top:1.6rem;font-family:var(--lora);font-weight:700;font-size:2.2rem;line-height:1;}
+.hold-count small{display:block;margin-top:.45rem;font-family:var(--cond);font-weight:700;font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);}
+.hold-dots{display:flex;gap:6px;justify-content:center;margin-top:1rem;}
+.hold-dots i{width:9px;height:9px;border-radius:50%;border:1px solid rgba(230,207,143,.6);}
+.hold-dots i.on{background:var(--gold);border-color:var(--gold);}
+.hold-turn{margin-top:1rem;font-family:var(--lora);font-size:.95rem;color:var(--muted);}
+.hold-note{margin-top:.6rem;max-width:30rem;font-size:.82rem;line-height:1.55;color:var(--muted);}
+.hold a.btn{margin-top:1.6rem;display:inline-block;font-family:var(--cond);font-weight:700;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;
+  text-decoration:none;color:var(--gold-light);border:1px solid rgba(201,168,76,.6);border-radius:4px;padding:.6rem 1rem;}
+.controls .when-done{display:none;}
+.done .controls .when-done{display:inline-block;}
+.done .controls .when-running{display:none;}
+.done .controls{justify-content:center;}
+button[disabled]{opacity:.6;cursor:default;}
+.toast{position:fixed;left:50%;bottom:calc(4.4rem + env(safe-area-inset-bottom,0px));z-index:80;transform:translate(-50%,10px);opacity:0;transition:opacity .3s,transform .3s;
+  background:rgba(8,16,11,.92);border:1px solid var(--line);border-radius:6px;padding:.5rem .9rem;font-size:.8rem;color:var(--text);pointer-events:none;white-space:nowrap;}
+.toast.on{opacity:1;transform:translate(-50%,0);}
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<a class="home" href="index.html" aria-label="Book Club Invitational home">BCI</a>
+
+<div class="board" id="board">
+  <div class="final-head"><div class="k">Algarve 2027</div><div class="h">The Teams</div></div>
+  <div class="teams">
+    <section class="team blue" id="team-blue"></section>
+    <section class="team green" id="team-green"></section>
+  </div>
+  <div class="chip" id="chip"></div>
+  <div class="pool-head">Available</div>
+  <div class="pool" id="pool"><div class="frame" id="frame"><i></i></div></div>
+</div>
+
+<div class="shade" id="shade"></div>
+<div class="wipe" id="wipe"></div>
+<div class="l3" id="l3" aria-live="polite"></div>
+
+<div class="title" id="title">
+  <img class="crest rv" style="--d:.2s" src="images/logo.jpeg" alt="BCI crest">
+  <div class="t-k rv" style="--d:.6s">Algarve 2027</div>
+  <div class="t-h rv" style="--d:.9s">Captain&rsquo;s <span>Picks</span></div>
+  <div class="rule"></div>
+</div>
+
+<div class="hold" id="hold">
+  <img class="crest" src="images/logo.jpeg" alt="BCI crest">
+  <div class="t-k">Algarve 2027</div>
+  <div class="t-h">Captain&rsquo;s <span>Picks</span></div>
+  <div class="rule"></div>
+  <div class="hold-count" id="hold-count">&nbsp;<small>&nbsp;</small></div>
+  <div class="hold-dots" id="hold-dots"></div>
+  <div class="hold-turn" id="hold-turn"></div>
+  <p class="hold-note" id="hold-note">The captains are picking in private. The teams will be revealed here, all at once, when they are announced.</p>
+  <a class="btn" href="index.html">Back to home</a>
+</div>
+
+<div class="start">
+  <img class="crest" src="images/logo.jpeg" alt="BCI crest" style="margin:0">
+  <button type="button" class="primary" id="go">Watch the picks</button>
+  <p>Tap anywhere to speed it up</p>
+</div>
+<div class="controls">
+  <button type="button" id="replay">Replay</button>
+  <div class="progress when-running"><i id="prog"></i></div>
+  <button type="button" class="when-running" id="skip">Skip</button>
+  <button type="button" class="when-done primary" id="share">Share the teams</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* The live reveal. Until an organiser announces the teams this shows how
+   many picks the captains have made, never who. Once announced it plays
+   the reveal once for each visitor, then shows the team sheets with a
+   Replay button and a picture of the teams to share. */
+(function(){
+  var SB='https://ccczckdewwlpofgjigdi.supabase.co',KEY='sb_publishable_9ZVOAL9qqv8uaLBq-DM_iA_ODMnweui';
+  var H={apikey:KEY,Authorization:'Bearer '+KEY};
+  function get(path){return fetch(SB+'/rest/v1/'+path,{headers:H}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
+  function rpc(fn){return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},H),body:'{}'})
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
+
+  var IMG={};
+  ['aaron-davies','alex-tinawi','brian-hinojosa','dan-simkin','jack-taggart','kane-bailey','louis-kelly','matt-higgins','matt-wreford',
+   'oscar-hinojosa','rich-horsley','sean-mongan','will-dodgson','james-baber','mark-brackenridge','ted-keeling','tony-bryant']
+    .forEach(function(s){IMG[s.split('-').map(function(w){return w[0].toUpperCase()+w.slice(1);}).join(' ')]='images/players/'+s+'-face.webp';});
+  var HCP={},CTRY={};
+  var FLAGS={
+    england:'<rect width="30" height="20" fill="#fff"/><rect x="12" width="6" height="20" fill="#CE1124"/><rect y="7" width="30" height="6" fill="#CE1124"/>',
+    scotland:'<rect width="30" height="20" fill="#005EB8"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#fff" stroke-width="4"/>',
+    wales:'<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#00B140"/><path d="M15 4 L19 10 L15 16 L11 10 Z" fill="#C8102E"/>',
+    es:'<rect width="30" height="5" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/><rect y="15" width="30" height="5" fill="#AA151B"/>',
+    pl:'<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#DC143C"/>',
+    mu:'<rect width="30" height="5" fill="#EA2839"/><rect y="5" width="30" height="5" fill="#1A206D"/><rect y="10" width="30" height="5" fill="#FFD500"/><rect y="15" width="30" height="5" fill="#00A551"/>',
+    nz:'<rect width="30" height="20" fill="#00247D"/><path d="M0,0 L14,10 M14,0 L0,10" stroke="#fff" stroke-width="2"/><path d="M7,0 V10 M0,5 H14" stroke="#fff" stroke-width="3"/><path d="M7,0 V10 M0,5 H14" stroke="#CC142B" stroke-width="1.5"/><circle cx="22" cy="5" r="1.2" fill="#CC142B"/><circle cx="25" cy="10" r="1.2" fill="#CC142B"/><circle cx="19" cy="11" r="1.2" fill="#CC142B"/><circle cx="22" cy="16" r="1.4" fill="#CC142B"/>'
+  };
+  function flagSvg(n,cls){var c=CTRY[n];return c&&FLAGS[c]?'<svg class="'+(cls||'flag')+'" viewBox="0 0 30 20" aria-hidden="true">'+FLAGS[c]+'</svg>':'';}
+  function flag(n){var s=flagSvg(n);return s?' '+s:'';}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function ini(n){var p=n.trim().split(/\s+/);return (p[0][0]||'')+(p.length>1?p[p.length-1][0]:'');}
+  function pic(n){return IMG[n]?'<img src="'+esc(IMG[n])+'" alt="">':esc(ini(n));}
+  function first(n){return n.split(' ')[0];}
+  function last(n){return n.split(' ').slice(-1)[0];}
+
+  var TEAMS={blue:{name:'Blue',captain:'',returning:[],picks:[]},green:{name:'Green',captain:'',returning:[],picks:[]}};
+  var ORDER=[],POOL=[],announcedAt=null;
+
+  var body=document.body,board=document.getElementById('board'),pool=document.getElementById('pool'),frame=document.getElementById('frame'),chip=document.getElementById('chip');
+  var l3=document.getElementById('l3'),shade=document.getElementById('shade'),wipe=document.getElementById('wipe'),prog=document.getElementById('prog');
+  var timers=[],fast=false,running=false;
+  function later(fn,ms){var t=setTimeout(fn,fast?Math.min(ms,120):ms);timers.push(t);return t;}
+  function clear(){timers.forEach(clearTimeout);timers=[];}
+  function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on');},2600);}
+
+  function build(){
+    board.classList.remove('final');body.classList.remove('done');
+    ['blue','green'].forEach(function(k){
+      var t=TEAMS[k],el=document.getElementById('team-'+k);
+      var rows='';for(var i=0;i<t.picks.length;i++)rows+='<li class="row empty" data-i="'+i+'"><span class="f"></span><span class="n"></span></li>';
+      el.className='team '+k;
+      el.innerHTML='<div class="band">'+(IMG[t.captain]?'<img src="'+esc(IMG[t.captain])+'" alt="">':'')+'<div class="who"><div class="lab">'+t.name+' &middot; Captain</div><div class="nm">'+esc(t.captain||'To be confirmed')+'</div></div></div>'
+        +'<ol class="sheet">'+rows+'</ol>';
+    });
+    pool.querySelectorAll('.tile').forEach(function(x){x.remove();});
+    pool.insertAdjacentHTML('beforeend',POOL.map(function(n){return '<div class="tile" data-n="'+esc(n)+'"><div class="ph">'+pic(n)+'</div><div class="nm">'+esc(last(n))+'</div></div>';}).join(''));
+    chip.classList.remove('on');prog.style.width='0';frame.classList.remove('on');
+  }
+  function placeFrame(tile){
+    var pr=pool.getBoundingClientRect(),r=tile.getBoundingClientRect();
+    frame.style.left=(r.left-pr.left)+'px';frame.style.top=(r.top-pr.top)+'px';frame.style.width=r.width+'px';frame.style.height=r.height+'px';
+  }
+
+  function pick(step,done){
+    var k=ORDER[step][0],t=TEAMS[k],pi=ORDER[step][1],name=t.picks[pi];
+    var teamEl=document.getElementById('team-'+k);
+    document.querySelectorAll('.team').forEach(function(x){x.classList.toggle('live',x===teamEl);});
+    chip.innerHTML='<span class="tm '+k+'">'+t.name+'</span>Captain&rsquo;s pick '+(pi+1)+' of '+t.picks.length;chip.classList.add('on');
+    var tiles=[].slice.call(pool.querySelectorAll('.tile:not(.taken)'));
+    var target=tiles.filter(function(x){return x.dataset.n===name;})[0];
+    if(!target){done();return;}
+    pool.classList.add('scan');frame.classList.add('on');
+    var hops=fast||tiles.length<2?1:11+Math.floor(Math.random()*4),delay=110,start=Math.floor(Math.random()*tiles.length);
+    (function hop(h){
+      var tile=h>=hops?target:tiles[(start+h)%tiles.length];
+      placeFrame(tile);
+      if(h<hops){delay=Math.min(560,delay*1.2);later(function(){hop(h+1);},delay);}
+      else{frame.classList.remove('lock');void frame.offsetWidth;frame.classList.add('lock');tile.classList.add('lit');later(function(){reveal(tile);},fast?60:900);}
+    })(0);
+    function reveal(tile){
+      shade.classList.add('on');
+      wipe.className='wipe '+k;void wipe.offsetWidth;wipe.classList.add('go');
+      l3.className='l3 '+k;
+      l3.innerHTML='<div class="pic">'+pic(name)+'</div><div class="txt"><div class="k">'+t.name+' &middot; Captain&rsquo;s pick '+(pi+1)+' of '+t.picks.length+'</div>'
+        +'<div class="n1">'+esc(first(name))+'</div><div class="n2">'+esc(name.split(' ').slice(1).join(' ')||name)+'</div>'
+        +'<div class="meta"><span>Handicap <b>'+esc(HCP[name]||'TBC')+'</b></span><span>Picked by <b>'+esc(first(t.captain||'the captain'))+'</b></span></div></div><div class="bar"></div>';
+      void l3.offsetWidth;later(function(){l3.classList.add('on');},250);
+      tile.classList.add('taken');tile.classList.remove('lit');frame.classList.remove('on');pool.classList.remove('scan');
+      later(function(){
+        l3.classList.remove('on');shade.classList.remove('on');
+        var row=teamEl.querySelector('.row[data-i="'+pi+'"]');
+        later(function(){
+          if(row){
+            row.classList.remove('empty');row.classList.add('land');
+            row.innerHTML='<span class="f">'+pic(name)+'</span><span class="n"><span class="nmf">'+esc(name)+flag(name)+'</span></span>';
+          }
+          prog.style.width=((step+1)/(ORDER.length+1)*100)+'%';
+          done();
+        },fast?80:450);
+      },fast?200:3400);
+    }
+  }
+  function finale(){
+    running=false;chip.classList.remove('on');frame.classList.remove('on');
+    document.querySelectorAll('.team').forEach(function(x){x.classList.remove('live');});
+    ['blue','green'].forEach(function(k){
+      var t=TEAMS[k],el=document.getElementById('team-'+k);
+      // The captain heads the sheet already, so the list is everyone else.
+      var all=t.returning.map(function(n){return [n,''];}).concat(t.picks.map(function(n){return [n,'pk'];}));
+      el.querySelector('.sheet').innerHTML=all.map(function(a,i){
+        return '<li class="row new" style="--i:'+i+'"><span class="f">'+pic(a[0])+'</span>'
+          +'<span class="n"><span class="nmf">'+esc(a[0])+flag(a[0])+'</span>'+(HCP[a[0]]?'<span class="hc">Handicap '+esc(HCP[a[0]])+'</span>':'')+'</span>'
+          +(a[1]==='pk'?'<span class="tag pk">Pick</span>':'<span></span>')+'</li>';
+      }).join('');
+    });
+    board.classList.add('final');body.classList.add('done');prog.style.width='100%';
+    try{localStorage.setItem('bci-teams-seen',announcedAt);}catch(e){}
+    makeImage();
+  }
+  function run(){
+    running=true;
+    (function next(s){if(s>=ORDER.length){later(finale,fast?100:900);return;}pick(s,function(){later(function(){next(s+1);},fast?80:800);});})(0);
+  }
+  function reset(){clear();fast=false;l3.className='l3';shade.classList.remove('on');build();}
+  function play(){
+    reset();body.classList.add('playing');
+    later(function(){document.getElementById('title').classList.add('gone');body.classList.add('boarding');},3300);
+    later(run,4100);
+  }
+  function showFinal(){reset();body.classList.add('playing','boarding');document.getElementById('title').classList.add('gone');finale();}
+
+  document.getElementById('go').addEventListener('click',function(e){e.stopPropagation();play();});
+  document.getElementById('replay').addEventListener('click',function(e){e.stopPropagation();reset();body.classList.add('boarding');document.getElementById('title').classList.add('gone');run();});
+  document.getElementById('skip').addEventListener('click',function(e){e.stopPropagation();showFinal();});
+  document.addEventListener('click',function(e){if(e.target.closest('button,a'))return;if(running){fast=true;later(function(){fast=false;},1400);}});
+
+  /* ---------- the picture to share ---------- */
+  var shareBlob=null,making=null;
+  function loadImg(src){
+    return new Promise(function(res){
+      if(!src){res(null);return;}
+      var im=new Image();
+      if(/^https?:/.test(src)&&src.indexOf(location.origin)!==0)im.crossOrigin='anonymous';
+      im.onload=function(){res(im);};im.onerror=function(){res(null);};im.src=src;
+    });
+  }
+  function flagImg(n){
+    var c=CTRY[n];if(!c||!FLAGS[c])return Promise.resolve(null);
+    return loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20" width="60" height="40">'+FLAGS[c]+'</svg>'));
+  }
+  function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+  function cover(ctx,im,x,y,w,h){
+    var s=Math.max(w/im.width,h/im.height),sw=w/s,sh=h/s;
+    ctx.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,x,y,w,h);
+  }
+  function spaced(ctx,px){if('letterSpacing' in ctx)ctx.letterSpacing=px+'px';}
+  function makeImage(){
+    if(making)return making;
+    var W=1080,Hh=1350,SERIF='"Cormorant Garamond",Georgia,serif',LORA='Lora,Georgia,serif',SANS='"Public Sans",Arial,sans-serif';
+    var everyone=[];['blue','green'].forEach(function(k){var t=TEAMS[k];everyone=everyone.concat([t.captain],t.returning,t.picks);});
+    var fonts=document.fonts?Promise.all(['700 46px "Cormorant Garamond"','700 28px Lora','600 15px "Public Sans"','700 24px "Public Sans"']
+      .map(function(f){return document.fonts.load(f).catch(function(){});})):Promise.resolve();
+    var faces={},flags={};
+    var jobs=everyone.filter(Boolean).map(function(n){
+      return Promise.all([loadImg(IMG[n]),flagImg(n)]).then(function(r){faces[n]=r[0];flags[n]=r[1];});
+    });
+    making=Promise.all([fonts,loadImg('images/course4.webp'),loadImg('images/logo.jpeg')].concat(jobs)).then(function(r){
+      var bg=r[1],crest=r[2];
+      var cv=document.createElement('canvas');cv.width=W;cv.height=Hh;var ctx=cv.getContext('2d');
+      ctx.fillStyle='#07100b';ctx.fillRect(0,0,W,Hh);
+      if(bg){ctx.save();ctx.filter='blur(4px)';cover(ctx,bg,-20,-20,W+40,Hh+40);ctx.restore();}
+      var g=ctx.createLinearGradient(0,0,0,Hh);g.addColorStop(0,'rgba(6,14,9,.80)');g.addColorStop(.45,'rgba(6,14,9,.86)');g.addColorStop(1,'rgba(6,14,9,.95)');
+      ctx.fillStyle=g;ctx.fillRect(0,0,W,Hh);
+      // Heading
+      if(crest){ctx.save();rr(ctx,56,64,112,112*crest.height/crest.width,16);ctx.clip();ctx.drawImage(crest,56,64,112,112*crest.height/crest.width);ctx.restore();}
+      ctx.textBaseline='alphabetic';ctx.fillStyle='#c9a84c';ctx.font='700 24px '+SANS;spaced(ctx,8);
+      ctx.fillText('ALGARVE 2027 · 23 TO 25 APRIL',196,98);spaced(ctx,0);
+      ctx.font='700 124px '+SERIF;ctx.fillStyle='#f4f2ec';ctx.fillText('The ',196,200);
+      var tw=ctx.measureText('The ').width;ctx.fillStyle='#e6cf8f';ctx.fillText('Teams',196+tw,200);
+      ctx.fillStyle='#c9a84c';ctx.fillRect(196,222,150,5);
+      // Two team sheets
+      var top=262,colW=(W-112-26)/2,bandH=102;
+      ['blue','green'].forEach(function(k,ci){
+        var t=TEAMS[k],x=56+ci*(colW+26);
+        var list=t.returning.map(function(n){return [n,''];}).concat(t.picks.map(function(n){return [n,'pk'];}));
+        var rowH=Math.min(82,Math.floor((Hh-top-96-bandH)/Math.max(list.length,1)));
+        var h=bandH+rowH*list.length;
+        ctx.save();rr(ctx,x,top,colW,h,14);ctx.clip();
+        ctx.fillStyle='rgba(8,16,11,.82)';ctx.fillRect(x,top,colW,h);
+        var bg2=ctx.createLinearGradient(x,0,x+colW,0);
+        if(k==='blue'){bg2.addColorStop(0,'#1f4f7e');bg2.addColorStop(1,'#2f6fae');}else{bg2.addColorStop(0,'#1f6040');bg2.addColorStop(1,'#2f8a55');}
+        ctx.fillStyle=bg2;ctx.fillRect(x,top,colW,bandH);
+        var tx=x+18;
+        if(faces[t.captain]){ctx.save();rr(ctx,x+16,top+16,70,70,8);ctx.clip();cover(ctx,faces[t.captain],x+16,top+16,70,70);ctx.restore();
+          ctx.strokeStyle='#fff';ctx.lineWidth=3;rr(ctx,x+16,top+16,70,70,8);ctx.stroke();tx=x+102;}
+        ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='700 16px '+SANS;spaced(ctx,3);
+        ctx.fillText((t.name+' team · Captain').toUpperCase(),tx,top+44);spaced(ctx,0);
+        ctx.fillStyle='#fff';ctx.font='700 44px '+SERIF;ctx.fillText(t.captain||'To be confirmed',tx,top+84);
+        list.forEach(function(a,i){
+          var n=a[0],y=top+bandH+i*rowH,mid=y+rowH/2,fs=Math.min(52,rowH-24);
+          if(i){ctx.fillStyle='rgba(255,255,255,.07)';ctx.fillRect(x,y,colW,1);}
+          var fx=x+22;
+          ctx.save();rr(ctx,fx,mid-fs/2,fs,fs,8);ctx.clip();ctx.fillStyle='rgba(255,255,255,.1)';ctx.fillRect(fx,mid-fs/2,fs,fs);
+          if(faces[n])cover(ctx,faces[n],fx,mid-fs/2,fs,fs);
+          else{ctx.fillStyle='#f4f2ec';ctx.font='700 20px '+LORA;ctx.textAlign='center';ctx.fillText(ini(n),fx+fs/2,mid+7);ctx.textAlign='left';}
+          ctx.restore();
+          var nx=fx+fs+16,tagW=a[1]==='pk'?62:0,maxW=x+colW-22-tagW-(tagW?14:0)-nx;
+          var hc=HCP[n];
+          var size=28;ctx.font='700 '+size+'px '+LORA;
+          var fl=flags[n]?46:0;
+          while(size>18&&ctx.measureText(n).width+fl>maxW){size--;ctx.font='700 '+size+'px '+LORA;}
+          ctx.fillStyle='#f4f2ec';var ny=hc?mid+2:mid+10;ctx.fillText(n,nx,ny);
+          if(flags[n]){var w=ctx.measureText(n).width;ctx.drawImage(flags[n],nx+w+12,ny-size*0.72,34,23);
+            ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=1;ctx.strokeRect(nx+w+12.5,ny-size*0.72+.5,33,22);}
+          if(hc){ctx.fillStyle='rgba(244,242,236,.65)';ctx.font='600 15px '+SANS;spaced(ctx,2);ctx.fillText('HANDICAP '+hc,nx,mid+26);spaced(ctx,0);}
+          if(tagW){var px=x+colW-22-tagW;ctx.fillStyle='#c9a84c';rr(ctx,px,mid-14,tagW,28,4);ctx.fill();
+            ctx.fillStyle='#10211a';ctx.font='700 13px '+SANS;spaced(ctx,2);ctx.textAlign='center';ctx.fillText('PICK',px+tagW/2+1,mid+5);ctx.textAlign='left';spaced(ctx,0);}
+        });
+        ctx.restore();
+        ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;rr(ctx,x+.5,top+.5,colW-1,h-1,14);ctx.stroke();
+      });
+      ctx.fillStyle='rgba(244,242,236,.6)';ctx.font='700 18px '+SANS;spaced(ctx,5);
+      ctx.fillText('BOOK CLUB INVITATIONAL',56,Hh-40);ctx.textAlign='right';ctx.fillText('BCINVITATIONAL.COM',W-56,Hh-40);ctx.textAlign='left';spaced(ctx,0);
+      return new Promise(function(res){cv.toBlob(function(b){shareBlob=b;res(b);},'image/png');});
+    }).catch(function(){making=null;return null;});
+    return making;
+  }
+  function download(blob){
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bci-teams-2027.png';
+    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+  }
+  function share(blob){
+    if(!blob){toast('Could not make the picture. Try again.');return;}
+    var file;try{file=new File([blob],'bci-teams-2027.png',{type:'image/png'});}catch(e){}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:'The 2027 teams'}).catch(function(err){if(err&&err.name!=='AbortError')download(blob);});
+    }else{download(blob);toast('Picture saved');}
+  }
+  document.getElementById('share').addEventListener('click',function(e){
+    e.stopPropagation();
+    // Made in advance, so the share sheet opens straight from the tap.
+    if(shareBlob){share(shareBlob);return;}
+    var b=this;b.disabled=true;b.textContent='Making the picture';
+    makeImage().then(function(blob){b.disabled=false;b.textContent='Share the teams';share(blob);});
+  });
+
+  /* ---------- data ---------- */
+  function holding(p){
+    body.classList.add('holding');
+    var made=p&&p.made||0,total=p&&p.total||0;
+    document.getElementById('hold-count').innerHTML=(total?made+' of '+total:'&nbsp;')+'<small>'+(total?'Picks made':'&nbsp;')+'</small>';
+    var dots='';for(var i=0;i<total;i++)dots+='<i class="'+(i<made?'on':'')+'"></i>';
+    document.getElementById('hold-dots').innerHTML=dots;
+    var who=p&&p.turn?(p.turn==='blue'?p.blue_captain:p.green_captain):'';
+    document.getElementById('hold-turn').textContent=p&&p.turn?(who?first(who)+' is on the clock':(p.turn==='blue'?'Blue':'Green')+' to pick'):(total&&made>=total?'Every pick is in. Waiting for the announcement.':'');
+  }
+  function loadTeams(){
+    return Promise.all([
+      get('bci_team_assignments?select=player_name,team,locked,pick_order'),
+      get('bci_draft_settings?select=blue_captain,green_captain,squad&id=eq.1'),
+      get('bci_player_photos?select=player_name,photo_url,hcap,country,hidden').catch(function(){return [];})
+    ]).then(function(r){
+      var rows=r[0]||[],s=(r[1]||[])[0]||{},extra=r[2]||[];
+      var base={'Louis Kelly':['10.4','england'],'Aaron Davies':['9.9','england'],'Dan Simkin':['4.1','england'],'Kane Bailey':['22','england'],
+        'Will Dodgson':['23','england'],'Rich Horsley':['23','nz'],'Alex Tinawi':['8.6','pl'],'Brian Hinojosa':['9.9','es'],'Jack Taggart':['6','england'],
+        'Matt Higgins':['25','england'],'Matt Wreford':['16','england'],'Sean Mongan':['24.5','england'],'Oscar Hinojosa':['8.9','es']};
+      Object.keys(base).forEach(function(n){HCP[n]=base[n][0];CTRY[n]=base[n][1];});
+      extra.forEach(function(x){
+        if(x.hidden)return;
+        if(x.photo_url)IMG[x.player_name]=x.photo_url;
+        if(x.hcap&&!/^tbc$/i.test(x.hcap))HCP[x.player_name]=x.hcap;
+        if(x.country)CTRY[x.player_name]=String(x.country).toLowerCase();
+      });
+      var squad=s.squad||rows.map(function(a){return a.player_name;});
+      TEAMS.blue.captain=s.blue_captain||'';TEAMS.green.captain=s.green_captain||'';
+      ['blue','green'].forEach(function(k){
+        var t=TEAMS[k];
+        var mine=rows.filter(function(a){return a.team===k&&squad.indexOf(a.player_name)!==-1&&a.player_name!==t.captain;});
+        t.returning=mine.filter(function(a){return a.locked;}).map(function(a){return a.player_name;}).sort();
+        t.picks=mine.filter(function(a){return !a.locked;}).sort(function(a,b){return (a.pick_order||0)-(b.pick_order||0);}).map(function(a){return a.player_name;});
+      });
+      var picks=rows.filter(function(a){return !a.locked&&squad.indexOf(a.player_name)!==-1;}).sort(function(a,b){return (a.pick_order||0)-(b.pick_order||0);});
+      var seen={blue:0,green:0};
+      ORDER=picks.map(function(a){return [a.team,seen[a.team]++];});
+      POOL=picks.map(function(a){return a.player_name;}).sort();
+    });
+  }
+  var poll=null;
+  function check(){
+    return rpc('bci_picks_progress').then(function(p){
+      if(!p||!p.announced_at){holding(p);return false;}
+      announcedAt=p.announced_at;
+      clearInterval(poll);
+      return loadTeams().then(function(){
+        body.classList.remove('holding');
+        var seenIt=false;try{seenIt=localStorage.getItem('bci-teams-seen')===announcedAt;}catch(e){}
+        if(/[?&]replay/.test(location.search))seenIt=false;
+        if(seenIt)showFinal();else play();
+        return true;
+      });
+    }).catch(function(){
+      holding(null);
+      document.getElementById('hold-note').textContent='Could not reach the teams just now. Check your connection and try again.';
+    });
+  }
+  body.classList.add('holding');
+  check().then(function(done){if(!done)poll=setInterval(check,20000);});
+})();
+</script>
+</body>
+</html>

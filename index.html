@@ -698,18 +698,23 @@ body.welcome-flying .nav-logo{opacity:0;}
   else if(now<BALANCE){set('Next up','Trip balance due 29 January','Due '+until(BALANCE)+' · pay on Golfbreaks','payment.html');}
   else {var n=Math.ceil((START-now)/86400000);set('Next up','First tee, Friday 23 April',n+(n===1?' day':' days')+' to go · Quinta do Vale','2027.html');}
 
-  // The draft, while players are still to be picked.
+  // Captain's picks: progress while the captains pick in private, then a
+  // link to the reveal once the teams are announced.
   if(now<START){
     var SB='https://ccczckdewwlpofgjigdi.supabase.co',KEY='sb_publishable_9ZVOAL9qqv8uaLBq-DM_iA_ODMnweui';
-    fetch(SB+'/rest/v1/bci_team_assignments?select=player_name',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
-      .then(function(r){return r.json();}).then(function(rows){
-        if(!Array.isArray(rows))return;
-        var roster=window.BCI_ROSTER||[];if(!roster.length)return;
-        var placed=rows.filter(function(a){return roster.indexOf(a.player_name)!==-1;}).length;
-        var left=roster.length-placed;if(left<=0)return;
-        document.getElementById('nu2-title').textContent=left+(left===1?' player':' players')+' still to draft';
-        document.getElementById('nu2-sub').textContent='Blue and Green captains pick in turn';
-        document.getElementById('nextup-2').hidden=false;
+    fetch(SB+'/rest/v1/rpc/bci_picks_progress',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:'{}'})
+      .then(function(r){return r.json();}).then(function(p){
+        if(!p||!p.total)return;
+        var card=document.getElementById('nextup-2');
+        card.href='teams.html';
+        if(p.announced_at){
+          document.getElementById('nu2-title').textContent='The 2027 teams are in';
+          document.getElementById('nu2-sub').textContent='Watch the captain\u2019s picks revealed';
+        }else{
+          document.getElementById('nu2-title').textContent='Captain\u2019s picks';
+          document.getElementById('nu2-sub').textContent=p.made+' of '+p.total+' picks made, revealed all at once';
+        }
+        card.hidden=false;
       }).catch(function(){});
   }
 })();

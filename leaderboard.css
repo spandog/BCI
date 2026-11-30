@@ -504,3 +504,16 @@
 .aud-people{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.7rem;}
 .aud-chip.has-device::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#3fae6a;margin-left:6px;vertical-align:middle;}
 .aud-note{font-size:0.75rem;color:var(--text-muted);margin-top:0.6rem;line-height:1.45;}
+
+  /* Faces on each match row */
+  .summary-row .sr-pairing{flex-direction:column;gap:0.35rem;}
+  .sr-faces{display:flex;}
+  .sr-faces img,.sr-faces i{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #fff;margin-left:-8px;
+    box-shadow:0 0 0 1.5px var(--ring,#c9a84c);background:#e9e5da;display:flex;align-items:center;justify-content:center;
+    font-style:normal;font-size:0.6rem;font-weight:700;letter-spacing:0.5px;color:#fff;}
+  .sr-faces img:first-child,.sr-faces i:first-child{margin-left:0;}
+  .sr-right .sr-faces{flex-direction:row-reverse;}
+  .sr-right .sr-faces img,.sr-right .sr-faces i{margin-left:0;margin-right:-8px;}
+  .sr-right .sr-faces img:first-child,.sr-right .sr-faces i:first-child{margin-right:0;}
+  .sr-faces.baber{--ring:#2f6fae;}.sr-faces.weff{--ring:#2f8a55;}
+  .sr-faces.baber i{background:#2f6fae;}.sr-faces.weff i{background:#2f8a55;}

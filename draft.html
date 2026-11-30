@@ -89,6 +89,35 @@
   .pool-player.pickable:hover{border-color:var(--gold);}
   .pool-empty{font-style:italic;color:var(--text-muted);font-size:0.85rem;text-align:center;padding:0.5rem;}
 
+
+  /* ---------- Draft board ---------- */
+  .page{width:100%;}
+  .team-col{position:relative;border-radius:14px;transition:box-shadow .4s,border-color .4s;}
+  .team-col.blue .team-col-head{background:linear-gradient(135deg,#1e4f7d,#2f6fae);border-bottom:none;}
+  .team-col.green .team-col-head{background:linear-gradient(135deg,#1f5f3b,#2f8a55);border-bottom:none;}
+  .team-col.blue .team-col-name,.team-col.green .team-col-name{color:#fff;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.6rem;}
+  .team-col .team-col-captain{color:rgba(255,255,255,0.8);}
+  .team-col-count{display:inline-block;margin-top:0.45rem;font-size:0.66rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+    color:#fff;background:rgba(255,255,255,0.16);padding:0.2rem 0.6rem;border-radius:999px;}
+  .team-col.on-clock{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 12px 30px rgba(201,168,76,0.28);}
+  .team-col.on-clock::before{content:'On the clock';position:absolute;top:0.6rem;right:0.6rem;z-index:1;font-size:0.58rem;font-weight:700;letter-spacing:1.5px;
+    text-transform:uppercase;color:#16291d;background:var(--gold);padding:0.25rem 0.55rem;border-radius:999px;animation:dp-pulse 1.8s ease-in-out infinite;}
+  @keyframes dp-pulse{0%,100%{box-shadow:0 0 0 0 rgba(201,168,76,0.6);}50%{box-shadow:0 0 0 6px rgba(201,168,76,0);}}
+  .team-col-list{display:flex;flex-direction:column;gap:0.15rem;}
+  .team-player{gap:0.6rem;padding:0.45rem 0;border-bottom:1px solid #f0ece2;}
+  .team-player:last-child{border-bottom:none;}
+  .team-player.is-pick{animation:dp-in .5s cubic-bezier(.16,1,.3,1) both;}
+  @keyframes dp-in{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  .tp-name{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .team-player .tp-badge{margin-left:auto;}
+  .dp-face{width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#e9e5da;}
+  .team-col.blue .dp-face{box-shadow:0 0 0 2px #2f6fae;}
+  .team-col.green .dp-face{box-shadow:0 0 0 2px #2f8a55;}
+  .dp-initials{display:inline-flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;color:#5c6259;}
+  .pool-player{display:inline-flex;align-items:center;gap:0.5rem;padding:0.3rem 0.8rem 0.3rem 0.3rem;}
+  .pool-player .dp-face{width:28px;height:28px;}
+  @media(max-width:520px){.teams-row{flex-direction:column;}}
+  @media(prefers-reduced-motion:reduce){.team-col.on-clock::before,.team-player.is-pick{animation:none;}}
   .admin-toggle{text-align:center;margin-top:0.5rem;}
   .admin-toggle button{background:none;border:none;color:var(--text-muted);font-size:0.75rem;
     text-decoration:underline;cursor:pointer;font-family:var(--serif-body);}
@@ -165,6 +194,7 @@
         <svg class="team-crest" viewBox="0 0 140 170" aria-hidden="true"><use href="#crest-blue"/></svg>
         <div class="team-col-name">Blue Team</div>
         <div class="team-col-captain" id="blue-captain-label">Captain: TBC</div>
+        <div class="team-col-count" id="blue-count"></div>
       </div>
       <div class="team-col-list" id="blue-list"></div>
     </div>
@@ -173,6 +203,7 @@
         <svg class="team-crest" viewBox="0 0 140 170" aria-hidden="true"><use href="#crest-green"/></svg>
         <div class="team-col-name">Green Team</div>
         <div class="team-col-captain" id="green-captain-label">Captain: TBC</div>
+        <div class="team-col-count" id="green-count"></div>
       </div>
       <div class="team-col-list" id="green-list"></div>
     </div>
@@ -242,33 +273,31 @@
      since the pool is computed as "everyone minus whoever already has
      a team", a freshly redeployed page picks up new names automatically
      with no other change needed here. */
-  var ALL_PLAYERS=[
-    'Aaron Davies',
-    'Aaron Sonatun',
-    'Alex Tinawi',
-    'Angus Killin',
-    'Brian Hinojosa',
-    'Dan Burr',
-    'Dan Simkin',
-    'Emory Garrett',
-    'Jack Brown',
-    'Jack Taggart',
-    'James Baber',
-    'Joe Hollinworth',
-    'Kane Bailey',
-    'Louis Kelly',
-    'Luke Clark',
-    'Mark Brackenridge',
-    'Matt Higgins',
-    'Matt Wreford',
-    'Oscar Hinojosa',
-    'Phil Smith',
-    'Rich Horsley',
-    'Sean Mongan',
-    'Ted Keeling',
-    'Will Dodgson',
-    'Will Reed'
-  ];
+  // This year's squad. Players from earlier years who aren't travelling
+  // are left out of the board even if they still have a team record.
+  var ALL_PLAYERS=['Aaron Davies','Aaron Sonatun','Alex Tinawi','Angus Killin','Brian Hinojosa','Dan Simkin','Emory Garrett','Harry Corbin',
+    'Jack Brown','Jack Taggart','Kane Bailey','Louis Kelly','Matt Higgins','Matt Wreford','Nick Lynch','Oscar Hinojosa','Rich Horsley',
+    'Sean Mongan','Will Dodgson','Will Reed'];
+  var PHOTOS={'Kane Bailey':'images/players/kane-bailey-face.webp','Aaron Davies':'images/players/aaron-davies-face.webp',
+    'Will Dodgson':'images/players/will-dodgson-face.webp','Matt Higgins':'images/players/matt-higgins-face.webp',
+    'Brian Hinojosa':'images/players/brian-hinojosa-face.webp','Rich Horsley':'images/players/rich-horsley-face.webp',
+    'Louis Kelly':'images/players/louis-kelly-face.webp','Sean Mongan':'images/players/sean-mongan-face.webp',
+    'Dan Simkin':'images/players/dan-simkin-face.webp','Jack Taggart':'images/players/jack-taggart-face.webp',
+    'Alex Tinawi':'images/players/alex-tinawi-face.webp','Matt Wreford':'images/players/matt-wreford-face.webp',
+    'Oscar Hinojosa':'images/players/oscar-hinojosa-face.webp'};
+  // Photos added through the players page win over the ones above.
+  if(sb){
+    sb.from('bci_player_photos').select('player_name,photo_url,hidden').then(function(r){
+      (r&&r.data||[]).forEach(function(row){if(row.photo_url&&!row.hidden)PHOTOS[row.player_name]=row.photo_url;});
+      if(state&&state.settings)render();
+    }).catch(function(){});
+  }
+  function face(n){
+    var url=PHOTOS[n];
+    if(url)return '<img class="dp-face" src="'+esc(url)+'" alt="" loading="lazy" decoding="async">';
+    var parts=n.trim().split(/\s+/);
+    return '<span class="dp-face dp-initials">'+esc((parts[0][0]||'')+(parts[parts.length-1][0]||''))+'</span>';
+  }
 
   function esc(s){
     return String(s).replace(/[&<>"']/g,function(c){
@@ -282,26 +311,29 @@
     var byName={};
     state.assignments.forEach(function(a){byName[a.player_name]=a;});
 
-    var blue=state.assignments.filter(function(a){return a.team==='blue';})
+    var inSquad=function(a){return ALL_PLAYERS.indexOf(a.player_name)!==-1;};
+    var blue=state.assignments.filter(function(a){return a.team==='blue'&&inSquad(a);})
       .sort(function(a,b){return (a.pick_order||0)-(b.pick_order||0);});
-    var green=state.assignments.filter(function(a){return a.team==='green';})
+    var green=state.assignments.filter(function(a){return a.team==='green'&&inSquad(a);})
       .sort(function(a,b){return (a.pick_order||0)-(b.pick_order||0);});
     var pool=ALL_PLAYERS.filter(function(n){return !byName[n];}).sort();
 
-    document.getElementById('blue-list').innerHTML=blue.length
-      ? blue.map(function(a){
-          return '<div class="team-player"><span class="tp-badge'+(a.locked?'':' picked')+'">'+(a.locked?'Returning':'#'+a.pick_order)+'</span>'+esc(a.player_name)+'</div>';
-        }).join('')
-      : '<div class="pool-empty">No players yet.</div>';
-    document.getElementById('green-list').innerHTML=green.length
-      ? green.map(function(a){
-          return '<div class="team-player"><span class="tp-badge'+(a.locked?'':' picked')+'">'+(a.locked?'Returning':'#'+a.pick_order)+'</span>'+esc(a.player_name)+'</div>';
-        }).join('')
-      : '<div class="pool-empty">No players yet.</div>';
-
+    function teamList(list){
+      return list.length
+        ? list.map(function(a){
+            return '<div class="team-player'+(a.locked?'':' is-pick')+'">'+face(a.player_name)
+              +'<span class="tp-name">'+esc(a.player_name)+'</span>'
+              +'<span class="tp-badge'+(a.locked?'':' picked')+'">'+(a.locked?'Returning':'Pick '+a.pick_order)+'</span></div>';
+          }).join('')
+        : '<div class="pool-empty">No players yet.</div>';
+    }
+    document.getElementById('blue-list').innerHTML=teamList(blue);
+    document.getElementById('green-list').innerHTML=teamList(green);
+    document.getElementById('blue-count').textContent=blue.length+(blue.length===1?' player':' players');
+    document.getElementById('green-count').textContent=green.length+(green.length===1?' player':' players');
     document.getElementById('pool-grid').innerHTML=pool.length
       ? pool.map(function(n){
-          return '<div class="pool-player'+(unlocked?' pickable':'')+'" data-name="'+esc(n)+'">'+esc(n)+'</div>';
+          return '<div class="pool-player'+(unlocked?' pickable':'')+'" data-name="'+esc(n)+'">'+face(n)+'<span>'+esc(n)+'</span></div>';
         }).join('')
       : '<div class="pool-empty">Everyone has a team — the draft is complete.</div>';
 
@@ -319,11 +351,14 @@
     var poolSub=document.getElementById('pool-sub');
     if(!pool.length){
       banner.className='turn-banner done';
+      document.querySelectorAll('.team-col').forEach(function(c){c.classList.remove('on-clock');});
       banner.textContent='Draft complete — every player has a team.';
       poolSub.textContent='Nothing left to draft.';
     } else {
       var turn=settings.current_turn||'blue';
       banner.className='turn-banner '+turn;
+      document.querySelector('.team-col.blue').classList.toggle('on-clock',turn==='blue');
+      document.querySelector('.team-col.green').classList.toggle('on-clock',turn==='green');
       banner.innerHTML='On the clock — <span class="team-word">'+(turn==='blue'?'Blue Team':'Green Team')+'</span>';
       poolSub.textContent=unlocked?'Tap a name to pick for the team currently on the clock.':'Tap a name to pick — unlock draft controls below first.';
     }

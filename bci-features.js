@@ -282,6 +282,9 @@
       document.body.appendChild(bottomWrap);
     }
     bottomWrap.appendChild(nav);
+    // Room for the bar at the end of the page; the live ticker, where it
+    // runs, sets its own padding as it changes height.
+    document.body.classList.add('bci-has-bottombar');
   })();
 
   /* ---------- add to calendar, any element with data-ics-date ---------- */

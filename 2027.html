@@ -141,6 +141,27 @@
     .itin-day::before{transform:none;}.itin-item{opacity:1;transform:none;}
     .map-route{stroke-dashoffset:0;}.map-pin{opacity:1;}.pin-pulse,.itin-item.is-next::before{animation:none!important;}
   }
+
+  /* ---------- Photo header and photo course cards ---------- */
+  .trip-hero{position:relative;isolation:isolate;min-height:clamp(340px,62vw,520px);display:flex;align-items:flex-end;
+    padding:3rem 1.5rem 2.6rem;background:var(--green-dark) url('images/course4.webp') center 62%/cover no-repeat;}
+  .trip-hero::after{content:'';position:absolute;inset:0;z-index:-1;
+    background:linear-gradient(180deg,rgba(14,28,20,0.35) 0%,rgba(14,28,20,0.2) 35%,rgba(14,28,20,0.78) 78%,var(--green-dark) 100%);}
+  .trip-hero-inner{width:100%;max-width:900px;margin:0 auto;}
+  .trip-crest{width:64px;height:auto;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.35);margin-bottom:1rem;display:block;}
+  .trip-eyebrow{font-family:'Public Sans',Arial,sans-serif;font-weight:600;font-size:0.68rem;letter-spacing:4px;text-transform:uppercase;color:var(--gold);
+    text-shadow:0 1px 10px rgba(0,0,0,0.5);}
+  .trip-hero h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:clamp(3rem,13vw,5.4rem);line-height:0.95;margin:0.35rem 0 1rem;
+    color:#fff;text-shadow:0 2px 22px rgba(0,0,0,0.45);}
+  .trip-hero h1 span{color:var(--gold-light);}
+  .trip-facts{list-style:none;display:flex;flex-wrap:wrap;gap:0.5rem;padding:0;margin:0;}
+  .trip-facts li{font-size:0.78rem;font-weight:600;color:#fff;padding:0.45rem 0.8rem;border-radius:999px;
+    background:rgba(10,20,14,0.45);border:1px solid rgba(221,194,126,0.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
+  .page{width:100%;}
+  .course-cards .course-card{border-radius:12px;background:rgba(255,255,255,0.03);}
+  .course-cards .course-card-header{position:relative;min-height:170px;display:flex;flex-direction:column;justify-content:flex-end;padding:1rem 1.25rem;border-bottom:none;
+    background:linear-gradient(180deg,rgba(10,20,14,0.05) 30%,rgba(10,20,14,0.88) 100%),var(--photo) var(--focus,center)/cover no-repeat,var(--green-dark);}
+  .course-cards .course-card-header .course-card-name{font-size:1.4rem;font-family:'Cormorant Garamond',Georgia,serif;text-shadow:0 1px 10px rgba(0,0,0,0.5);}
   .itinerary{margin-bottom:3rem;}
   .itin-day{margin-bottom:1.75rem;}
   .itin-day-title{font-family:var(--serif-display);font-size:0.95rem;color:white;letter-spacing:2px;margin-bottom:0.75rem;}
@@ -254,19 +275,18 @@
   </div>
 </nav>
 
+<header class="trip-hero">
+  <div class="trip-hero-inner">
+    <img src="images/logo.jpeg" alt="BCI Algarve 2027 crest" class="trip-crest">
+    <div class="trip-eyebrow">Book Club Invitational</div>
+    <h1>Algarve <span>2027</span></h1>
+    <ul class="trip-facts">
+      <li>23 to 25 April</li><li>Tavira, Portugal</li><li>Ryder Cup format</li><li>20 players</li>
+    </ul>
+  </div>
+</header>
+
 <div class="page">
-  <div class="trip-header fade-up">
-    <div>
-      <h1>Algarve<br><span>2027</span></h1>
-    </div>
-    <img src="images/logo.jpeg" alt="BCI Algarve 2027" class="trip-logo">
-  </div>
-  <div class="details-grid fade-up fade-up-delay-1">
-    <div class="detail-box"><span class="label">Date</span><span class="value">23 April 2027</span></div>
-    <div class="detail-box"><span class="label">Destination</span><span class="value">Algarve, Portugal</span></div>
-    <div class="detail-box"><span class="label">Format</span><span class="value">Ryder Cup</span></div>
-    <div class="detail-box"><span class="label">Players</span><span class="value">20</span></div>
-  </div>
   <div class="payment-banner fade-up fade-up-delay-1">
     <div class="payment-banner-left">
       <svg class="icon" aria-hidden="true"><use href="#i-card"/></svg>
@@ -350,7 +370,7 @@
 
   <div class="course-cards fade-up fade-up-delay-3">
     <div class="course-card">
-      <div class="course-card-header">
+      <div class="course-card-header" style="--photo:url('images/comp/d1-pin.webp');--focus:30% 50%">
         <div class="course-card-day">Day 1 &middot; Pairs</div>
         <div class="course-card-name">Quinta do Vale</div>
       </div>
@@ -365,7 +385,7 @@
       </div>
     </div>
     <div class="course-card">
-      <div class="course-card-header">
+      <div class="course-card-header" style="--photo:url('images/comp/d2-pin.webp');--focus:center 70%">
         <div class="course-card-day">Day 2 &middot; Singles</div>
         <div class="course-card-name">Isla Canela Links</div>
       </div>

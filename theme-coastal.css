@@ -330,3 +330,12 @@ body .page-hero p{color:rgba(255,255,255,0.75);}
   font-family:'Public Sans',Arial,sans-serif;font-size:0.66rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;}
 #bci-notify-settings:hover{color:var(--gold,#c9a84c);}
 #bci-notify-banner.with-picker #bci-level-select{flex-basis:100%;}
+
+/* The bottom bar stays fixed on every page, including the ones that don't
+   load the live score ticker (draft, sign-in), which used to leave it at
+   the end of the page. */
+#bci-bottom-fixed-wrap{position:fixed;left:0;right:0;bottom:0;z-index:9993;background:#16291d;
+  padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:content-box;}
+@media (max-width:640px){
+  body.bci-has-bottombar{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px));}
+}

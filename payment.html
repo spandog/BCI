@@ -74,6 +74,18 @@
 
   .page{max-width:640px;margin:0 auto;padding:3rem 1.5rem;flex:1 0 auto;}
 
+
+  /* ---------- Balance ring ---------- */
+  .pay-ring{position:relative;width:200px;height:200px;margin:0.25rem auto 0.9rem;}
+  .pay-ring svg{width:100%;height:100%;transform:rotate(-90deg);}
+  .pr-track{fill:none;stroke:rgba(201,168,76,0.18);stroke-width:8;}
+  .pr-fill{fill:none;stroke:var(--gold);stroke-width:8;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;
+    transition:stroke-dashoffset 1.4s cubic-bezier(.16,1,.3,1);}
+  .pay-ring.done .pr-fill{stroke:#3f9b6a;}
+  .pay-ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+  .pay-ring-text .pay-amount{line-height:1;}
+  .pay-pct{margin-top:0.35rem;font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);}
+  @media(prefers-reduced-motion:reduce){.pr-fill{transition:none;}}
   .pay-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;box-shadow:var(--shadow-md);margin-bottom:2rem;}
   .pay-signin-note{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r-md);padding:2rem 1.5rem;text-align:center;margin-bottom:2rem;}
   .pay-signin-note svg{width:32px;height:32px;color:var(--gold);stroke-width:1.25;margin-bottom:0.85rem;}
@@ -204,9 +216,17 @@
       <div class="paid-banner-text">Fully paid</div>
     </div>
     <div class="pay-card-header">
-      <svg class="icon pay-icon" aria-hidden="true"><use href="#i-card"/></svg>
-      <div class="pay-label">Balance Remaining</div>
-      <div class="pay-amount" id="pay-amount">£284</div>
+      <div class="pay-ring" id="pay-ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="pr-track" cx="60" cy="60" r="52"/>
+          <circle class="pr-fill" id="pay-ring-fill" cx="60" cy="60" r="52" pathLength="1"/>
+        </svg>
+        <div class="pay-ring-text">
+          <div class="pay-label">Remaining</div>
+          <div class="pay-amount" id="pay-amount">£284</div>
+          <div class="pay-pct" id="pay-pct"></div>
+        </div>
+      </div>
       <div class="pay-subamount" id="pay-subamount"></div>
       <div class="pay-deadline" id="pay-deadline">Please settle by <strong>29 January 2027</strong></div>
     </div>
@@ -326,6 +346,13 @@
     document.getElementById('pay-subamount').textContent=
       Number(row.amount_paid)>0 ? ('£'+Number(row.amount_paid).toFixed(2)+' of £'+Number(row.amount_owed).toFixed(2)+' logged so far') : '';
     document.getElementById('paid-banner').style.display=fullyPaid?'flex':'none';
+    // The ring fills with the share already paid.
+    var owed=Number(row.amount_owed)||0,paid=Number(row.amount_paid)||0;
+    var share=owed>0?Math.min(1,Math.max(0,paid/owed)):(fullyPaid?1:0);
+    var fill=document.getElementById('pay-ring-fill');
+    requestAnimationFrame(function(){fill.style.strokeDashoffset=String(1-share);});
+    document.getElementById('pay-ring').classList.toggle('done',fullyPaid);
+    document.getElementById('pay-pct').textContent=Math.round(share*100)+'% paid';
     document.getElementById('pay-deadline').style.display=fullyPaid?'none':'block';
   }
 

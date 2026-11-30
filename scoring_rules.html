@@ -141,6 +141,45 @@
   footer span{color:var(--gold);}
 
   @media(max-width:640px){.points-banner{grid-template-columns:repeat(3,1fr);}}
+
+  /* ---------- Scoring Rules: scoreboard, one card per day ---------- */
+  .page{max-width:720px;}
+  .sb{background:var(--green-dark);color:#fff;border-radius:14px;padding:1.4rem 1.25rem 1.25rem;margin-bottom:1.75rem;box-shadow:0 14px 34px rgba(22,41,29,.22);}
+  .sb-row{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;}
+  .sb-cell+.sb-cell{border-left:1px solid rgba(255,255,255,.12);}
+  .sb-cell b{display:block;font-family:'Lora',Georgia,serif;font-weight:700;font-size:2.6rem;line-height:1;}
+  .sb-cell.gold b{color:var(--gold-light,#ddc27e);}
+  .sb-cell span{display:block;margin-top:.45rem;font-size:.6rem;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.6);}
+  .sb-key{display:flex;justify-content:center;gap:.5rem;margin-top:1.3rem;flex-wrap:wrap;}
+  .sb-key div{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem .8rem .35rem .4rem;border-radius:999px;background:rgba(255,255,255,.07);font-size:.8rem;color:rgba(255,255,255,.85);}
+  .sb-key b{display:inline-flex;align-items:center;justify-content:center;width:1.7rem;height:1.7rem;border-radius:50%;font-family:'Lora',Georgia,serif;font-size:.9rem;}
+  .sb-key b.w{background:#2f8a55;}.sb-key b.h{background:var(--gold);color:var(--green-dark);}.sb-key b.l{background:rgba(255,255,255,.15);}
+  .sb-note{margin-top:1rem;text-align:center;font-size:.85rem;line-height:1.55;color:rgba(255,255,255,.7);}
+  .day{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:1.75rem;box-shadow:0 8px 24px rgba(22,41,29,.06);}
+  .day-photo{position:relative;min-height:190px;padding:1.2rem 1.25rem;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;background-size:cover;background-position:center;}
+  .day-photo::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,24,17,.1),rgba(12,24,17,.85));}
+  .day-photo>*{position:relative;}
+  .day-tag{font-size:.6rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold-light,#ddc27e);font-weight:700;}
+  .day-photo h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:2.2rem;line-height:1;margin-top:.35rem;}
+  .day-where{font-family:'Lora',Georgia,serif;font-size:.95rem;color:rgba(255,255,255,.85);margin-top:.25rem;}
+  .day-facts{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--border);}
+  .day-facts div{padding:.85rem .5rem;text-align:center;font-size:.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);}
+  .day-facts div+div{border-left:1px solid var(--border);}
+  .day-facts b{display:block;font-family:'Lora',Georgia,serif;font-size:1.5rem;letter-spacing:0;color:var(--green-dark);margin-bottom:.2rem;}
+  .steps{list-style:none;counter-reset:st;padding:.4rem 1.25rem .6rem;}
+  .steps li{counter-increment:st;position:relative;padding:.85rem 0 .85rem 2.6rem;font-size:.95rem;line-height:1.55;border-bottom:1px solid #f0ece2;}
+  .steps li:last-child{border-bottom:none;}
+  .steps li::before{content:counter(st);position:absolute;left:0;top:.8rem;width:1.75rem;height:1.75rem;border-radius:50%;border:1px solid var(--gold);color:var(--green-dark);
+    display:flex;align-items:center;justify-content:center;font-family:'Lora',Georgia,serif;font-weight:700;font-size:.85rem;}
+  .overall-section{border-radius:14px;padding:1.5rem 1.25rem;}
+  .outcomes{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+  .outcomes div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:.9rem;}
+  .outcomes b{display:block;font-family:'Lora',Georgia,serif;font-size:1.05rem;color:var(--gold-light,#ddc27e);}
+  .outcomes span{display:block;margin-top:.3rem;font-size:.82rem;line-height:1.5;color:rgba(255,255,255,.75);}
+  .links{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:.5rem;}
+  .links a{font-size:.68rem;letter-spacing:2px;text-transform:uppercase;text-decoration:none;color:var(--green-dark);border:1px solid var(--border);border-radius:999px;padding:.55rem 1rem;background:var(--card-bg);}
+  .links a:hover{border-color:var(--gold);}
+  @media(max-width:420px){.outcomes{grid-template-columns:1fr;}.day-photo h2{font-size:1.9rem;}}
 </style>
 </head>
 <body>
@@ -192,68 +231,73 @@
 
 <div class="page">
 
-  <div class="points-banner fade-up">
-    <div class="points-box"><span class="points-val win">1</span><span class="points-lbl">Win</span></div>
-    <div class="points-box"><span class="points-val tie">½</span><span class="points-lbl">Tie</span></div>
-    <div class="points-box"><span class="points-val loss">0</span><span class="points-lbl">Loss</span></div>
-  </div>
-
-  <div class="rules-section fade-up fade-up-d1">
-    <div class="rules-section-header">
-      <span class="rules-day-badge">Day 1</span>
-      <div>
-        <div class="rules-section-title">Pairs Matchplay</div>
-        <div class="rules-section-sub">Quinta do Vale Golf Course</div>
-      </div>
+  <!-- The whole format on one scoreboard. -->
+  <section class="sb fade-up" aria-label="The format at a glance">
+    <div class="sb-row">
+      <div class="sb-cell"><b>18</b><span>Points</span></div>
+      <div class="sb-cell"><b>2</b><span>Days</span></div>
+      <div class="sb-cell gold"><b>9&frac12;</b><span>To win</span></div>
     </div>
-    <ul class="rule-list">
-      <li><svg class="icon rule-icon" aria-hidden="true"><use href="#i-check"/></svg><p>Each team fields <strong>six pairs</strong>, with each pair facing one pair from the opposing team — producing six matches in total.</p></li>
-      <li><svg class="icon rule-icon" aria-hidden="true"><use href="#i-check"/></svg><p>Each pair plays <strong>matchplay</strong> — holes are won, lost or halved rather than counting total strokes.</p></li>
-      <li><svg class="icon rule-icon" aria-hidden="true"><use href="#i-check"/></svg><p>The <strong>best nett score</strong> on each hole wins that hole for the pair. Handicap strokes are applied per the stroke index.</p></li>
-      <li><svg class="icon rule-icon" aria-hidden="true"><use href="#i-check"/></svg><p>The pair who wins the most holes wins the match. A match that is level after 18 holes is <strong>halved</strong>.</p></li>
-      <li><svg class="icon rule-icon" aria-hidden="true"><use href="#i-check"/></svg><p>A match may be conceded early once one pair cannot mathematically be caught.</p></li>
-    </ul>
-  </div>
-
-  <div class="divider-rule"><span class="divider-rule-gem"></span></div>
-
-  <div class="rules-section fade-up fade-up-d2">
-    <div class="rules-section-header">
-      <span class="rules-day-badge">Day 2</span>
-      <div>
-        <div class="rules-section-title">Individual Matchplay</div>
-        <div class="rules-section-sub">Isla Canela Links Course</div>
-      </div>
+    <div class="sb-key">
+      <div><b class="w">1</b>Win</div>
+      <div><b class="h">&frac12;</b>Halve</div>
+      <div><b class="l">0</b>Lose</div>
     </div>
-    <ul class="rule-list">
-      <li><svg class="icon rule-icon" aria-hidden="true"><use href="#i-check"/></svg><p>Each player competes in their own <strong>singles matchplay</strong> match against an opponent from the opposing team.</p></li>
-      <li><svg class="icon rule-icon" aria-hidden="true"><use href="#i-check"/></svg><p>The <strong>best nett score</strong> on each hole wins that hole. Handicap strokes are applied per the stroke index.</p></li>
-      <li><svg class="icon rule-icon" aria-hidden="true"><use href="#i-check"/></svg><p>The player who wins the most holes wins the match. A match level after 18 holes is <strong>halved</strong>.</p></li>
-      <li><svg class="icon rule-icon" aria-hidden="true"><use href="#i-check"/></svg><p>With <strong>12 singles matches</strong>, there are 12 points available on Day 2.</p></li>
-    </ul>
-  </div>
+    <p class="sb-note">Every match is worth one point. Blue hold the trophy, so 9 is enough for them to keep it.</p>
+  </section>
 
-  <div class="divider-rule"><span class="divider-rule-gem"></span></div>
+  <article class="day fade-up">
+    <div class="day-photo" style="background-image:url('images/comp/d1-drive.webp')">
+      <div class="day-tag">Day 1 &middot; Friday 23 April</div>
+      <h2>Pairs matchplay</h2>
+      <div class="day-where">Quinta do Vale</div>
+    </div>
+    <div class="day-facts"><div><b>6</b>matches</div><div><b>6</b>points</div><div><b>2</b>players a side</div></div>
+    <ol class="steps">
+      <li>Each team puts out six pairs. Every pair plays one pair from the other team.</li>
+      <li>It&rsquo;s matchplay: each hole is won, lost or halved. Total strokes don&rsquo;t matter.</li>
+      <li>The better nett score of the pair counts on each hole. Handicap shots fall on the stroke index.</li>
+      <li>The pair ahead after 18 holes wins the match. Level after 18 is a halve.</li>
+      <li>A match can be conceded once one pair can&rsquo;t be caught.</li>
+    </ol>
+  </article>
 
-  <div class="overall-section fade-up fade-up-d3">
-    <h3>Overall Result</h3>
-    <figure class="points-graphic" aria-label="18 points in total: 6 from Day 1 pairs and 12 from Day 2 singles. Blue keep the trophy on 9; 9½ wins outright.">
+  <article class="day fade-up">
+    <div class="day-photo" style="background-image:url('images/comp/d2-pin.webp');background-position:center 75%">
+      <div class="day-tag">Day 2 &middot; Saturday 24 April</div>
+      <h2>Singles matchplay</h2>
+      <div class="day-where">Isla Canela Links</div>
+    </div>
+    <div class="day-facts"><div><b>12</b>matches</div><div><b>12</b>points</div><div><b>1</b>player a side</div></div>
+    <ol class="steps">
+      <li>Every player plays one player from the other team, one against one.</li>
+      <li>The better nett score wins the hole. Handicap shots fall on the stroke index.</li>
+      <li>The player ahead after 18 holes wins the match. Level after 18 is a halve.</li>
+      <li>Twelve matches means twelve points to play for, twice as many as Day 1.</li>
+    </ol>
+  </article>
+
+  <section class="overall-section fade-up">
+    <h3>How the trophy is won</h3>
+    <figure class="points-graphic" aria-label="18 points in total: 6 from Day 1 pairs and 12 from Day 2 singles. Blue keep the trophy on 9; 9&frac12; wins outright.">
       <div class="pg-scale" aria-hidden="true">
         <div class="pg-bar"><i class="d1"></i><i class="d1"></i><i class="d1"></i><i class="d1"></i><i class="d1"></i><i class="d1"></i><i class="d2"></i><i class="d2"></i><i class="d2"></i><i class="d2"></i><i class="d2"></i><i class="d2"></i><i class="d2"></i><i class="d2"></i><i class="d2"></i><i class="d2"></i><i class="d2"></i><i class="d2"></i></div>
         <span class="pg-mark m9" style="left:50%"><b>9</b><em>Blue retain</em></span>
-        <span class="pg-mark m95" style="left:52.78%"><b>9½</b><em>Wins outright</em></span>
+        <span class="pg-mark m95" style="left:52.78%"><b>9&frac12;</b><em>Wins outright</em></span>
       </div>
-      <figcaption class="pg-legend"><span><i class="d1"></i>Day 1 · 6 pairs points</span><span><i class="d2"></i>Day 2 · 12 singles points</span><span class="pg-total">18 in total</span></figcaption>
+      <figcaption class="pg-legend"><span><i class="d1"></i>Day 1 &middot; 6 pairs points</span><span><i class="d2"></i>Day 2 &middot; 12 singles points</span><span class="pg-total">18 in total</span></figcaption>
     </figure>
-    <ul class="overall-list">
-      <li>18 points are available across the two days — 6 on Day 1, 12 on Day 2.</li>
-      <li>The team with the most points at the end of Day 2 wins the Book Club Invitational.</li>
-      <li>9.5 points are needed to win outright. A tie at 9–9 retains the trophy for the defending champions.</li>
-    </ul>
+    <div class="outcomes">
+      <div><b>9&frac12; or more</b><span>Wins the Book Club Invitational outright.</span></div>
+      <div><b>9 all</b><span>Blue, the holders, keep the trophy.</span></div>
+    </div>
+  </section>
+
+  <div class="links">
+    <a href="leaderboard.html">Live leaderboard</a>
+    <a href="competitions.html">Competitions</a>
+    <a href="2027.html">Algarve 2027</a>
   </div>
-
-  <a href="2027.html" class="back-link"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Back to Algarve · 2027</a>
-
 </div>
 
 <footer><p><span>Book Club Invitational</span></p></footer>

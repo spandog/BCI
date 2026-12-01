@@ -589,7 +589,10 @@ button[disabled]{opacity:.6;cursor:default;}
     var dots='';for(var i=0;i<total;i++)dots+='<i class="'+(i<made?'on':'')+'"></i>';
     document.getElementById('hold-dots').innerHTML=dots;
     var who=p&&p.turn?(p.turn==='blue'?p.blue_captain:p.green_captain):'';
-    document.getElementById('hold-turn').textContent=p&&p.turn?(who?first(who)+' is on the clock':(p.turn==='blue'?'Blue':'Green')+' to pick'):(total&&made>=total?'Every pick is in. Waiting for the announcement.':'');
+    document.getElementById('hold-note').textContent=made
+      ? 'The captains are picking in private. The teams will be revealed here, all at once, when they are announced.'
+      : 'The captains pick their squads once the trip balance has been paid, after 29 January. The teams will be revealed here, all at once.';
+    document.getElementById('hold-turn').textContent=!made?'':p&&p.turn?(who?first(who)+' is on the clock':(p.turn==='blue'?'Blue':'Green')+' to pick'):(total&&made>=total?'Every pick is in. Waiting for the announcement.':'');
   }
   function loadTeams(){
     return Promise.all([

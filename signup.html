@@ -508,7 +508,10 @@
     Promise.all([faceP,actionP,existingP]).then(function(urls){
       // Typed all in lower case: tidy it to "Kane Bailey" so it matches the players list.
       if(!urls[2]&&name===name.toLowerCase())name=name.replace(/(^|[\s'-])([a-z])/g,function(m,p1,c){return p1+c.toUpperCase();});
-      var update={player_name:urls[2]||name,updated_at:new Date().toISOString(),hidden:false,photo_url:urls[0]};
+      // signed_up_at marks this as a sign-up, which is what puts a player in
+      // the squad. Players added from the admin panel don't get it.
+      var stamp=new Date().toISOString();
+      var update={player_name:urls[2]||name,updated_at:stamp,signed_up_at:stamp,hidden:false,photo_url:urls[0]};
       if(hcap)update.hcap=hcap;
       if(country)update.country=country;
       if(urls[1])update.action_photo_url=urls[1];

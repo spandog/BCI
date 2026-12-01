@@ -465,18 +465,39 @@
 
     var slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
 
-    function uploadOne(file,suffix){
-      var ext=(file.name.split('.').pop()||'jpg').toLowerCase();
-      var path=slug+'-'+suffix+'-'+Date.now()+'.'+ext;
-      return sb.storage.from('player-photos').upload(path,file,{upsert:true})
-        .then(function(res){
-          if(res.error)throw new Error(res.error.message);
-          return sb.storage.from('player-photos').getPublicUrl(path).data.publicUrl;
-        });
+    /* Phone photos are several megabytes. Each one is shrunk on the phone
+       first (face 800px, action 1600px on the longest side, JPEG) so the
+       pages that show everyone's face stay quick. If the browser can't
+       read the photo, the original goes up unchanged. */
+    function shrink(file,maxSide){
+      return new Promise(function(resolve){
+        var url=URL.createObjectURL(file),img=new Image();
+        img.onload=function(){
+          var w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,maxSide/Math.max(w,h));
+          if(k===1&&file.size<600*1024){URL.revokeObjectURL(url);resolve(file);return;}
+          var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+          var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+          URL.revokeObjectURL(url);
+          c.toBlob(function(b){resolve(b&&b.size<file.size?b:file);},'image/jpeg',0.86);
+        };
+        img.onerror=function(){URL.revokeObjectURL(url);resolve(file);};
+        img.src=url;
+      });
+    }
+    function uploadOne(file,suffix,maxSide){
+      return shrink(file,maxSide).then(function(out){
+        var ext=out===file?((file.name.split('.').pop()||'jpg').toLowerCase()):'jpg';
+        var path=slug+'-'+suffix+'-'+Date.now()+'.'+ext;
+        return sb.storage.from('player-photos').upload(path,out,{upsert:true,contentType:out.type||file.type||'image/jpeg'})
+          .then(function(res){
+            if(res.error)throw new Error(res.error.message);
+            return sb.storage.from('player-photos').getPublicUrl(path).data.publicUrl;
+          });
+      });
     }
 
-    var faceP=uploadOne(faceFile,'face');
-    var actionP=actionFile?uploadOne(actionFile,'action'):Promise.resolve(null);
+    var faceP=uploadOne(faceFile,'face',800);
+    var actionP=actionFile?uploadOne(actionFile,'action',1600):Promise.resolve(null);
 
     Promise.all([faceP,actionP]).then(function(urls){
       var update={

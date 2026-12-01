@@ -205,6 +205,35 @@
   .pip.w.baber{background:#7db3e6;}.pip.w.weff{background:#79cf98;}.pip.w.tbc{background:var(--gold-light);}
   .pip.h{background:var(--gold);}.pip.l{background:rgba(255,255,255,.22);}
   .br-tag{display:inline-block;margin-top:.4rem;font-size:.52rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#16291d;background:var(--gold);padding:.15rem .45rem;border-radius:999px;}
+
+  /* ---------- Compact cards: square photo, team edge, back laid over the photo ---------- */
+  .card-inner{position:relative;}
+  .card-front .player-photo,.card-front .player-photo-placeholder{aspect-ratio:5/4;object-position:center 30%;}
+  .card-back .player-photo-placeholder .icon{display:none;}
+  .card-front .player-body{height:auto;padding:.6rem .7rem .55rem;}
+  .card-front .player-hcap{margin-top:.25rem;}
+  .card-front .flip-hint{margin-top:.35rem!important;font-size:.5rem!important;opacity:.75;}
+  .player-card.team-baber .card-front{box-shadow:inset 4px 0 0 #2f6fae;}
+  .player-card.team-weff .card-front{box-shadow:inset 4px 0 0 #2f8a55;}
+  .player-card.team-baber .card-front .player-photo,.player-card.team-baber .card-front .player-photo-placeholder{border-left:4px solid #2f6fae;}
+  .player-card.team-weff .card-front .player-photo,.player-card.team-weff .card-front .player-photo-placeholder{border-left:4px solid #2f8a55;}
+  .card-back{position:absolute;inset:0;}
+  .card-back .player-photo,.card-back .player-photo-placeholder{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;}
+  .card-back .player-body{position:absolute;inset:0;height:auto;justify-content:flex-end;overflow:auto;padding:.7rem;
+    background:linear-gradient(180deg,rgba(22,41,29,.35),rgba(22,41,29,.92) 45%)!important;}
+  .card-back.team-baber .player-body{background:linear-gradient(180deg,rgba(23,61,97,.35),rgba(23,61,97,.94) 45%)!important;}
+  .card-back.team-weff .player-body{background:linear-gradient(180deg,rgba(23,74,46,.35),rgba(23,74,46,.94) 45%)!important;}
+  .card-back .back-trips{font-size:.72rem;}
+  @media(max-width:380px){.team-block .players-grid{grid-template-columns:repeat(2,1fr)!important;}}
+  @media(max-width:640px){.team-block .players-grid{gap:.6rem!important;padding:.6rem!important;}}
+  /* Players not travelling: folded away. */
+  .out-fold{grid-column:1/-1;}
+  .out-fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.2rem;
+    border-radius:14px;background:var(--card-bg);border:1px solid var(--border);font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);}
+  .out-fold>summary::-webkit-details-marker{display:none;}
+  .out-fold>summary::after{content:'+';font-size:1.3rem;line-height:1;color:var(--gold);}
+  .out-fold[open]>summary::after{content:'\2212';}
+  .out-fold[open]>summary{margin-bottom:1rem;}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 </head>
@@ -719,7 +748,12 @@
         '<div class="tb-stats"><div class="tb-stat"><b>'+members.length+'</b><span>Players</span></div>'+
         (t.key==='baber'||t.key==='weff'?'<div class="tb-stat"><b>'+avg+'</b><span>Avg hcap</span></div>':'')+'</div></div>'+
         '<div class="players-grid"></div>';
-      grid.appendChild(block);
+      if(t.key==='out'&&members.length){
+        // Last year's players who aren't travelling sit behind a tap.
+        var fold=document.createElement('details');fold.className='out-fold';
+        fold.innerHTML='<summary>Marbella 2026 players not travelling &middot; '+members.length+'</summary>';
+        fold.appendChild(block);grid.appendChild(fold);
+      } else grid.appendChild(block);
       blocks[t.key]=block.querySelector('.players-grid');
     });
     filtered.forEach(function(p,i){
@@ -730,7 +764,7 @@
         ?'<img class="player-photo" src="'+p.actionPhoto+'" alt="'+p.name+' action shot" loading="lazy" decoding="async">'
         :'<div class="player-photo-placeholder"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg></div>';
       var card=document.createElement('div');
-      card.className='player-card';
+      card.className='player-card'+(p.team==='baber'||p.team==='weff'?' team-'+p.team:'');
       card.dataset.name=p.name.toLowerCase();
       card.innerHTML=
         '<div class="card-inner">'+

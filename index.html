@@ -712,7 +712,11 @@ body.welcome-flying .nav-logo{opacity:0;}
           document.getElementById('nu2-sub').textContent='Watch the captain\u2019s picks revealed';
         }else{
           document.getElementById('nu2-title').textContent='Captain\u2019s picks';
-          document.getElementById('nu2-sub').textContent=p.made+' of '+p.total+' picks made, revealed all at once';
+          // Picks start once everyone has paid, so before the first pick the
+          // card says when rather than suggesting it's imminent.
+          document.getElementById('nu2-sub').textContent=p.made
+            ? p.made+' of '+p.total+' picks made, revealed all at once'
+            : 'Once the trip balance is in after 29 January';
         }
         card.hidden=false;
       }).catch(function(){});

@@ -6,13 +6,14 @@
    Everything else (css/js/images) is stale-while-revalidate: served
    from cache first for speed, updated in the background.
    ============================================================ */
-var CACHE_NAME='bci-cache-v204';
+var CACHE_NAME='bci-cache-v205';
 var CORE_ASSETS=[
   '2027.html',
   'index.html',
   'leaderboard.html',
   'leaderboard.css',
   'leaderboard.js',
+  'result-card.js',
   'theme-coastal.css',
   'bci-features.js',
   'live-tracker.js',
@@ -69,6 +70,27 @@ self.addEventListener('fetch',function(e){
       }).catch(function(){
         return caches.match(e.request).then(function(cached){
           return cached||caches.match('2027.html');
+        });
+      })
+    );
+    return;
+  }
+
+  /* The Supabase library and the fonts come from other sites. Keep a copy
+     so the leaderboard still opens and works with no signal on the
+     course. The library's address names an exact version, so a saved copy
+     is never out of date. */
+  var x=new URL(e.request.url);
+  if((x.hostname==='cdn.jsdelivr.net'&&x.pathname.indexOf('/npm/@supabase/')===0)||x.hostname==='fonts.googleapis.com'||x.hostname==='fonts.gstatic.com'){
+    e.respondWith(
+      caches.match(e.request).then(function(cached){
+        if(cached)return cached;
+        return fetch(e.request).then(function(resp){
+          if(resp&&(resp.ok||resp.type==='opaque')){
+            var copy=resp.clone();
+            caches.open(CACHE_NAME).then(function(cache){cache.put(e.request,copy);});
+          }
+          return resp;
         });
       })
     );

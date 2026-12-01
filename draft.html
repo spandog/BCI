@@ -154,6 +154,14 @@
   .org-note{font-size:0.78rem;color:var(--text-muted);margin-top:0.6rem;line-height:1.5;}
   .admin-panel button.action-btn[disabled]{opacity:0.45;cursor:default;}
   .reveal-cta{display:inline-block;margin-left:0.4rem;font-weight:700;color:var(--green-dark);}
+  .sq-list{display:flex;flex-wrap:wrap;gap:0.35rem;}
+  .sq-chip{display:inline-flex;align-items:center;gap:0.2rem;padding:0.25rem 0.3rem 0.25rem 0.7rem;border:1px solid var(--border);border-radius:999px;font-size:0.8rem;background:#fff;}
+  .sq-chip button{border:none;background:none;cursor:pointer;color:var(--text-muted);font-size:1rem;line-height:1;padding:0 0.3rem;}
+  .sq-chip button:hover{color:#b0532b;}
+  .sq-add{display:flex;gap:0.5rem;align-items:flex-end;margin-top:0.7rem;}
+  .sq-add input{flex:1;}
+  .sq-add .action-btn{margin-top:0!important;}
+  .desk-turn.warn{background:#fbeee6;color:#8a3f1d;}
   .undo-btn{background:none;border:1px solid var(--border);color:var(--text-muted);border-radius:var(--r-md);
     padding:0.6rem 1rem;font-family:var(--serif-body);font-size:0.8rem;cursor:pointer;margin-top:1.2rem;}
 
@@ -267,6 +275,15 @@
     <button class="undo-btn" id="org-reset">Clear all picks and start again</button>
     <div class="admin-status" id="org-status"></div>
 
+    <label style="margin-top:1.4rem">Squad &middot; <span id="sq-count"></span></label>
+    <div class="sq-list" id="sq-list"></div>
+    <div class="sq-add">
+      <input type="text" id="sq-input" list="sq-suggest" placeholder="Add a player by name">
+      <datalist id="sq-suggest"></datalist>
+      <button class="action-btn" id="sq-add-btn" type="button">Add</button>
+    </div>
+    <div class="admin-status" id="sq-status"></div>
+
     <label style="margin-top:1.4rem">Captains</label>
     <div class="captain-row">
       <div><input type="text" id="blue-captain-input" placeholder="Blue captain"></div>
@@ -308,6 +325,7 @@
      with no other change needed here. */
   // This year's squad. Players from earlier years who aren't travelling
   // are left out of the board even if they still have a team record.
+  // Fallback only: the real list is the squad in the database, loaded below.
   var ALL_PLAYERS=['Aaron Davies','Aaron Sonatun','Alex Tinawi','Angus Killin','Brian Hinojosa','Dan Simkin','Emory Garrett','Harry Corbin',
     'Jack Brown','Jack Taggart','Kane Bailey','Louis Kelly','Matt Higgins','Matt Wreford','Nick Lynch','Oscar Hinojosa','Rich Horsley',
     'Sean Mongan','Will Dodgson','Will Reed'];
@@ -374,13 +392,16 @@
 
     var banner=document.getElementById('turn-banner');
     var turn=pr.turn;
-    document.querySelector('.team-col.blue').classList.toggle('on-clock',!pr.announced_at&&turn==='blue');
-    document.querySelector('.team-col.green').classList.toggle('on-clock',!pr.announced_at&&turn==='green');
+    document.querySelector('.team-col.blue').classList.toggle('on-clock',!pr.announced_at&&pr.made>0&&turn==='blue');
+    document.querySelector('.team-col.green').classList.toggle('on-clock',!pr.announced_at&&pr.made>0&&turn==='green');
     if(pr.announced_at||!pool.length){
       banner.className='turn-banner done';
       banner.innerHTML='The teams are in.<a class="reveal-cta" href="teams.html">Watch the captain&rsquo;s picks</a>';
       document.getElementById('pool-title').textContent='Still to be picked';
       document.getElementById('pool-sub').textContent=pool.length?'Not on a team yet.':'';
+    } else if(!pr.made){
+      banner.className='turn-banner done';
+      banner.textContent='Captain\u2019s picks start once the trip balance is paid, after 29 January.';
     } else if(turn){
       var who=turn==='blue'?settings.blue_captain:settings.green_captain;
       banner.className='turn-banner '+turn;
@@ -402,6 +423,7 @@
       state.assignments=(results[0].data)||[];
       state.settings=(results[1].data)||{};
       state.progress=(results[2].data)||null;
+      if(Array.isArray(state.settings.squad)&&state.settings.squad.length)ALL_PLAYERS=state.settings.squad.slice();
       render();
       if(orgOpen)loadOrg();
     }).catch(function(){/* best effort */});
@@ -496,9 +518,12 @@
     sb.rpc('bci_picks_admin').then(function(res){
       if(res.error)return;
       var d=res.data||{};
-      document.getElementById('org-progress').textContent=d.announced_at
+      var oddNote=d.odd?' The squad is '+d.squad_size+', an odd number, so picks can\u2019t start until a player is added or removed.':'';
+      renderSquad();
+      document.getElementById('org-progress').textContent=(d.announced_at
         ? 'Announced '+new Date(d.announced_at).toLocaleString('en-GB',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.'
-        : (d.made||0)+' of '+(d.total||0)+' picks made'+(d.turn?', '+(d.turn==='blue'?'Blue':'Green')+' to pick.':'. Ready to announce.');
+        : (d.made||0)+' of '+(d.total||0)+' picks made'+(d.turn?', '+(d.turn==='blue'?'Blue':'Green')+' to pick.':(d.odd?'.':'. Ready to announce.')))+oddNote;
+      document.getElementById('org-progress').className='desk-turn'+(d.odd?' warn':'');
       document.getElementById('org-codes').innerHTML='<div>Blue'+(d.blue_captain?' &middot; '+esc(d.blue_captain):'')+'<code>'+esc(d.blue_code||'')+'</code></div>'
         +'<div>Green'+(d.green_captain?' &middot; '+esc(d.green_captain):'')+'<code>'+esc(d.green_code||'')+'</code></div>';
       var ready=!d.announced_at&&d.total>0&&d.made>=d.total;
@@ -519,6 +544,44 @@
       });
     }).catch(function(){});
   }
+  /* ---------- the squad ---------- */
+  function renderSquad(){
+    var sq=(state.settings&&state.settings.squad)||[];
+    document.getElementById('sq-count').textContent=sq.length+' players'+(sq.length%2?' (odd)':'');
+    document.getElementById('sq-list').innerHTML=sq.map(function(n){
+      return '<span class="sq-chip">'+esc(n)+'<button type="button" aria-label="Remove '+esc(n)+'" data-rm="'+esc(n)+'">&times;</button></span>';
+    }).join('');
+    [].forEach.call(document.querySelectorAll('#sq-list [data-rm]'),function(b){
+      b.addEventListener('click',function(){
+        var n=b.getAttribute('data-rm');
+        if(!confirm('Take '+n+' out of the squad?'))return;
+        saveSquad(sq.filter(function(x){return x!==n;}),n+' removed.');
+      });
+    });
+  }
+  function saveSquad(list,msg){
+    sb.rpc('bci_set_squad',{p_names:list}).then(function(res){
+      if(res.error){status('sq-status',errText(res),true);return;}
+      status('sq-status',msg+(res.data&&res.data.odd?' The squad is odd, so picks can\u2019t start yet.':''));
+      loadAll();
+    });
+  }
+  document.getElementById('sq-add-btn').addEventListener('click',function(){
+    var input=document.getElementById('sq-input'),n=input.value.trim().replace(/\s+/g,' ');
+    var sq=(state.settings&&state.settings.squad)||[];
+    if(!n){status('sq-status','Type a name first.',true);return;}
+    if(sq.some(function(x){return x.toLowerCase()===n.toLowerCase();})){status('sq-status',n+' is already in the squad.',true);return;}
+    input.value='';
+    saveSquad(sq.concat([n]),n+' added.');
+  });
+  // Suggestions: everyone who has signed up on the site.
+  if(sb){
+    sb.from('bci_player_photos').select('player_name,hidden').then(function(r){
+      document.getElementById('sq-suggest').innerHTML=(r&&r.data||[]).filter(function(x){return !x.hidden;})
+        .map(function(x){return '<option value="'+esc(x.player_name)+'">';}).join('');
+    }).catch(function(){});
+  }
+
   document.getElementById('org-announce').addEventListener('click',function(){
     if(!confirm('Announce the teams to everyone now?'))return;
     var b=this;b.disabled=true;

@@ -376,7 +376,7 @@
     <div class="trip-eyebrow">Book Club Invitational</div>
     <h1>Algarve <span>2027</span></h1>
     <ul class="trip-facts">
-      <li>23 to 25 April</li><li>Tavira, Portugal</li><li>Ryder Cup format</li><li>20 players</li>
+      <li>23 to 25 April</li><li>Tavira, Portugal</li><li>Ryder Cup format</li><li id="t-squad-size">20 players</li>
     </ul>
   </div>
 </header>
@@ -554,8 +554,15 @@
   var SQUAD=['Aaron Davies','Aaron Sonatun','Alex Tinawi','Angus Killin','Brian Hinojosa','Dan Simkin','Emory Garrett','Harry Corbin',
     'Jack Brown','Jack Taggart','Kane Bailey','Louis Kelly','Matt Higgins','Matt Wreford','Nick Lynch','Oscar Hinojosa','Rich Horsley',
     'Sean Mongan','Will Dodgson','Will Reed'];
-  fetch(SB+'/rest/v1/bci_team_assignments?select=player_name,team,locked',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
-    .then(function(r){return r.json();}).then(function(rows){
+  // The list above is a fallback; the squad in the database wins.
+  var H={apikey:KEY,Authorization:'Bearer '+KEY};
+  Promise.all([
+    fetch(SB+'/rest/v1/bci_team_assignments?select=player_name,team,locked',{headers:H}).then(function(r){return r.json();}),
+    fetch(SB+'/rest/v1/bci_draft_settings?select=squad&id=eq.1',{headers:H}).then(function(r){return r.json();}).catch(function(){return null;})
+  ]).then(function(res){
+      var rows=res[0],st=res[1]&&res[1][0];
+      if(st&&Array.isArray(st.squad)&&st.squad.length)SQUAD=st.squad;
+      document.getElementById('t-squad-size').textContent=SQUAD.length+' players';
       if(!Array.isArray(rows))return;
       var blue=0,green=0,picked=0;
       rows.forEach(function(a){

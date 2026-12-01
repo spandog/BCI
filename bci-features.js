@@ -866,6 +866,13 @@ try{localStorage.removeItem('bci-page-log');}catch(e){}
     "Sean Mongan","Will Dodgson","Will Reed"];
   var SB_URL='https://ccczckdewwlpofgjigdi.supabase.co';
   var SB_KEY='sb_publishable_9ZVOAL9qqv8uaLBq-DM_iA_ODMnweui';
+  // The list above is a fallback. The squad in the database replaces its
+  // contents in place, so anything already holding the array sees it too.
+  fetch(SB_URL+'/rest/v1/bci_draft_settings?select=squad&id=eq.1',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}})
+    .then(function(r){return r.json();}).then(function(rows){
+      var sq=rows&&rows[0]&&rows[0].squad;
+      if(Array.isArray(sq)&&sq.length){window.BCI_ROSTER.length=0;sq.slice().sort().forEach(function(n){window.BCI_ROSTER.push(n);});}
+    }).catch(function(){});
   var FIREBASE_CONFIG={apiKey:'AIzaSyBHslzaSiXjCubkxoM5lQRIMaBeDM3r-h8',authDomain:'bci-notifications.firebaseapp.com',
     projectId:'bci-notifications',storageBucket:'bci-notifications.firebasestorage.app',messagingSenderId:'593261387998',
     appId:'1:593261387998:web:70eab1be9b6931873c624f'};

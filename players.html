@@ -896,6 +896,11 @@
           var p=players.find(function(pl){return pl.name===a.player_name;});
           if(p&&(a.team==='blue'||a.team==='green'))p.team=a.team==='blue'?'baber':'weff';
         });
+      });}).catch(function(){})
+      // This year's squad from the database replaces the list further down.
+      .then(function(){return sb.from('bci_draft_settings').select('squad').eq('id',1).maybeSingle().then(function(r){
+        var sq=r&&r.data&&r.data.squad;
+        if(Array.isArray(sq)&&sq.length){rosterSet={};sq.forEach(function(n){rosterSet[normName(n)]=true;});}
       });}).catch(function(){});
   }
 

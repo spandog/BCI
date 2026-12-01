@@ -154,6 +154,35 @@
   @media(max-width:640px){
     .gallery-grid{grid-template-columns:repeat(2,1fr);gap:1rem;}
   }
+
+  /* ---------- Gallery: one trip at a time, a mosaic, a floating add button ---------- */
+  .trip-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;max-width:560px;margin:0 auto 1.6rem;padding:0 1rem;}
+  .tt{position:relative;height:86px;border:none;border-radius:12px;overflow:hidden;cursor:pointer;background-size:cover;background-position:center;color:#fff;
+    text-align:left;padding:.65rem .8rem;display:flex;flex-direction:column;justify-content:flex-end;}
+  .tt::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,14,10,.2),rgba(8,14,10,.85));}
+  .tt>*{position:relative;}
+  .tt span{font-size:.56rem;letter-spacing:3px;text-transform:uppercase;font-weight:700;color:rgba(255,255,255,.8);}
+  .tt b{font-family:'Lora',Georgia,serif;font-size:1.4rem;line-height:1.05;}
+  .tt em{position:absolute;top:.55rem;right:.6rem;font-style:normal;font-family:'Lora',Georgia,serif;font-size:.8rem;color:var(--gold-light,#ddc27e);}
+  .tt[aria-selected="false"]{filter:saturate(.3) brightness(.75);}
+  .tt[aria-selected="true"]{box-shadow:0 0 0 2px var(--gold);}
+  .gallery-section[hidden]{display:none!important;}
+  .photo-wall .gallery-section-title{display:none!important;}
+  .photo-wall .gallery-grid{display:grid!important;column-count:auto!important;grid-template-columns:repeat(3,1fr);grid-auto-rows:calc((min(100vw,1400px) - 8px)/3);grid-auto-flow:dense;gap:4px;}
+  @media(min-width:700px){.photo-wall .gallery-grid{grid-template-columns:repeat(4,1fr);grid-auto-rows:calc((min(100vw,1400px) - 12px)/4);}}
+  @media(min-width:1100px){.photo-wall .gallery-grid{grid-template-columns:repeat(5,1fr);grid-auto-rows:calc((min(100vw,1400px) - 16px)/5);}}
+  .photo-wall figure.plate{margin:0!important;height:100%;}
+  .photo-wall figure.plate:nth-child(7n+1){grid-column:span 2;grid-row:span 2;}
+  .photo-wall .frame,.photo-wall .video-tile{height:100%;}
+  .photo-wall .gallery-img,.photo-wall .gallery-vid{width:100%!important;height:100%!important;object-fit:cover;display:block;}
+  .photo-wall .empty-note,.photo-wall .skeleton-tile{grid-column:1/-1;}
+  .photo-wall .skeleton-tile{grid-column:auto;}
+  .add-fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:150;display:inline-flex;align-items:center;gap:.5rem;
+    padding:.8rem 1.1rem;border-radius:999px;background:var(--gold);color:#16291d;text-decoration:none;font-size:.7rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;
+    box-shadow:0 10px 26px rgba(0,0,0,.4);}
+  .add-fab .icon{width:16px;height:16px;stroke-width:2;}
+  @media(min-width:900px){.add-fab{bottom:28px;}}
+  .lightbox.open~.add-fab,body:has(.lightbox.open) .add-fab{display:none;}
 </style>
 </head>
 <body class="photo-wall">
@@ -206,24 +235,24 @@
 
 <div class="page">
 
-  <div class="submit-photo-wrap">
-    <a href="upload.html" class="submit-photo-btn">
-      <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>
-      Submit a Photo/Video
-    </a>
+  <div class="trip-tabs" role="tablist" aria-label="Which trip">
+    <button type="button" role="tab" class="tt" data-trip="algarve-2027" aria-selected="true" style="background-image:url('images/course4.webp')"><span>Algarve</span><b>2027</b><em id="tc-algarve-2027"></em></button>
+    <button type="button" role="tab" class="tt" data-trip="marbella-2026" aria-selected="false" style="background-image:url('images/photo4.jpeg')"><span>Marbella</span><b>2026</b><em id="tc-marbella-2026"></em></button>
   </div>
 
-  <div class="gallery-section">
+  <div class="gallery-section" data-trip="algarve-2027">
     <div class="gallery-section-title">Algarve <span class="gs-year">2027</span><span class="gs-count" id="count-algarve-2027"></span></div>
     <div class="gallery-grid" id="grid-algarve-2027"><div class="skeleton-tile"></div><div class="skeleton-tile"></div><div class="skeleton-tile"></div><div class="skeleton-tile"></div><div class="skeleton-tile"></div><div class="skeleton-tile"></div></div>
   </div>
 
-  <div class="gallery-section">
+  <div class="gallery-section" data-trip="marbella-2026" hidden>
     <div class="gallery-section-title">Marbella <span class="gs-year">2026</span><span class="gs-count" id="count-marbella-2026"></span></div>
     <div class="gallery-grid" id="grid-marbella-2026"><div class="skeleton-tile"></div><div class="skeleton-tile"></div><div class="skeleton-tile"></div><div class="skeleton-tile"></div><div class="skeleton-tile"></div><div class="skeleton-tile"></div></div>
   </div>
 
 </div>
+
+<a href="upload.html" class="add-fab"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>Add photos</a>
 
 <div class="lightbox" id="lightbox">
   <div class="lightbox-close" id="lightbox-close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></div>
@@ -310,6 +339,16 @@
       .catch(function(){return null;});
   }
 
+  /* One trip at a time. Algarve opens first once it has photos, or if the
+     link asks for a trip with #marbella-2026. */
+  function showTrip(t){
+    document.querySelectorAll('.tt').forEach(function(b){b.setAttribute('aria-selected',b.dataset.trip===t?'true':'false');});
+    document.querySelectorAll('.gallery-section[data-trip]').forEach(function(sec){sec.hidden=sec.dataset.trip!==t;});
+    document.querySelectorAll('.gallery-section:not([hidden]) figure.plate').forEach(function(el){el.classList.add('visible');});
+  }
+  document.querySelectorAll('.tt').forEach(function(b){b.addEventListener('click',function(){showTrip(b.dataset.trip);try{history.replaceState(null,'','#'+b.dataset.trip);}catch(e){}});});
+  if(/marbella-2026/.test(location.hash))showTrip('marbella-2026');
+
   function loadAllEditions(){
     var loaders=EDITIONS.map(function(ed){
       return fetchEdition(ed).then(function(fetched){
@@ -322,6 +361,8 @@
     });
     Promise.all(loaders).then(function(results){
       results.forEach(function(r){renderSection(r.edition,r.images);});
+      var alg=results.filter(function(r){return r.edition.slug==='algarve-2027';})[0];
+      if(!/#/.test(location.hash)&&alg&&alg.images&&!alg.images.length)showTrip('marbella-2026');
       wireUpImages();
     });
   }
@@ -338,6 +379,8 @@
     }
     var countEl=document.getElementById(edition.gridId.replace('grid-','count-'));
     if(countEl)countEl.textContent=images.length+(images.length===1?' item':' items');
+    var tc=document.getElementById(edition.gridId.replace('grid-','tc-'));
+    if(tc)tc.textContent=images.length;
     grid.innerHTML=images.map(function(img){
       var hasCaption=!!img.caption;
       var altText=img.caption||'BCI photo';
@@ -358,9 +401,9 @@
     allImages=mediaEls.map(function(el){
       if(el.classList.contains('video-tile')){
         var vid=el.querySelector('video');
-        return {src:vid.src.replace(/#t=[\d.]+$/,''),caption:'',isVideo:true};
+        return {src:vid.src.replace(/#t=[\d.]+$/,''),caption:'',isVideo:true,trip:el.closest('[data-trip]').dataset.trip};
       }
-      return {src:el.src,caption:el.dataset.caption,isVideo:false};
+      return {src:el.src,caption:el.dataset.caption,isVideo:false,trip:el.closest('[data-trip]').dataset.trip};
     });
 
     plates.forEach(function(el){observer.observe(el);});
@@ -425,10 +468,13 @@
       imgEl.src=item.src;
     }
     document.getElementById('lightbox-caption').textContent=item.caption||'';
-    document.getElementById('lightbox-counter').textContent=(current+1)+' / '+allImages.length;
+    var list=tripList();document.getElementById('lightbox-counter').textContent=(list.indexOf(current)+1)+' / '+list.length;
   }
+  // Stays within the trip that's open.
+  function tripList(){var t=allImages[current]&&allImages[current].trip;return allImages.map(function(x,i){return x.trip===t?i:-1;}).filter(function(i){return i>=0;});}
   function changePhoto(dir){
-    current=(current+dir+allImages.length)%allImages.length;
+    var list=tripList(),k=list.indexOf(current);
+    current=list[(k+dir+list.length)%list.length];
     updateLightboxImage();
   }
 

@@ -49,31 +49,57 @@
   .page-hero h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;}
   .page{max-width:760px;margin:0 auto;padding:3rem 1.5rem;flex:1 0 auto;}
 
-  .upload-panel{display:block;}
 
-  .edition-picker{margin-bottom:1.5rem;}
-  .edition-label{font-family:var(--serif-body);font-size:0.6rem;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;display:block;margin-bottom:0.5rem;}
-  .edition-tabs{display:flex;border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;background:var(--card-bg);}
-  .edition-tab{flex:1;padding:0.75rem;text-align:center;font-family:var(--serif-display);font-size:0.8rem;letter-spacing:1.5px;cursor:pointer;color:var(--text-muted);border-right:1px solid var(--border);transition:all 0.2s;}
-  .edition-tab:last-child{border-right:none;}
-  .edition-tab.active{background:var(--green-dark);color:var(--gold);}
 
-  .drop-zone{background:var(--card-bg);border:2px dashed var(--border);border-radius:var(--r-md);padding:2.5rem 1.5rem;text-align:center;cursor:pointer;transition:border-color 0.2s,background 0.2s;margin-bottom:1.5rem;}
-  .drop-zone:hover,.drop-zone.dragover{border-color:var(--gold);background:#fffdf7;}
-  .drop-zone .icon{width:36px;height:36px;color:var(--gold);margin-bottom:0.75rem;}
-  .drop-zone p{font-family:var(--serif-body);font-size:0.85rem;letter-spacing:1.5px;color:var(--text-muted);text-transform:uppercase;}
-  .drop-zone span{font-size:0.8rem;color:var(--text-muted);display:block;margin-top:0.4rem;}
   #file-input{display:none;}
 
-  .upload-status{display:none;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r-md);padding:1.25rem;align-items:center;gap:1rem;}
-  .upload-status.visible{display:flex;}
-  .upload-status img,.upload-status video{width:64px;height:64px;object-fit:cover;border-radius:var(--r-sm);flex-shrink:0;}
-  .upload-status-text{flex:1;}
-  .upload-status-text .fname{font-family:var(--serif-display);font-size:0.9rem;color:var(--green-dark);margin-bottom:2px;}
-  .upload-status-text .fstate{font-size:0.82rem;color:var(--text-muted);}
 
   footer{background:#141f26;color:rgba(255,255,255,0.25);text-align:center;padding:1.5rem;font-family:var(--serif-body);font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;}
   footer span{color:var(--gold);}
+
+  /* ---------- Upload: pick a trip, add a batch, watch each one go in ---------- */
+  .page{max-width:620px;}
+  .up-step{font-size:.62rem;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted);font-weight:700;margin:0 0 .7rem;}
+  .trips{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:2rem;}
+  .trip{position:relative;height:118px;border:none;border-radius:14px;overflow:hidden;cursor:pointer;background-size:cover;background-position:center;color:#fff;
+    text-align:left;padding:.9rem 1rem;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 0 0 1px var(--border);transition:box-shadow .2s,transform .15s;}
+  .trip::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,24,17,.15),rgba(12,24,17,.85));transition:background .2s;}
+  .trip>*{position:relative;}
+  .trip span{font-size:.6rem;letter-spacing:3px;text-transform:uppercase;font-weight:700;color:rgba(255,255,255,.8);}
+  .trip b{font-family:'Lora',Georgia,serif;font-size:1.7rem;line-height:1.05;}
+  .trip:not(.active){filter:saturate(.35);}
+  .trip:not(.active)::before{background:linear-gradient(180deg,rgba(12,24,17,.45),rgba(12,24,17,.9));}
+  .trip.active{box-shadow:0 0 0 3px var(--gold),0 10px 24px rgba(22,41,29,.2);}
+  .trip.active::after{content:'';position:absolute;top:.7rem;right:.7rem;width:1.4rem;height:1.4rem;border-radius:50%;
+    background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316291d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 13 4 4L19 7'/%3E%3C/svg%3E") center/70% no-repeat;}
+  .trip:active{transform:scale(.98);}
+  .drop-zone{display:flex;flex-direction:column;align-items:center;gap:.5rem;text-align:center;cursor:pointer;padding:2.2rem 1.25rem;border-radius:14px;
+    background:var(--green-dark);color:#fff;border:1.5px dashed rgba(201,168,76,.55);transition:border-color .2s,background .2s;}
+  .drop-zone input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
+  .drop-zone:hover,.drop-zone.dragover{border-color:var(--gold);background:#1c3426;}
+  .drop-zone:focus-within{outline:2px solid var(--gold);outline-offset:3px;}
+  .dz-icon{width:58px;height:58px;border-radius:50%;background:var(--gold);color:var(--green-dark);display:flex;align-items:center;justify-content:center;margin-bottom:.3rem;}
+  .dz-icon .icon{width:26px;height:26px;stroke-width:2;}
+  .dz-main{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:1.55rem;line-height:1.1;}
+  .dz-sub{font-size:.82rem;line-height:1.55;color:rgba(255,255,255,.7);max-width:24rem;}
+  .queue{display:flex;flex-direction:column;gap:.5rem;margin-top:1rem;}
+  .q-row{position:relative;display:flex;align-items:center;gap:.8rem;padding:.6rem;border-radius:10px;background:var(--card-bg);border:1px solid var(--border);overflow:hidden;}
+  .q-row img,.q-row video,.q-ph{width:52px;height:52px;border-radius:8px;object-fit:cover;flex-shrink:0;background:#e9e5da;}
+  .q-txt{flex:1;min-width:0;}
+  .q-name{font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .q-state{font-size:.78rem;color:var(--text-muted);margin-top:.15rem;}
+  .q-row.ok .q-state{color:var(--green-mid);}
+  .q-row.bad .q-state{color:#b0532b;}
+  .q-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:transparent;}
+  .q-bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s;}
+  .q-row.ok .q-bar i{background:var(--green-mid);}
+  .done-btn{display:block;margin-top:1rem;text-align:center;padding:.9rem;border-radius:999px;background:var(--gold);color:var(--green-dark);text-decoration:none;
+    font-size:.72rem;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;}
+  .done-btn[hidden]{display:none;}
+  .recent{margin-top:2.4rem;}
+  .recent-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;}
+  .recent-strip a{display:block;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#e9e5da;}
+  .recent-strip img{width:100%;height:100%;object-fit:cover;display:block;}
 </style>
 </head>
 <body>
@@ -89,33 +115,30 @@
 
 <div class="page-hero">
   <div class="page-eyebrow">Behind the scenes</div>
-  <h1>Upload Photos &amp; Videos</h1>
+  <h1>Add Photos &amp; Videos</h1>
 </div>
 
 <div class="page">
-  <div class="upload-panel" id="upload-panel">
-    <div class="edition-picker">
-      <span class="edition-label">Uploading for</span>
-      <div class="edition-tabs" id="edition-tabs">
-        <div class="edition-tab active" data-edition="marbella-2026">Marbella 2026</div>
-        <div class="edition-tab" data-edition="algarve-2027">Algarve · 2027</div>
-      </div>
-    </div>
+  <div class="up-step">1 &middot; Which trip?</div>
+  <div class="trips" id="edition-tabs" role="radiogroup" aria-label="Which trip">
+    <button type="button" class="trip" role="radio" data-edition="algarve-2027" style="background-image:url('images/course4.webp')"><span>Algarve</span><b>2027</b></button>
+    <button type="button" class="trip" role="radio" data-edition="marbella-2026" style="background-image:url('images/photo4.jpeg')"><span>Marbella</span><b>2026</b></button>
+  </div>
 
-    <div class="drop-zone" id="drop-zone">
-      <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>
-      <p>Click or drop a photo or video here</p>
-      <span>JPG, PNG or MP4/MOV — up to 100MB — goes live immediately</span>
-      <input type="file" id="file-input" accept="image/*,video/*">
-    </div>
+  <div class="up-step">2 &middot; Add photos and videos</div>
+  <label class="drop-zone" id="drop-zone">
+    <input type="file" id="file-input" accept="image/*,video/*" multiple>
+    <span class="dz-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg></span>
+    <span class="dz-main">Choose from your camera roll</span>
+    <span class="dz-sub">Pick as many as you like. Photos and videos up to 100MB each. They go straight into the gallery.</span>
+  </label>
 
-    <div class="upload-status" id="upload-status">
-      <div id="status-preview-wrap"></div>
-      <div class="upload-status-text">
-        <div class="fname" id="status-name"></div>
-        <div class="fstate" id="status-state">Uploading...</div>
-      </div>
-    </div>
+  <div class="queue" id="queue" aria-live="polite"></div>
+  <a class="done-btn" id="done-btn" href="gallery.html" hidden>See them in the gallery</a>
+
+  <div class="recent" id="recent" hidden>
+    <div class="up-step">Latest in the gallery</div>
+    <div class="recent-strip" id="recent-strip"></div>
   </div>
 </div>
 
@@ -123,87 +146,86 @@
 
 <script>
 (function(){
-  var SUPABASE_URL='https://ccczckdewwlpofgjigdi.supabase.co'; // confirmed project URL
-  var SUPABASE_ANON_KEY='sb_publishable_9ZVOAL9qqv8uaLBq-DM_iA_ODMnweui'; // publishable key
+  var SUPABASE_URL='https://ccczckdewwlpofgjigdi.supabase.co';
+  var SUPABASE_ANON_KEY='sb_publishable_9ZVOAL9qqv8uaLBq-DM_iA_ODMnweui';
   var BUCKET='bci-images';
-  var currentEdition='marbella-2026';
-  var editionLabels={'marbella-2026':'Marbella 2026','algarve-2027':'Algarve · 2027'};
+  var H={'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY};
+  // Algarve from the week before the trip; Marbella until then is unlikely,
+  // so Algarve is the default and Marbella is one tap away.
+  var currentEdition='algarve-2027';
+  var editionLabels={'marbella-2026':'Marbella 2026','algarve-2027':'Algarve 2027'};
 
-  document.querySelectorAll('.edition-tab').forEach(function(tab){
-    tab.addEventListener('click',function(){
-      document.querySelectorAll('.edition-tab').forEach(function(t){t.classList.remove('active');});
-      tab.classList.add('active');
-      currentEdition=tab.dataset.edition;
-    });
-  });
+  var trips=[].slice.call(document.querySelectorAll('.trip'));
+  function pickTrip(ed){
+    currentEdition=ed;
+    trips.forEach(function(t){var on=t.dataset.edition===ed;t.classList.toggle('active',on);t.setAttribute('aria-checked',on?'true':'false');});
+    loadRecent();
+  }
+  trips.forEach(function(t){t.addEventListener('click',function(){pickTrip(t.dataset.edition);});});
 
-  var dropZone=document.getElementById('drop-zone');
-  var fileInput=document.getElementById('file-input');
-
-  dropZone.addEventListener('click',function(){fileInput.click();});
-  fileInput.addEventListener('change',function(){
-    if(fileInput.files[0])handleFile(fileInput.files[0]);
-  });
+  var dropZone=document.getElementById('drop-zone'),fileInput=document.getElementById('file-input');
+  var queueEl=document.getElementById('queue'),doneBtn=document.getElementById('done-btn');
+  fileInput.addEventListener('change',function(){addFiles(fileInput.files);fileInput.value='';});
   dropZone.addEventListener('dragover',function(e){e.preventDefault();dropZone.classList.add('dragover');});
   dropZone.addEventListener('dragleave',function(){dropZone.classList.remove('dragover');});
-  dropZone.addEventListener('drop',function(e){
-    e.preventDefault();
-    dropZone.classList.remove('dragover');
-    if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);
-  });
+  dropZone.addEventListener('drop',function(e){e.preventDefault();dropZone.classList.remove('dragover');addFiles(e.dataTransfer.files);});
 
-  function sanitize(str){
-    return str.replace(/[^a-zA-Z0-9.\-]/g,'_').replace(/_{2,}/g,'_');
+  function sanitize(str){return str.replace(/[^a-zA-Z0-9.\-]/g,'_').replace(/_{2,}/g,'_');}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+  var waiting=[],busy=false,okCount=0;
+  function addFiles(list){
+    [].slice.call(list||[]).forEach(function(file){
+      var isVideo=file.type.indexOf('video/')===0,isImage=file.type.indexOf('image/')===0;
+      var row=document.createElement('div');row.className='q-row';
+      var url=URL.createObjectURL(file);
+      row.innerHTML=(isVideo?'<video src="'+url+'" muted playsinline></video>':isImage?'<img src="'+url+'" alt="">':'<span class="q-ph"></span>')
+        +'<div class="q-txt"><div class="q-name">'+esc(file.name)+'</div><div class="q-state">Waiting</div></div><div class="q-bar"><i></i></div>';
+      queueEl.appendChild(row);
+      if(!isImage&&!isVideo){fail(row,'Not a photo or video');return;}
+      if(file.size>100*1024*1024){fail(row,'Larger than 100MB');return;}
+      waiting.push({file:file,row:row,edition:currentEdition,isVideo:isVideo});
+    });
+    next();
+  }
+  function fail(row,msg){row.classList.add('bad');row.querySelector('.q-state').textContent=msg;}
+  function next(){
+    if(busy)return;
+    var job=waiting.shift();
+    if(!job){if(okCount){doneBtn.hidden=false;loadRecent();}return;}
+    busy=true;
+    var st=job.row.querySelector('.q-state'),bar=job.row.querySelector('.q-bar i');
+    st.textContent='Uploading to '+editionLabels[job.edition];job.row.classList.add('on');
+    var key=job.edition+'/'+Date.now()+'-'+sanitize(job.file.name);
+    // XHR rather than fetch, so the bar can show real progress.
+    var x=new XMLHttpRequest();
+    x.open('POST',SUPABASE_URL+'/storage/v1/object/'+BUCKET+'/'+key);
+    Object.keys(H).forEach(function(k){x.setRequestHeader(k,H[k]);});
+    x.setRequestHeader('Content-Type',job.file.type||'application/octet-stream');
+    x.upload.onprogress=function(e){if(e.lengthComputable)bar.style.width=Math.round(e.loaded/e.total*100)+'%';};
+    x.onload=function(){
+      busy=false;job.row.classList.remove('on');
+      if(x.status>=200&&x.status<300){okCount++;bar.style.width='100%';job.row.classList.add('ok');st.textContent=(job.isVideo?'Video':'Photo')+' added to '+editionLabels[job.edition];}
+      else{var m='';try{var d=JSON.parse(x.responseText);m=d.message||d.error||'';}catch(e){}fail(job.row,'Failed'+(m?': '+m:''));}
+      next();
+    };
+    x.onerror=function(){busy=false;job.row.classList.remove('on');fail(job.row,'Failed: no connection');next();};
+    x.send(job.file);
   }
 
-  function handleFile(file){
-    var isImage=file.type.startsWith('image/');
-    var isVideo=file.type.startsWith('video/');
-    if(!isImage&&!isVideo){alert('Please choose a photo or video file.');return;}
-
-    var maxBytes=100*1024*1024;
-    if(file.size>maxBytes){alert('That file is larger than 100MB. Please choose a smaller file.');return;}
-
-    var statusBox=document.getElementById('upload-status');
-    statusBox.classList.add('visible');
-    document.getElementById('status-name').textContent=file.name+' — '+(editionLabels[currentEdition]||currentEdition);
-    document.getElementById('status-state').textContent='Uploading...';
-
-    var previewWrap=document.getElementById('status-preview-wrap');
-    var objectUrl=URL.createObjectURL(file);
-    if(isVideo){
-      previewWrap.innerHTML='<video src="'+objectUrl+'" muted></video>';
-    } else {
-      previewWrap.innerHTML='<img src="'+objectUrl+'" alt="">';
-    }
-
-    var safeName=sanitize(file.name);
-    var key=currentEdition+'/'+Date.now()+'-'+safeName;
-
-    fetch(SUPABASE_URL+'/storage/v1/object/'+BUCKET+'/'+key,{
-      method:'POST',
-      headers:{
-        'apikey':SUPABASE_ANON_KEY,
-        'Authorization':'Bearer '+SUPABASE_ANON_KEY,
-        'Content-Type':file.type||'application/octet-stream'
-      },
-      body:file
-    }).then(function(res){return res.json().then(function(data){return {ok:res.ok,data:data};});})
-      .then(function(result){
-        if(result.ok){
-          document.getElementById('status-name').textContent='';
-          document.getElementById('status-state').textContent=(isVideo?'Video':'Photo')+' submitted.';
-          setTimeout(function(){
-            window.location.href='gallery.html';
-          },1500);
-        } else {
-          document.getElementById('status-state').textContent='Failed: '+(result.data.message||result.data.error||'unknown error');
-        }
-      })
-      .catch(function(){
-        document.getElementById('status-state').textContent='Failed: could not reach Supabase.';
-      });
+  function loadRecent(){
+    fetch(SUPABASE_URL+'/storage/v1/object/list/'+BUCKET,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},H),
+      body:JSON.stringify({prefix:currentEdition+'/',limit:12,sortBy:{column:'created_at',order:'desc'}})})
+      .then(function(r){return r.json();}).then(function(list){
+        var items=(Array.isArray(list)?list:[]).filter(function(o){return o.name&&o.name.charAt(0)!=='.'&&o.name!=='.emptyFolderPlaceholder'
+          &&!/\.(mp4|mov|webm|m4v)$/i.test(o.name)&&!((o.metadata&&o.metadata.mimetype||'').indexOf('video')===0);}).slice(0,8);
+        document.getElementById('recent').hidden=!items.length;
+        document.getElementById('recent-strip').innerHTML=items.map(function(o){
+          return '<a href="gallery.html"><img src="'+SUPABASE_URL+'/storage/v1/object/public/'+BUCKET+'/'+currentEdition+'/'+encodeURIComponent(o.name)+'" alt="" loading="lazy"></a>';
+        }).join('');
+      }).catch(function(){});
   }
+  pickTrip(currentEdition);
 })();
 </script>
 <script src="hero-gallery.js"></script>

@@ -81,6 +81,41 @@
   .auth-btn{border-radius:999px !important;background:#16291d !important;color:var(--gold-light) !important;font-family:'Public Sans',Arial,sans-serif !important;
     font-weight:700 !important;letter-spacing:1.5px !important;padding:0.95rem !important;transition:background .2s;}
   .auth-btn:hover{background:#244331 !important;}
+
+  /* ---------- Sign-up: the form builds your player card as you type ---------- */
+  .page{max-width:880px;}
+  .su-wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:2rem;align-items:start;}
+  .su-preview{position:sticky;top:84px;}
+  .pc{border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#1f3a2a,#16291d);color:#fff;box-shadow:0 18px 40px rgba(22,41,29,.28);border:1px solid rgba(201,168,76,.5);}
+  .pc-photo{aspect-ratio:4/4.3;background:#24392c center/cover no-repeat;display:flex;align-items:center;justify-content:center;position:relative;}
+  .pc-photo span{font-family:'Lora',Georgia,serif;font-weight:700;font-size:3.2rem;color:rgba(221,194,126,.75);}
+  .pc-photo.has span{display:none;}
+  .pc-photo::after{content:'';position:absolute;inset:auto 0 0 0;height:40%;background:linear-gradient(180deg,transparent,rgba(22,41,29,.9));}
+  .pc-body{padding:.2rem 1.1rem 1.1rem;margin-top:-2.2rem;position:relative;z-index:1;}
+  .pc-kicker{font-size:.56rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:700;}
+  .pc-name{display:flex;align-items:center;gap:.5rem;font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:1.9rem;line-height:1.05;margin-top:.25rem;word-break:break-word;}
+  .pc-flag svg{display:block;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.3);}
+  .pc-flag{font-size:1.2rem;line-height:1;}
+  .pc-hcap{margin-top:.45rem;font-size:.6rem;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,.65);}
+  .pc-hcap b{font-family:'Lora',Georgia,serif;font-size:1rem;letter-spacing:0;color:#fff;margin-left:.25rem;}
+  .su-cap{text-align:center;font-size:.72rem;color:var(--text-muted);margin-top:.7rem;}
+  .pickers{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:1.2rem 0 1.4rem;}
+  .form-card .picker{text-transform:none;letter-spacing:0;margin:0;font-family:var(--serif-body);}
+  .picker{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.2rem;padding:1rem .6rem;border:1.5px dashed var(--border);
+    border-radius:12px;cursor:pointer;background:#fff;transition:border-color .2s;}
+  .picker:hover,.picker:focus-within{border-color:var(--gold);}
+  .picker input{position:absolute;width:1px;height:1px;opacity:0;}
+  .pk-img{width:64px;height:64px;border-radius:50%;background:#f3efe4 center/cover no-repeat;margin-bottom:.4rem;display:flex;align-items:center;justify-content:center;}
+  .pk-img::before{content:'+';font-size:1.8rem;color:var(--gold);font-weight:300;line-height:1;}
+  .picker.has .pk-img::before{content:none;}
+  .picker.has{border-style:solid;border-color:var(--gold);}
+  .pk-t{font-size:.85rem;font-weight:700;color:var(--green-dark);}
+  .pk-s{font-size:.72rem;color:var(--text-muted);}
+  @media(max-width:720px){
+    .su-wrap{grid-template-columns:1fr;gap:1.4rem;}
+    .su-preview{position:static;max-width:260px;margin:0 auto;}
+    .pc-photo{aspect-ratio:4/3.4;}
+  }
 </style>
 </head>
 <body>
@@ -91,10 +126,24 @@
 <div class="page-hero">
   <div class="page-eyebrow">Algarve &middot; 2027</div>
   <h1>Player Sign-Up</h1>
-  <p>Add your details and photos to appear on the Players page.</p>
+  <p>Your card on the Players page, made in a minute.</p>
 </div>
 
 <div class="page">
+
+  <div class="su-wrap" id="su-wrap">
+  <!-- A live preview of the card that will appear on the Players page. -->
+  <div class="su-preview" aria-hidden="true">
+    <div class="pc" id="pc">
+      <div class="pc-photo" id="pc-photo"><span id="pc-ini">BCI</span></div>
+      <div class="pc-body">
+        <div class="pc-kicker">Algarve &middot; 2027</div>
+        <div class="pc-name"><span id="pc-name">Your name</span><span class="pc-flag" id="pc-flag"></span></div>
+        <div class="pc-hcap">Handicap <b id="pc-hcap">TBC</b></div>
+      </div>
+    </div>
+    <div class="su-cap">How you&rsquo;ll look on the Players page</div>
+  </div>
 
   <div class="form-card auth-card" id="form-card">
     <label for="su-name">Full Name</label>
@@ -306,14 +355,22 @@
     <label for="su-hcap">Handicap</label>
     <input type="text" id="su-hcap" placeholder="e.g. 12 or 8.9">
 
-    <label for="su-face">Face Photo</label>
-    <input type="file" id="su-face" accept="image/*">
+    <div class="pickers">
+      <label class="picker" for="su-face">
+        <input type="file" id="su-face" accept="image/*">
+        <span class="pk-img" id="pk-face"></span>
+        <span class="pk-t">Face photo</span><span class="pk-s">Head and shoulders</span>
+      </label>
+      <label class="picker" for="su-action">
+        <input type="file" id="su-action" accept="image/*">
+        <span class="pk-img" id="pk-action"></span>
+        <span class="pk-t">Action photo</span><span class="pk-s">Optional, on the course</span>
+      </label>
+    </div>
 
-    <label for="su-action">Action Photo (optional)</label>
-    <input type="file" id="su-action" accept="image/*">
-
-    <button class="submit-btn auth-btn" id="su-submit">Submit</button>
+    <button class="submit-btn auth-btn" id="su-submit">Add me to the players</button>
     <div class="form-status" id="su-status"></div>
+  </div>
   </div>
 
   <div class="success-card" id="success-card" style="display:none;">
@@ -346,6 +403,41 @@
     return window.__bciSbClient;
   };
   var sb=window.supabase?window.bciGetSupabase(SB_URL,SB_KEY):null;
+
+  /* ---------- live card preview ---------- */
+  var FLAG_SVG={
+    england:'<rect width="30" height="20" fill="#fff"/><rect x="12" width="6" height="20" fill="#CE1124"/><rect y="7" width="30" height="6" fill="#CE1124"/>',
+    scotland:'<rect width="30" height="20" fill="#005EB8"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#fff" stroke-width="4"/>',
+    wales:'<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#00B140"/><path d="M15 4 L19 10 L15 16 L11 10 Z" fill="#C8102E"/>'
+  };
+  function flagFor(code){
+    if(!code)return '';
+    if(FLAG_SVG[code])return '<svg viewBox="0 0 30 20" width="22" height="15">'+FLAG_SVG[code]+'</svg>';
+    return code.toUpperCase().replace(/./g,function(c){return String.fromCodePoint(127397+c.charCodeAt(0));});
+  }
+  function initials(n){var p=n.trim().split(/\s+/);return ((p[0]||'')[0]||'')+(p.length>1?(p[p.length-1][0]||''):'');}
+  var nameEl=document.getElementById('su-name'),ctryEl=document.getElementById('su-country'),hcapEl=document.getElementById('su-hcap');
+  function paint(){
+    var n=nameEl.value.trim();
+    document.getElementById('pc-name').textContent=n||'Your name';
+    document.getElementById('pc-ini').textContent=n?initials(n).toUpperCase():'BCI';
+    document.getElementById('pc-flag').innerHTML=flagFor(ctryEl.value);
+    document.getElementById('pc-hcap').textContent=hcapEl.value.trim()||'TBC';
+  }
+  [nameEl,hcapEl].forEach(function(el){el.addEventListener('input',paint);});
+  ctryEl.addEventListener('change',paint);
+  function showPhoto(input,target,card){
+    input.addEventListener('change',function(){
+      var f=input.files[0];var box=document.getElementById(target);
+      if(!f){box.style.backgroundImage='';box.parentNode.classList.remove('has');return;}
+      var url=URL.createObjectURL(f);
+      box.style.backgroundImage='url("'+url+'")';box.parentNode.classList.add('has');
+      if(card){var ph=document.getElementById('pc-photo');ph.style.backgroundImage='url("'+url+'")';ph.classList.add('has');}
+    });
+  }
+  showPhoto(document.getElementById('su-face'),'pk-face',true);
+  showPhoto(document.getElementById('su-action'),'pk-action',false);
+  paint();
 
   document.getElementById('su-submit').addEventListener('click',function(){
     if(!sb){alert('Not connected — try reloading the page.');return;}
@@ -401,15 +493,15 @@
       return sb.from('bci_player_photos').upsert(update,{onConflict:'player_name'});
     }).then(function(res){
       if(res.error){
-        btn.disabled=false;btn.textContent='Submit';
+        btn.disabled=false;btn.textContent='Add me to the players';
         statusEl.textContent='Could not submit: '+res.error.message;
         statusEl.className='form-status error';
         return;
       }
-      document.getElementById('form-card').style.display='none';
+      document.getElementById('su-wrap').style.display='none';
       document.getElementById('success-card').style.display='block';
     }).catch(function(err){
-      btn.disabled=false;btn.textContent='Submit';
+      btn.disabled=false;btn.textContent='Add me to the players';
       statusEl.textContent='Something went wrong: '+(err&&err.message?err.message:'please try again.');
       statusEl.className='form-status error';
     });

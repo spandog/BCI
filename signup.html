@@ -499,17 +499,18 @@
     var faceP=uploadOne(faceFile,'face',800);
     var actionP=actionFile?uploadOne(actionFile,'action',1600):Promise.resolve(null);
 
-    Promise.all([faceP,actionP]).then(function(urls){
-      var update={
-        player_name:name,
-        updated_at:new Date().toISOString(),
-        hcap:hcap||'TBC',
-        team:'tbc',
-        country:country,
-        trips:[],
-        hidden:false,
-        photo_url:urls[0]
-      };
+    // Someone already on the site keeps their team, past trips and anything
+    // they leave blank: only what they fill in here is changed. The name is
+    // matched without caring about capitals, so "louis kelly" updates
+    // Louis Kelly rather than adding a second player.
+    var existingP=sb.from('bci_player_photos').select('player_name').ilike('player_name',name.replace(/[%_\\]/g,'\\$&')).limit(1)
+      .then(function(r){return r&&r.data&&r.data[0]?r.data[0].player_name:null;}).catch(function(){return null;});
+    Promise.all([faceP,actionP,existingP]).then(function(urls){
+      // Typed all in lower case: tidy it to "Kane Bailey" so it matches the players list.
+      if(!urls[2]&&name===name.toLowerCase())name=name.replace(/(^|[\s'-])([a-z])/g,function(m,p1,c){return p1+c.toUpperCase();});
+      var update={player_name:urls[2]||name,updated_at:new Date().toISOString(),hidden:false,photo_url:urls[0]};
+      if(hcap)update.hcap=hcap;
+      if(country)update.country=country;
       if(urls[1])update.action_photo_url=urls[1];
       return sb.from('bci_player_photos').upsert(update,{onConflict:'player_name'});
     }).then(function(res){

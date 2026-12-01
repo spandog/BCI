@@ -115,7 +115,12 @@
   /* ---------- day tabs ---------- */
   document.getElementById('tab-1').addEventListener('click',function(){switchDay(1);});
 
+  /* Share: the standings as text while the BCI is being played for; once
+     it's decided, a picture of the final result (share sheet on a phone,
+     download on a computer). */
   document.getElementById('rc-share-btn').addEventListener('click',function(){
+    var btn=this;
+    if(resultState()){shareResult(btn);return;}
     var p=points();
     var baberTotal=p.baber+p.baberLive;
     var weffTotal=p.weff+p.weffLive;
@@ -123,7 +128,6 @@
       +'Blue '+fmtPts(baberTotal)+' \u2013 '+fmtPts(weffTotal)+' Green\n'
       +'First to 9\u00BD points wins the BCI';
     var url=location.origin+location.pathname;
-    var btn=this;
 
     if(navigator.share){
       navigator.share({title:'BCI Standings',text:text,url:url}).catch(function(){});
@@ -135,6 +139,86 @@
       }).catch(function(){});
     }
   });
+
+  /* ---------- the final result picture ---------- */
+  function isPlaceholder(m){return /pair \d|player \d/i.test((m.baber_players||'')+(m.weff_players||''));}
+  // Null while the BCI is still being played for; otherwise what the
+  // picture says.
+  function resultState(){
+    var real=state.matches.filter(function(m){return !isPlaceholder(m);});
+    if(!real.length)return null;
+    var p=points();
+    var left=real.filter(function(m){return calc(m).status!=='final';}).length;
+    var headline=null,winner=null;
+    if(p.baber>=WIN_AT){headline='Blue win the BCI';winner='blue';}
+    else if(p.weff>=WIN_AT){headline='Green win the BCI';winner='green';}
+    else if(p.baber>=RETAIN_AT){headline='Blue retain the BCI';winner='blue';}
+    if(!headline)return null;
+    var days=[1,2].map(function(d){
+      var b=0,w=0;
+      real.forEach(function(m){
+        if(Number(m.day)!==d)return;var c=calc(m);if(c.status!=='final')return;
+        if(c.leader==='baber')b+=1;else if(c.leader==='weff')w+=1;else{b+=.5;w+=.5;}
+      });
+      return {label:d===1?'Day 1 \u00B7 Pairs':'Day 2 \u00B7 Singles',blue:b,green:w};
+    });
+    var tally={};
+    real.forEach(function(m){
+      var c=calc(m);if(c.status!=='final')return;
+      [['baber','blue'],['weff','green']].forEach(function(side){
+        var got=c.leader===side[0]?1:(c.leader==='tie'?.5:0);
+        String(m[side[0]+'_players']||'').split('&').map(function(n){return n.trim();}).filter(Boolean).forEach(function(n){
+          var t=tally[n]||(tally[n]={name:n,team:side[1],pts:0,wins:0});
+          t.pts+=got;if(got===1)t.wins++;
+        });
+      });
+    });
+    var scorers=Object.keys(tally).map(function(k){return tally[k];}).filter(function(t){return t.pts>0;})
+      .sort(function(a,b){return b.pts-a.pts||b.wins-a.wins||a.name.localeCompare(b.name);}).slice(0,3)
+      .map(function(t){t.photo=PLAYER_PHOTOS[t.name]||'';return t;});
+    return {blue:p.baber,green:p.weff,headline:headline,winner:winner,days:days,scorers:scorers,
+      note:left?'Decided with '+left+(left===1?' match':' matches')+' still to finish':'',
+      key:[p.baber,p.weff,left].join(':')};
+  }
+  var resultBlob=null,resultKey=null,resultMaking=null;
+  function makeResult(){
+    var r=resultState();
+    if(!r||!window.bciResultCard)return Promise.resolve(null);
+    if(resultKey===r.key&&resultBlob)return Promise.resolve(resultBlob);
+    if(resultMaking&&resultKey===r.key)return resultMaking;
+    resultKey=r.key;resultBlob=null;
+    resultMaking=window.bciResultCard(r).then(function(b){if(resultKey===r.key)resultBlob=b;return b;});
+    return resultMaking;
+  }
+  function shareResult(btn){
+    function go(blob){
+      if(!blob){alert('Could not make the picture. Try again.');return;}
+      var file;try{file=new File([blob],'bci-result-2027.png',{type:'image/png'});}catch(e){}
+      if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+        navigator.share({files:[file],title:'BCI 2027 result'}).catch(function(){});
+      }else{
+        var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bci-result-2027.png';
+        document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+      }
+    }
+    // Made ahead of time where possible, so the share sheet opens straight from the tap.
+    if(resultBlob&&resultKey===(resultState()||{}).key){go(resultBlob);return;}
+    btn.disabled=true;
+    makeResult().then(function(b){btn.disabled=false;go(b);});
+  }
+  // Called after each render: switches the button and gets the picture ready.
+  function updateShareButton(){
+    var btn=document.getElementById('rc-share-btn');if(!btn)return;
+    var done=!!resultState();
+    var label=done?'Share the result':'Share Standings';
+    if(btn.dataset.label!==label){
+      btn.dataset.label=label;
+      btn.innerHTML='<svg class="icon" aria-hidden="true"><use href="#i-share"/></svg> '+label;
+      btn.classList.toggle('is-result',done);
+    }
+    if(done)makeResult();
+  }
+
   document.getElementById('tab-2').addEventListener('click',function(){switchDay(2);});
   function dayFormat(d){return d===1?'Better Ball':'Individual Matchplay';}
 
@@ -668,10 +752,13 @@
   /* ---------- data ---------- */
   function loadMatches(triggerSheetCheck){
     if(!sb)return;
+    if(pendingCount()&&!flushing){flushQueue();return;}
     sb.from('bci_matches').select('*').order('day').order('match_no').order('created_at')
       .then(function(res){
         if(res.error)throw new Error(res.error.message||'load failed');
         state.lastFetchSuccess=Date.now();
+        saveCache(res.data||[]);
+        overlayPending(res.data||[]);
         setOfflineBanner(false);
         var fresh=JSON.stringify(res.data);
         if(fresh===state.lastData)return;
@@ -1147,6 +1234,7 @@
     if(weffWon)footer+=' &middot; Green win the BCI';
     else if(baberRetained)footer+=' &middot; Blue retain the BCI';
     document.getElementById('rc-footer').innerHTML=footer;
+    updateShareButton();
   }
 
   var lastBaberScore=null,lastWeffScore=null;
@@ -1449,14 +1537,71 @@
     return null;
   }
 
+  /* Scores are shown straight away and kept on the phone until the
+     server has them, so a hole entered with no signal isn't lost: it
+     sends by itself once the phone is back online. */
   function pushUpdate(id,upd,btn){
-    if(btn)btn.disabled=true;
-    sb.from('bci_matches').update(upd).eq('id',id).then(function(res){
-      if(btn)btn.disabled=false;
-      if(res.error){alert('Could not save that. Check your connection and try again.');return;}
-      loadMatches();
-    });
+    var m=findMatch(id);
+    if(m){for(var k in upd)m[k]=upd[k];}
+    var q=readQueue();q[id]={upd:upd,at:Date.now()};writeQueue(q);
+    state.lastData='';
+    renderAll();
+    flushQueue();
   }
+
+  /* ---------- offline: saved copy of the scores and a send queue ---------- */
+  var CACHE_KEY='bci-lb-cache',QUEUE_KEY='bci-lb-queue',flushing=false;
+  function readJSON(k,fallback){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v||fallback;}catch(e){return fallback;}}
+  function readQueue(){return readJSON(QUEUE_KEY,{});}
+  function writeQueue(q){try{localStorage.setItem(QUEUE_KEY,JSON.stringify(q));}catch(e){}updatePendingNote();}
+  function pendingCount(){return Object.keys(readQueue()).length;}
+  function saveCache(rows){try{localStorage.setItem(CACHE_KEY,JSON.stringify({at:Date.now(),matches:rows}));}catch(e){}}
+  // Fresh rows from the server still show this phone's unsent scores.
+  function overlayPending(rows){
+    var q=readQueue();
+    rows.forEach(function(m){var p=q[m.id];if(p){for(var k in p.upd)m[k]=p.upd[k];}});
+  }
+  function renderAll(){
+    renderBanner();renderMatches();renderScorer(true);
+    if(state.scoringId)renderScoreView();
+  }
+  function flushQueue(){
+    if(!sb||flushing)return;
+    var q=readQueue(),ids=Object.keys(q);
+    if(!ids.length){updatePendingNote();return;}
+    flushing=true;updatePendingNote();
+    (function next(i){
+      if(i>=ids.length){flushing=false;updatePendingNote();if(!pendingCount())loadMatches();return;}
+      var id=ids[i],job=readQueue()[id];
+      if(!job){next(i+1);return;}
+      // If another scorer's phone has already gone further on this match,
+      // keep theirs rather than taking it back to ours.
+      sb.from('bci_matches').select('holes,status').eq('id',id).maybeSingle().then(function(cur){
+        if(cur.error)throw cur.error;
+        var theirs=(cur.data&&cur.data.holes)||'',ours=job.upd.holes||'';
+        if(cur.data&&theirs.length>ours.length&&theirs.indexOf(ours)===0)return {skip:true};
+        return sb.from('bci_matches').update(job.upd).eq('id',id).then(function(res){if(res.error)throw res.error;return {};});
+      }).then(function(){
+        var q2=readQueue();if(q2[id]&&q2[id].at===job.at)delete q2[id];writeQueue(q2);
+        next(i+1);
+      }).catch(function(){
+        // Still no signal: try again when the phone reconnects.
+        flushing=false;updatePendingNote();setOfflineBanner(true);
+      });
+    })(0);
+  }
+  function updatePendingNote(){
+    var n=pendingCount(),el=document.getElementById('pending-note');
+    if(!el){
+      el=document.createElement('div');el.id='pending-note';el.className='pending-note';el.setAttribute('role','status');
+      var anchor=document.getElementById('offline-banner');
+      if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(el,anchor.nextSibling);else document.body.appendChild(el);
+    }
+    el.hidden=!n;
+    el.textContent=n?(n===1?'1 match':n+' matches')+' saved on this phone'+(flushing&&navigator.onLine!==false?', sending now':', will send when you have signal'):'';
+  }
+  window.addEventListener('online',function(){flushQueue();});
+  setInterval(function(){if(pendingCount())flushQueue();},20000);
 
   function derived(m,holes,statusOverride){
     var c=calc({holes:holes,status:statusOverride||''});
@@ -1871,6 +2016,17 @@
       }catch(err){/* malformed deep link — ignore */}
     });
   }
+  // Show the last scores this phone saw straight away, so the page works
+  // with no signal at all; the live copy replaces them when it arrives.
+  (function(){
+    var c=readJSON(CACHE_KEY,null);
+    if(!c||!Array.isArray(c.matches)||!c.matches.length)return;
+    state.matches=c.matches;overlayPending(state.matches);
+    state.lastFetchSuccess=c.at;
+    try{renderAll();}catch(e){}
+    if(!navigator.onLine||!sb)setOfflineBanner(true);
+    updatePendingNote();
+  })();
   if(sb){
     loadMatches();
     setInterval(function(){

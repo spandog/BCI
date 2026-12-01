@@ -585,3 +585,11 @@
   }
   .summary-head span{font-family:'Public Sans',Arial,sans-serif;font-weight:700;font-size:0.72rem;letter-spacing:2px;}
 
+
+/* Once the BCI is decided the share button offers the result picture. */
+#points-bar .rc-share-btn.is-result,.rc-share-btn.is-result{background:var(--gold,#c9a84c);color:#16291d;font-weight:700;border-radius:999px;border-top:none;margin-top:.8rem;}
+
+/* Scores saved on the phone while there's no signal. */
+.pending-note{margin:.5rem auto 0;max-width:640px;padding:.55rem .9rem;border-radius:10px;background:#fbf3dc;border:1px solid #e6cf8f;color:#6b5418;
+  font-family:var(--serif-body);font-size:.8rem;text-align:center;}
+.pending-note[hidden]{display:none;}

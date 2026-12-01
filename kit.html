@@ -230,6 +230,61 @@
     .form-row{grid-template-columns:1fr;}
   }
   @media(max-width:400px){.kit-grid{grid-template-columns:1fr;}}
+
+  /* ================= Shop: the club pro shop ================= */
+  body.shop{background:var(--cream,#faf7f0);}
+  body.shop .shop-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:1rem;text-align:left;
+    background:radial-gradient(ellipse at 75% 60%,#24452f,#16291d 70%);border-bottom:1px solid rgba(201,168,76,.25);padding:2.2rem 1.5rem 2rem;overflow:hidden;}
+  body.shop .shop-hero::before,body.shop .shop-hero::after{display:none;}
+  body.shop .shop-hero .page-eyebrow{color:var(--gold);}
+  body.shop .shop-hero h1{color:#fff;font-size:clamp(2.3rem,9vw,3.4rem);line-height:.95;}
+  .sh-copy{position:relative;z-index:1;max-width:420px;justify-self:end;}
+  .sh-sub{margin-top:.7rem;font-size:.9rem;line-height:1.5;color:rgba(255,255,255,.75);}
+  .sh-status{display:inline-flex;align-items:center;gap:.5rem;margin-top:1rem;padding:.45rem .8rem;border-radius:999px;background:rgba(201,168,76,.15);
+    border:1px solid rgba(201,168,76,.45);font-size:.72rem;color:var(--gold-light,#ddc27e);}
+  .sh-status i{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 rgba(201,168,76,.6);animation:sh-p 1.8s infinite;}
+  @keyframes sh-p{50%{box-shadow:0 0 0 6px rgba(201,168,76,0);}}
+  .sh-shirts{position:relative;height:230px;max-width:360px;}
+  .sh-shirts img{position:absolute;height:100%;width:auto;border-radius:14px;border:4px solid #fff;box-shadow:0 18px 30px rgba(0,0,0,.45);}
+  .sh-shirts .s1{left:0;top:0;transform:rotate(-6deg);}
+  .sh-shirts .s2{left:38%;top:8px;transform:rotate(5deg);}
+  @media(max-width:640px){
+    body.shop .shop-hero{grid-template-columns:1fr;text-align:center;padding:2rem 1.25rem 0;}
+    .sh-copy{justify-self:center;}
+    .sh-shirts{height:190px;width:250px;margin:0 auto -14px;}
+    .sh-shirts .s2{left:34%;}
+  }
+  body.shop .selected-tick{background:var(--green-dark);color:var(--gold);}
+  body.shop .kit-card.selected .kit-img-wrap{box-shadow:0 0 0 2px var(--gold);}
+  body.shop .kit-img-wrap{background:#fff;box-shadow:0 0 0 1px #ece7da;}
+  body.shop .size-btn.selected{background:var(--green-dark);color:var(--gold);border-color:var(--green-dark);}
+  body.shop .size-btn:hover,body.shop .qty-btn:hover{border-color:var(--green-dark);}
+  body.shop .prizes-card{background:var(--green-dark);color:#fff;}
+  body.shop .prizes-title,body.shop .prizes-price{color:#fff;}
+  body.shop .prizes-desc{color:rgba(255,255,255,.7);}
+  body.shop .prizes-tag{background:var(--gold);color:var(--green-dark);}
+  body.shop .prizes-icon{color:var(--gold);}
+  body.shop .submit-btn{background:var(--green-dark);color:var(--gold);}
+  body.shop .submit-btn:hover{background:#244331;}
+  body.shop .form-group input:focus,body.shop .form-group textarea:focus{border-color:var(--gold);}
+  body.shop .order-section h3,body.shop .form-section h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.45rem;}
+  body.shop .order-section,body.shop .form-section{background:#fff;}
+  @media(max-width:400px){
+    .kit-grid{grid-template-columns:repeat(2,1fr)!important;gap:1.4rem .7rem!important;}
+    body.shop .size-btns{gap:4px;}
+    body.shop .size-btn{min-width:0;height:30px;padding:0 7px;font-size:.66rem;}
+    body.shop .kit-name{font-size:.9rem;}
+  }
+  .basket-bar{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));
+    z-index:150;max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.65rem .65rem .65rem 1.1rem;
+    border-radius:999px;background:var(--green-dark);color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.35);border:1px solid rgba(201,168,76,.4);animation:bb-in .35s ease;}
+  .basket-bar[hidden]{display:none;}
+  @keyframes bb-in{from{transform:translateY(20px);opacity:0;}}
+  .bb-txt b{display:block;font-size:.85rem;}
+  .bb-txt span{display:block;font-size:.72rem;color:rgba(255,255,255,.65);}
+  .bb-btn{flex-shrink:0;padding:.65rem 1rem;border-radius:999px;background:var(--gold);color:var(--green-dark);text-decoration:none;font-size:.68rem;letter-spacing:1.8px;text-transform:uppercase;font-weight:700;}
+  @media(min-width:900px){.basket-bar{bottom:24px;}}
+  #order-anchor{scroll-margin-top:80px;}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 </head>
@@ -277,16 +332,21 @@
   </div>
 </nav>
 
-<div class="page-hero">
-  <div class="page-eyebrow">Algarve · 2027</div>
-  <h1>BCI Shop</h1>
+<div class="page-hero shop-hero" data-slideshow>
+  <div class="sh-copy">
+    <div class="page-eyebrow">Algarve &middot; 2027</div>
+    <h1>The 2027 Kit</h1>
+    <p class="sh-sub">Team polos, cap and gilet, with the crest on the chest.</p>
+    <span class="sh-status"><i></i>Orders open soon. Pick your sizes now.</span>
+  </div>
+  <div class="sh-shirts" aria-hidden="true">
+    <img class="s1" src="images/blue_polo.webp" alt="">
+    <img class="s2" src="images/green_polo.webp" alt="">
+  </div>
 </div>
 
 <div class="page">
-  <div class="shop-soon-banner">
-    <strong>Orders open soon</strong>
-    <p>Browse now and pick your sizes.</p>
-  </div>
+  
   <div class="kit-grid">
     <div class="kit-card" id="card-baber_polo">
       <div class="selected-tick"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></div>
@@ -408,6 +468,7 @@
     </div>
   </div>
 
+  <div id="order-anchor"></div>
   <div class="order-section">
     <h3>Order Summary</h3>
     <div id="order-items"></div>
@@ -469,6 +530,11 @@
       </div>
     </div>
   </div>
+
+  <div class="basket-bar" id="basket-bar" hidden>
+  <div class="bb-txt"><b id="bb-count">0 items</b><span id="bb-total">£0.00</span></div>
+  <a href="#order-anchor" class="bb-btn">Review order</a>
+</div>
 
   <div class="confirmation" id="confirmation">
     <div class="tick"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></div>
@@ -741,6 +807,14 @@
     });
     container.innerHTML=html;
     document.getElementById('total-amount').textContent='£'+total.toFixed(2);
+    // The basket bar follows the order as items are picked.
+    var count=items.reduce(function(n,k){return n+qtys[k];},0);
+    var bar=document.getElementById('basket-bar');
+    if(bar){
+      bar.hidden=!count;
+      document.getElementById('bb-count').textContent=count+(count===1?' item':' items');
+      document.getElementById('bb-total').textContent='£'+total.toFixed(2)+' with the prize fund';
+    }
   }
 
   updateSummary();

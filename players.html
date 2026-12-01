@@ -65,20 +65,6 @@
   .page-hero h1{font-family:var(--serif-display);font-size:clamp(2rem,8vw,2.8rem);color:white;letter-spacing:0.5px;font-weight:700;}
   .page-hero h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;}
   .page{max-width:1080px;margin:0 auto;padding:3rem 1.5rem;flex:1 0 auto;}
-  .player-search{position:relative;margin-bottom:1rem;display:flex;align-items:center;
-    border:1px solid var(--border);border-radius:var(--r-md);background:var(--card-bg);padding:0 0.75rem;}
-  .player-search .icon{width:16px;height:16px;color:var(--text-muted);flex-shrink:0;}
-  .player-search input{flex:1;border:none;padding:0.75rem 0.6rem;font-family:var(--serif-body);
-    font-size:0.9rem;background:transparent;-webkit-appearance:none;}
-  .player-search input:focus{outline:none;}
-  .player-search-clear{cursor:pointer;color:var(--text-muted);font-size:1.3rem;line-height:1;
-    padding:0 0.2rem;flex-shrink:0;}
-  .search-empty{text-align:center;font-family:var(--serif-body);font-style:italic;
-    color:var(--text-muted);padding:2rem 1rem;}
-  .sort-control{margin-bottom:2.5rem;max-width:320px;}
-  .sort-label{display:block;font-family:var(--serif-body);font-size:0.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.5rem;}
-  .sort-control select{width:100%;padding:0.7rem 1rem;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--card-bg);font-family:var(--serif-body);font-size:0.85rem;color:var(--text-dark);cursor:pointer;}
-  .sort-control select:focus{outline:none;border-color:var(--gold);}
   .players-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;}
   .player-card{perspective:1200px;opacity:0;transform:translateY(20px);transition:opacity 0.5s ease,transform 0.5s ease;}
   .skeleton-player-card{background:var(--card-bg);border-radius:var(--r-md);overflow:hidden;border:1px solid var(--border);}
@@ -219,6 +205,35 @@
   .pip.w.baber{background:#7db3e6;}.pip.w.weff{background:#79cf98;}.pip.w.tbc{background:var(--gold-light);}
   .pip.h{background:var(--gold);}.pip.l{background:rgba(255,255,255,.22);}
   .br-tag{display:inline-block;margin-top:.4rem;font-size:.52rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#16291d;background:var(--gold);padding:.15rem .45rem;border-radius:999px;}
+
+  /* ---------- Compact cards: square photo, team edge, back laid over the photo ---------- */
+  .card-inner{position:relative;}
+  .card-front .player-photo,.card-front .player-photo-placeholder{aspect-ratio:5/4;object-position:center 30%;}
+  .card-back .player-photo-placeholder .icon{display:none;}
+  .card-front .player-body{height:auto;padding:.6rem .7rem .55rem;}
+  .card-front .player-hcap{margin-top:.25rem;}
+  .card-front .flip-hint{margin-top:.35rem!important;font-size:.5rem!important;opacity:.75;}
+  .player-card.team-baber .card-front{box-shadow:inset 4px 0 0 #2f6fae;}
+  .player-card.team-weff .card-front{box-shadow:inset 4px 0 0 #2f8a55;}
+  .player-card.team-baber .card-front .player-photo,.player-card.team-baber .card-front .player-photo-placeholder{border-left:4px solid #2f6fae;}
+  .player-card.team-weff .card-front .player-photo,.player-card.team-weff .card-front .player-photo-placeholder{border-left:4px solid #2f8a55;}
+  .card-back{position:absolute;inset:0;}
+  .card-back .player-photo,.card-back .player-photo-placeholder{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;}
+  .card-back .player-body{position:absolute;inset:0;height:auto;justify-content:flex-end;overflow:auto;padding:.7rem;
+    background:linear-gradient(180deg,rgba(22,41,29,.35),rgba(22,41,29,.92) 45%)!important;}
+  .card-back.team-baber .player-body{background:linear-gradient(180deg,rgba(23,61,97,.35),rgba(23,61,97,.94) 45%)!important;}
+  .card-back.team-weff .player-body{background:linear-gradient(180deg,rgba(23,74,46,.35),rgba(23,74,46,.94) 45%)!important;}
+  .card-back .back-trips{font-size:.72rem;}
+  @media(max-width:380px){.team-block .players-grid{grid-template-columns:repeat(2,1fr)!important;}}
+  @media(max-width:640px){.team-block .players-grid{gap:.6rem!important;padding:.6rem!important;}}
+  /* Players not travelling: folded away. */
+  .out-fold{grid-column:1/-1;}
+  .out-fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.2rem;
+    border-radius:14px;background:var(--card-bg);border:1px solid var(--border);font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);}
+  .out-fold>summary::-webkit-details-marker{display:none;}
+  .out-fold>summary::after{content:'+';font-size:1.3rem;line-height:1;color:var(--gold);}
+  .out-fold[open]>summary::after{content:'\2212';}
+  .out-fold[open]>summary{margin-bottom:1rem;}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 </head>
@@ -232,7 +247,6 @@
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1"/></symbol>
     <symbol id="i-flag" viewBox="0 0 24 24"><path d="M12 17.5V3.5l7 3.3-7 3.3"/><path d="M4.5 20.5c1.8-1.2 4.4-1.9 7.5-1.9s5.7.7 7.5 1.9"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
     <symbol id="i-bar-chart" viewBox="0 0 24 24"><path d="M4 20V10M12 20V4M20 20v-7"/></symbol>
     <symbol id="i-draft" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6M10 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/></symbol>
     <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 15.5c0 1 1 1.8 2.5 1.8s2.5-.7 2.5-1.6c0-2.4-5-1.2-5-3.6 0-.9 1-1.6 2.5-1.6s2.5.8 2.5 1.8M12 7.5v1M12 15.5v1"/></symbol>
@@ -263,22 +277,7 @@
 </div>
 
 <div class="page">
-  <div class="player-search">
-    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-    <input type="text" id="player-search-input" placeholder="Search players..." aria-label="Search players">
-    <span class="player-search-clear" id="player-search-clear" style="display:none;">&times;</span>
-  </div>
-  <div class="search-empty" id="search-empty" style="display:none;">No players match "<span id="search-empty-term"></span>".</div>
 
-  <div class="sort-control">
-    <label for="sort-select" class="sort-label">Sort by</label>
-    <select id="sort-select">
-      <option value="name-asc">Alphabetically &mdash; A to Z</option>
-      <option value="name-desc">Alphabetically &mdash; Z to A</option>
-      <option value="hcap-asc">Handicap &mdash; Low to High</option>
-      <option value="hcap-desc">Handicap &mdash; High to Low</option>
-    </select>
-  </div>
   <div class="players-grid" id="players-grid">
     <div class="skeleton-player-card"><div class="skeleton-player-photo"></div><div class="skeleton-player-text"><div class="skeleton-player-line"></div><div class="skeleton-player-line short"></div></div></div>
     <div class="skeleton-player-card"><div class="skeleton-player-photo"></div><div class="skeleton-player-text"><div class="skeleton-player-line"></div><div class="skeleton-player-line short"></div></div></div>
@@ -749,7 +748,12 @@
         '<div class="tb-stats"><div class="tb-stat"><b>'+members.length+'</b><span>Players</span></div>'+
         (t.key==='baber'||t.key==='weff'?'<div class="tb-stat"><b>'+avg+'</b><span>Avg hcap</span></div>':'')+'</div></div>'+
         '<div class="players-grid"></div>';
-      grid.appendChild(block);
+      if(t.key==='out'&&members.length){
+        // Last year's players who aren't travelling sit behind a tap.
+        var fold=document.createElement('details');fold.className='out-fold';
+        fold.innerHTML='<summary>Marbella 2026 players not travelling &middot; '+members.length+'</summary>';
+        fold.appendChild(block);grid.appendChild(fold);
+      } else grid.appendChild(block);
       blocks[t.key]=block.querySelector('.players-grid');
     });
     filtered.forEach(function(p,i){
@@ -760,7 +764,7 @@
         ?'<img class="player-photo" src="'+p.actionPhoto+'" alt="'+p.name+' action shot" loading="lazy" decoding="async">'
         :'<div class="player-photo-placeholder"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg></div>';
       var card=document.createElement('div');
-      card.className='player-card';
+      card.className='player-card'+(p.team==='baber'||p.team==='weff'?' team-'+p.team:'');
       card.dataset.name=p.name.toLowerCase();
       card.innerHTML=
         '<div class="card-inner">'+
@@ -798,43 +802,11 @@
         }
       });
     });
-    applySearchFilter();
   }
 
-  function applySearchFilter(){
-    var term=document.getElementById('player-search-input').value.trim().toLowerCase();
-    var cards=document.querySelectorAll('#players-grid .player-card');
-    var visibleCount=0;
-    cards.forEach(function(card){
-      var matches=!term||card.dataset.name.indexOf(term)!==-1;
-      card.style.display=matches?'':'none';
-      if(matches)visibleCount++;
-    });
-    document.querySelectorAll('#players-grid .team-block').forEach(function(b){
-      var any=[].some.call(b.querySelectorAll('.player-card'),function(c){return c.style.display!=='none';});
-      b.style.display=any?'':'none';
-    });
-    document.getElementById('player-search-clear').style.display=term?'block':'none';
-    var emptyEl=document.getElementById('search-empty');
-    if(term&&visibleCount===0){
-      document.getElementById('search-empty-term').textContent=term;
-      emptyEl.style.display='block';
-    } else {
-      emptyEl.style.display='none';
-    }
-  }
-  document.getElementById('player-search-input').addEventListener('input',applySearchFilter);
-  document.getElementById('player-search-clear').addEventListener('click',function(){
-    document.getElementById('player-search-input').value='';
-    applySearchFilter();
-  });
 
-  var currentSort='name-asc';
+  var currentSort='name-asc'; // A to Z within each team
 
-  document.getElementById('sort-select').addEventListener('change',function(){
-    currentSort=this.value;
-    render(currentSort);
-  });
 
   /* No render here on purpose — the skeleton stays up until the first
      real render below, once the overrides fetch has actually resolved.

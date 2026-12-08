@@ -593,3 +593,21 @@
 .pending-note{margin:.5rem auto 0;max-width:640px;padding:.55rem .9rem;border-radius:10px;background:#fbf3dc;border:1px solid #e6cf8f;color:#6b5418;
   font-family:var(--serif-body);font-size:.8rem;text-align:center;}
 .pending-note[hidden]{display:none;}
+
+/* Shots calculator on the scoring screen. */
+.shots-card{margin:.7rem 0 .2rem;}
+.shots-hole{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;padding:.6rem .75rem;border-radius:10px;background:#fbf3dc;border:1px solid #e6cf8f;}
+.shots-hole .sh-k{font-family:var(--serif-body);font-size:.6rem;letter-spacing:2px;text-transform:uppercase;color:#6b5418;font-weight:700;margin-right:.2rem;}
+.sh-p{display:inline-flex;align-items:center;padding:.2rem .6rem;border-radius:999px;font-size:.8rem;font-weight:700;color:#fff;}
+.sh-p.blue{background:#2f6fae;}.sh-p.green{background:#2f8a55;}
+.sh-none{font-size:.82rem;color:#6b5418;}
+.shots-all{margin-top:.45rem;font-size:.8rem;}
+.shots-all summary{cursor:pointer;color:var(--text-muted,#5c6259);font-size:.72rem;letter-spacing:1px;text-transform:uppercase;padding:.3rem 0;}
+.shots-all table{width:100%;border-collapse:collapse;margin-top:.3rem;}
+.shots-all td{padding:.35rem .3rem;border-top:1px solid rgba(0,0,0,.07);}
+.shots-all td:first-child{font-weight:600;}
+.shots-all td:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums;}
+.shots-all tr.blue td:first-child{box-shadow:inset 3px 0 0 #2f6fae;padding-left:.5rem;}
+.shots-all tr.green td:first-child{box-shadow:inset 3px 0 0 #2f8a55;padding-left:.5rem;}
+.shots-foot{margin-top:.4rem;font-size:.7rem;color:var(--text-muted,#5c6259);}
+.shots-warn{margin-top:.35rem;font-size:.75rem;color:#8a3f1d;}

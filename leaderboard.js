@@ -1297,9 +1297,73 @@
     2:[5,4,3,4,4,4,3,5,4,4,4,3,4,3,5,4,4,5]
   };
   var COURSE_INDEX={
-    1:[1,17,5,9,15,11,3,7,13,2,10,14,6,16,4,18,12,8],
+    // Quinta do Vale stroke index from the published scorecards
+    // (golf4holland, Swing by Swing, Offcourse agree; 7th is SI 1).
+    1:[11,15,7,17,13,5,1,3,9,6,4,16,10,8,2,18,14,12],
     2:[3,1,11,13,7,17,15,5,9,16,2,14,4,18,8,12,10,6]
   };
+  /* White tees, men. Course handicap = index x slope / 113 + (rating - par),
+     rounded, at 100%. In each match the lowest course handicap plays off
+     scratch and everyone else gets the difference, given on the holes
+     with the lowest stroke index first (a second shot on the hardest
+     holes once someone gets more than 18). */
+  var COURSE_RATING={
+    1:{name:'Quinta do Vale',rating:74.0,slope:132,par:72},
+    2:{name:'Isla Canela Links',rating:73.4,slope:126,par:72}
+  };
+  var HCP_INDEX={};
+  ROSTER.forEach(function(r){HCP_INDEX[r.name]=r.hcap;});
+  function indexOf(name){
+    var v=HCP_INDEX[name];
+    if(v==null||/^\s*(tbc)?\s*$/i.test(String(v)))return null;
+    var n=parseFloat(String(v).replace(',','.').replace('+','-'));
+    return isNaN(n)?null:n;
+  }
+  function courseHcap(hi,day){
+    var c=COURSE_RATING[day];if(!c||hi==null)return null;
+    return Math.round(hi*c.slope/113+(c.rating-c.par));
+  }
+  // Everyone in a match with their course handicap and shots received.
+  function matchShots(m){
+    var people=[];
+    [['baber','blue'],['weff','green']].forEach(function(side){
+      String(m[side[0]+'_players']||'').split('&').map(function(n){return n.trim();}).filter(Boolean).forEach(function(n){
+        var hi=indexOf(n);people.push({name:n,team:side[1],hi:hi,ch:courseHcap(hi,m.day)});
+      });
+    });
+    var missing=people.filter(function(p){return p.ch==null;});
+    if(!people.length||/pair \d|player \d/i.test((m.baber_players||'')+(m.weff_players||'')))return null;
+    var low=Math.min.apply(null,people.filter(function(p){return p.ch!=null;}).map(function(p){return p.ch;}));
+    people.forEach(function(p){p.shots=p.ch==null?null:p.ch-low;});
+    return {people:people,missing:missing};
+  }
+  function shotsOnHole(shots,si){
+    if(!shots||shots<0)return 0;
+    return Math.floor(shots/18)+(si<=shots%18?1:0);
+  }
+  function shotsHTML(m,holeNum,done){
+    var ms=matchShots(m);if(!ms)return '';
+    var si=(COURSE_INDEX[m.day]||[])[holeNum-1];
+    var html='<div class="shots-card">';
+    if(!done&&si){
+      var getting=ms.people.filter(function(p){return p.shots!=null&&shotsOnHole(p.shots,si)>0;});
+      html+='<div class="shots-hole"><span class="sh-k">Shots on hole '+holeNum+'</span>'
+        +(getting.length?getting.map(function(p){var n=shotsOnHole(p.shots,si);
+            return '<span class="sh-p '+p.team+'">'+esc(p.name.split(' ')[0])+(n>1?' &times;'+n:'')+'</span>';}).join('')
+          :'<span class="sh-none">None</span>')+'</div>';
+    }
+    html+='<details class="shots-all"><summary>Handicaps for this match</summary><table>'
+      +ms.people.map(function(p){
+        return '<tr class="'+p.team+'"><td>'+esc(p.name)+'</td><td>'+(p.hi==null?'&ndash;':esc(String(HCP_INDEX[p.name])))+'</td>'
+          +'<td>'+(p.ch==null?'Needed':p.ch)+'</td><td>'+(p.shots==null?'':p.shots===0?'Scratch':p.shots+(p.shots===1?' shot':' shots'))+'</td></tr>';
+      }).join('')
+      +'</table><div class="shots-foot">Index, course handicap, shots. '+esc((COURSE_RATING[m.day]||{}).name||'')+' whites, '
+      +(COURSE_RATING[m.day]?COURSE_RATING[m.day].rating+' / '+COURSE_RATING[m.day].slope:'')+', full handicap, off the lowest.</div>'
+      +(ms.missing.length?'<div class="shots-warn">No handicap for '+esc(ms.missing.map(function(p){return p.name;}).join(', '))+'. Add it on their Players card.</div>':'')
+      +'</details></div>';
+    return html;
+  }
+
   var COURSE_DIST={
     1:[518,178,445,522,153,452,568,388,214,612,417,194,548,171,441,126,515,337],
     2:[565,449,191,359,453,331,243,492,398,335,462,205,454,240,546,416,417,598]
@@ -1330,10 +1394,12 @@
     'Oscar Hinojosa':'images/players/oscar-hinojosa-face.webp'
   };
   if(sb){
-    sb.from('bci_player_photos').select('player_name,photo_url').then(function(res){
+    sb.from('bci_player_photos').select('player_name,photo_url,hcap').then(function(res){
       if(res.error||!res.data)return;
       res.data.forEach(function(row){
         if(row.photo_url)PLAYER_PHOTOS[row.player_name]=row.photo_url;
+        // Handicaps kept up to date on the Players page win over the list here.
+        if(row.hcap&&!/^\s*tbc\s*$/i.test(row.hcap))HCP_INDEX[row.player_name]=row.hcap;
       });
     }).catch(function(){/* photo overrides are best-effort — hardcoded fallbacks still show */});
   }
@@ -1923,6 +1989,7 @@
       +'</div>';
     }
     var controls=(done?'':'<div class="next-hole">Hole '+holeNum+' result</div>'+holeDetail)
+        +shotsHTML(m,holeNum,done)
         +'<div class="hole-btns">'
           +'<button class="hb baber" data-act="b"'+(done?' disabled':'')+'>Blue<br>win</button>'
           +'<button class="hb halve" data-act="h"'+(done?' disabled':'')+'>Halved</button>'

@@ -550,7 +550,10 @@
           currentUser=session.user;
           btn.textContent='\u2022\u2022\u2022';
           sb.from('bci_profiles').select('name').eq('id',session.user.id).single().then(function(res){
-            currentName=(res.data&&res.data.name)?res.data.name:session.user.email;
+            // No name saved on the account: use the first part of the email
+            // address, so brian.hinojosa@... shows as "Brian".
+            var local=String(session.user.email||'').split('@')[0].split(/[._\-+0-9]/).filter(Boolean)[0]||'';
+            currentName=(res.data&&res.data.name)?res.data.name:(local?local.charAt(0).toUpperCase()+local.slice(1).toLowerCase():'Account');
             btn.textContent=currentName.split(' ')[0];
           });
           renderSignedIn();

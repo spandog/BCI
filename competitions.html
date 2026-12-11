@@ -126,6 +126,9 @@
   .cc-kicker,.cc-course{z-index:2;text-shadow:0 1px 8px rgba(0,0,0,0.5);}
   .cc-kicker{position:absolute;left:1rem;top:0.85rem;font-size:0.62rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold-light);font-weight:700;}
   .cc-course{position:absolute;right:1rem;top:0.85rem;font-size:0.7rem;color:rgba(255,255,255,0.9);}
+  .cc-hole{position:absolute;left:1rem;bottom:0.8rem;z-index:2;padding:0.3rem 0.65rem;border-radius:999px;background:rgba(12,24,17,0.78);
+    border:1px solid rgba(221,194,126,0.6);color:#fff;font-size:0.72rem;font-weight:600;letter-spacing:0.3px;}
+  .entry-hole{margin:-0.3rem 0 0.8rem;font-size:0.78rem;color:var(--text-muted);}
   .cc-tracer{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible;}
   .ld-arc{fill:none;stroke:#fff3c9;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;
     filter:drop-shadow(0 0 4px rgba(221,194,126,0.9));}
@@ -336,6 +339,13 @@
     return img+'<span class="ntp-mark" style="left:'+ph.pin[0]+'%;top:'+ph.pin[1]+'%" aria-hidden="true"><i></i><i></i></span>';
   }
 
+  // The prize holes: longest drive on the longest par 4, nearest the pin
+  // on the shortest par 3, from the white tees (published scorecards).
+  var PRIZE_HOLES={
+    1:{ld:{hole:'6th',par:4,m:416},ntp:{hole:'16th',par:3,m:112}},
+    2:{ld:{hole:'11th',par:4,m:413},ntp:{hole:'3rd',par:3,m:159}}
+  };
+  function holeText(d,type){var h=(PRIZE_HOLES[d]||{})[type];return h?h.hole+' hole \u00B7 par '+h.par+' \u00B7 '+h.m+'m':'';}
   function compCard(type,icon,title,course){
     var entries=state.data[state.day][type].entries;
     var w=entries.length?entries[entries.length-1]:null;
@@ -343,7 +353,8 @@
     var changes=0;
     for(var i=1;i<entries.length;i++)if(entries[i].name!==entries[i-1].name)changes++;
     return '<article class="cc cc-'+type+'">'
-      +'<div class="cc-art">'+art(type)+'<span class="cc-kicker">'+title+'</span><span class="cc-course">'+esc(course)+'</span></div>'
+      +'<div class="cc-art">'+art(type)+'<span class="cc-kicker">'+title+'</span><span class="cc-course">'+esc(course)+'</span>'
+        +(holeText(state.day,type)?'<span class="cc-hole">'+holeText(state.day,type)+'</span>':'')+'</div>'
       +'<div class="cc-body">'
         +'<div><div class="cc-label">'+(w?'Current holder':'Up for grabs')+'</div>'
         +'<div class="cc-winner'+(w?'':' none')+'">'+(w?esc(w.name):'No entry yet')+'</div></div>'
@@ -384,6 +395,7 @@
 
   function entryCard(type,icon,title,d,placeholder){
     return '<div class="entry-card"><h4><span class="eh"><svg class="icon eh-svg" aria-hidden="true"><use href="#'+icon+'"/></svg></span> '+title+' — Day '+d+'</h4>'
+      +(holeText(d,type)?'<div class="entry-hole">'+holeText(d,type)+'</div>':'')
       +'<div class="entry-group"><label>Player Name</label><input type="text" id="'+type+'-name" placeholder="'+placeholder+'"></div>'
       +'<button class="entry-btn" id="'+type+'-add-btn">Add Entry</button>'
       +(state.data[d][type].entries.length>0?'<button class="entry-btn" id="'+type+'-clear-btn" style="background:#dc2626;margin-top:6px;">Clear All</button>':'')

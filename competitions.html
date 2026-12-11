@@ -128,6 +128,11 @@
   .cc-course{position:absolute;right:1rem;top:0.85rem;font-size:0.7rem;color:rgba(255,255,255,0.9);}
   .cc-hole{position:absolute;left:1rem;bottom:0.8rem;z-index:2;padding:0.3rem 0.65rem;border-radius:999px;background:rgba(12,24,17,0.78);
     border:1px solid rgba(221,194,126,0.6);color:#fff;font-size:0.72rem;font-weight:600;letter-spacing:0.3px;}
+  .mine{margin-top:0.8rem;border-top:1px solid var(--border);padding-top:0.6rem;}
+  .mine-k{font-size:0.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);font-weight:600;margin-bottom:0.3rem;}
+  .mine-row{display:flex;align-items:center;justify-content:space-between;gap:0.6rem;padding:0.35rem 0;font-size:0.9rem;}
+  .mine-row small{color:var(--text-muted);}
+  .mine-rm{border:1px solid var(--border);background:none;border-radius:999px;padding:0.3rem 0.75rem;font-size:0.72rem;cursor:pointer;color:#8a3f1d;}
   .entry-hole{margin:-0.3rem 0 0.8rem;font-size:0.78rem;color:var(--text-muted);}
   .cc-tracer{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible;}
   .ld-arc{fill:none;stroke:#fff3c9;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;
@@ -398,7 +403,9 @@
       +(holeText(d,type)?'<div class="entry-hole">'+holeText(d,type)+'</div>':'')
       +'<div class="entry-group"><label>Player Name</label><input type="text" id="'+type+'-name" placeholder="'+placeholder+'"></div>'
       +'<button class="entry-btn" id="'+type+'-add-btn">Add Entry</button>'
-      +(state.data[d][type].entries.length>0?'<button class="entry-btn" id="'+type+'-clear-btn" style="background:#dc2626;margin-top:6px;">Clear All</button>':'')
+      +mineList(d,type)
+      // Clear all is for signed-in organisers only; the database refuses it for anyone else.
+      +(isOrganiser&&state.data[d][type].entries.length>0?'<button class="entry-btn" id="'+type+'-clear-btn" style="background:#dc2626;margin-top:6px;">Clear All (organisers)</button>':'')
       +'</div>';
   }
 
@@ -410,6 +417,10 @@
 
     ['ld','ntp'].forEach(function(type){
       document.getElementById(type+'-add-btn').addEventListener('click',function(){addEntry(type);});
+      [].forEach.call(document.querySelectorAll('.mine-rm'),function(b){
+        if(b.dataset.wired)return;b.dataset.wired='1';
+        b.addEventListener('click',function(){removeMine(b.dataset.id);});
+      });
       var clear=document.getElementById(type+'-clear-btn');
       if(clear)clear.addEventListener('click',function(){clearEntries(type);});
       document.getElementById(type+'-name').addEventListener('keydown',function(e){
@@ -418,13 +429,52 @@
     });
   }
 
+  /* Each phone has its own private key. Entries it logs carry the key
+     (stored only as a hash), so it can remove its own entries later and
+     nobody else's. */
+  function myKey(){
+    var k='';try{k=localStorage.getItem('bci-comp-key')||'';}catch(e){}
+    if(!k){
+      var a=new Uint8Array(16);(window.crypto||{}).getRandomValues?crypto.getRandomValues(a):a.forEach(function(_,i){a[i]=Math.random()*256|0;});
+      k=Array.prototype.map.call(a,function(b){return ('0'+b.toString(16)).slice(-2);}).join('');
+      try{localStorage.setItem('bci-comp-key',k);}catch(e){}
+    }
+    return k;
+  }
+  function myIds(){try{return JSON.parse(localStorage.getItem('bci-comp-mine')||'[]');}catch(e){return [];}}
+  function saveIds(ids){try{localStorage.setItem('bci-comp-mine',JSON.stringify(ids));}catch(e){}}
+  function mineList(d,type){
+    var mine=myIds();
+    var list=state.data[d][type].entries.filter(function(e){return mine.indexOf(e.id)!==-1;});
+    if(!list.length)return '';
+    return '<div class="mine"><div class="mine-k">Logged from this phone</div>'
+      +list.map(function(e){return '<div class="mine-row"><span>'+esc(e.name)+(e.time?' <small>'+esc(e.time)+'</small>':'')+'</span>'
+        +'<button type="button" class="mine-rm" data-id="'+esc(e.id)+'">Remove</button></div>';}).join('')+'</div>';
+  }
+  function removeMine(id){
+    if(!confirm('Remove this entry?'))return;
+    sb.rpc('bci_side_comp_delete_mine',{p_id:id,p_key:myKey()}).then(function(res){
+      if(res.error||res.data!==true){alert('Could not remove that entry. Only the phone that logged it can.');return;}
+      saveIds(myIds().filter(function(x){return x!==id;}));
+      fetchEntries();
+    });
+  }
+  var isOrganiser=false;
+  if(sb){
+    sb.auth.getSession().then(function(r){
+      if(!r||!r.data||!r.data.session)return;
+      return sb.rpc('bci_is_organiser').then(function(res){if(res&&res.data===true){isOrganiser=true;renderScorer();}});
+    }).catch(function(){});
+  }
+
   function addEntry(type){
     if(!sb){alert('Not connected — try reloading the page.');return;}
     var input=document.getElementById(type+'-name');
     var name=input.value.trim();
     if(!name){alert('Please enter a player name.');return;}
-    sb.from('bci_side_competitions').insert({day:state.day,type:type,name:name,logged_at:timeNow()}).then(function(res){
+    sb.from('bci_side_competitions').insert({day:state.day,type:type,name:name,logged_at:timeNow(),owner_hash:myKey()}).select('id').then(function(res){
       if(res.error){alert('Could not save: '+res.error.message);return;}
+      if(res.data&&res.data[0])saveIds(myIds().concat([res.data[0].id]));
       input.value='';
       fetchEntries();
     });
@@ -433,8 +483,9 @@
   function clearEntries(type){
     if(!confirm('Clear all entries for this competition?'))return;
     if(!sb)return;
-    sb.from('bci_side_competitions').delete().eq('day',state.day).eq('type',type).then(function(res){
+    sb.from('bci_side_competitions').delete({count:'exact'}).eq('day',state.day).eq('type',type).then(function(res){
       if(res.error){alert('Could not clear: '+res.error.message);return;}
+      if(res.count===0){alert('Only a signed-in organiser can clear entries.');return;}
       fetchEntries();
     });
   }
@@ -452,7 +503,7 @@
   renderDisplay();
   setInterval(fetchEntries,30000);
   renderScorer();
-  setInterval(function(){loadState();renderDisplay();},30000);
+  setInterval(renderDisplay,30000);
 })();
 </script>
 <script src="hero-gallery.js"></script>

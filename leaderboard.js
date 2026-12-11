@@ -294,6 +294,21 @@
       tallyEl.innerHTML='';
       return;
     }
+    var legend=document.querySelector('#summary-panel .hole-legend');
+    var tbc=function(str){return /pair \d|player \d/i.test(str||'')||!String(str||'').trim();};
+    var isSet=function(m){return !tbc(m.baber_players)&&!tbc(m.weff_players);};
+    // Before the captains have named anyone for this day, one line says
+    // when the lineups come instead of a list of TBC rows.
+    if(!list.some(isSet)){
+      var FIRST={1:'14:00',2:'12:00'};
+      rowsEl.innerHTML='<div class="lineup-wait"><b>Day '+state.day+' lineups aren\u2019t set yet</b>'
+        +'<span>The captains set the matches the night before. First tee '+FIRST[state.day]+' at '+({1:'Quinta do Vale',2:'Isla Canela Links'})[state.day]+'.</span></div>';
+      tallyEl.innerHTML='';
+      if(legend)legend.style.display='none';
+      return;
+    }
+    var started=list.some(function(m){return calc(m).status!=='upcoming';});
+    if(legend)legend.style.display=started?'':'none';
     var blueLeading=0,greenLeading=0;
     rowsEl.innerHTML=list.map(function(m){
       var c=calc(m);
@@ -316,11 +331,13 @@
         +'<div class="sr-pairing'+(baberLead?' leading lead-baber':'')+'">'+faceStack(m.baber_players,'baber')+'<span class="sr-names">'+nameLines(m.baber_players)+'</span></div>'
         +'<div class="sr-mid">'+mid+'</div>'
         +'<div class="sr-pairing sr-right'+(weffLead?' leading lead-weff':'')+'">'+faceStack(m.weff_players,'weff')+'<span class="sr-names">'+nameLines(m.weff_players)+'</span></div>'
-        +'<button class="sr-edit" data-id="'+esc(m.id)+'" aria-label="Enter score" title="Enter score">'
-          +'<svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button>'
+        // No scoring button until both sides of the match have players.
+        +(isSet(m)?'<button class="sr-edit" data-id="'+esc(m.id)+'" aria-label="Enter score" title="Enter score">'
+          +'<svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button>':'<span class="sr-edit-gap" aria-hidden="true"></span>')
         +'</div>';
     }).join('');
-    tallyEl.innerHTML='<span class="st-blue">Blue leading '+blueLeading+'</span><span class="st-green">Green leading '+greenLeading+'</span>';
+    // The running count only means something once a hole has been played.
+    tallyEl.innerHTML=started?'<span class="st-blue">Blue leading '+blueLeading+'</span><span class="st-green">Green leading '+greenLeading+'</span>':'';
     Array.prototype.forEach.call(rowsEl.querySelectorAll('.sr-edit'),function(btn){
       btn.addEventListener('click',function(){openScoreView(btn.dataset.id);});
     });

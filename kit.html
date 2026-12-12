@@ -285,6 +285,10 @@
   .bb-btn{flex-shrink:0;padding:.65rem 1rem;border-radius:999px;background:var(--gold);color:var(--green-dark);text-decoration:none;font-size:.68rem;letter-spacing:1.8px;text-transform:uppercase;font-weight:700;}
   @media(min-width:900px){.basket-bar{bottom:24px;}}
   #order-anchor{scroll-margin-top:80px;}
+
+  /* The product cards below show the shirts, so the header keeps to the title on phones. */
+  @media(max-width:640px){body.shop .shop-hero{padding:1.1rem 1.25rem 1rem!important;min-height:0!important;}body.shop .shop-hero .sh-shirts{display:none;}
+    body.shop .shop-hero h1{font-size:clamp(1.9rem,7vw,2.4rem)!important;}body.shop .shop-hero .sh-status{margin-top:.6rem;}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 </head>

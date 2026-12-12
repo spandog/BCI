@@ -148,7 +148,7 @@
   <div class="form-card auth-card" id="form-card">
     <label for="su-name">Full Name</label>
     <input type="text" id="su-name" placeholder="e.g. James Baber">
-    <div class="field-hint">Enter it exactly how you'd like it to appear on the site.</div>
+    <div class="field-hint" id="su-name-hint">Enter it exactly how you'd like it to appear on the site.</div>
 
     <label for="su-country">Nationality</label>
     <select id="su-country">
@@ -359,7 +359,7 @@
       <label class="picker" for="su-face">
         <input type="file" id="su-face" accept="image/*">
         <span class="pk-img" id="pk-face"></span>
-        <span class="pk-t">Face photo</span><span class="pk-s">Head and shoulders</span>
+        <span class="pk-t">Face photo</span><span class="pk-s" id="pk-face-sub">Head and shoulders</span>
       </label>
       <label class="picker" for="su-action">
         <input type="file" id="su-action" accept="image/*">
@@ -435,6 +435,61 @@
       if(card){var ph=document.getElementById('pc-photo');ph.style.backgroundImage='url("'+url+'")';ph.classList.add('has');}
     });
   }
+  /* ---------- already on the site? fill in what we have ----------
+     When the name typed matches a player (ignoring capitals, spaces and
+     punctuation), the form fills in their nationality, handicap and
+     current photo, and tidies the name to their spelling. Anything they
+     change overwrites it; anything they leave stays as it is. */
+  var KNOWN={"James Baber":{"h":"23","c":"scotland","p":"images/players/james-baber-face.webp"},"Kane Bailey":{"h":"22","c":"england","p":"images/players/kane-bailey-face.webp"},"Mark Brackenridge":{"h":"21","c":"england","p":"images/players/mark-brackenridge-face.webp"},"Aaron Davies":{"h":"13","c":"england","p":"images/players/aaron-davies-face.webp"},"Will Dodgson":{"h":"23","c":"england","p":"images/players/will-dodgson-face.webp"},"Matt Higgins":{"h":"25","c":"england","p":"images/players/matt-higgins-face.webp"},"Brian Hinojosa":{"h":"10.0","c":"ES","p":"images/players/brian-hinojosa-face.webp"},"Rich Horsley":{"h":"23","c":"NZ","p":"images/players/rich-horsley-face.webp"},"Ted Keeling":{"h":"5.6","c":"england","p":"images/players/ted-keeling-face.webp"},"Louis Kelly":{"h":"11.8","c":"england","p":"images/players/louis-kelly-face.webp"},"Sean Mongan":{"h":"24","c":"england","p":"images/players/sean-mongan-face.webp"},"Dan Simkin":{"h":"5.7","c":"england","p":"images/players/dan-simkin-face.webp"},"Jack Taggart":{"h":"6","c":"england","p":"images/players/jack-taggart-face.webp"},"Alex Tinawi":{"h":"7.2","c":"PL","p":"images/players/alex-tinawi-face.webp"},"Tony Bryant":{"h":"13","c":"NZ","p":"images/players/tony-bryant-face.webp"},"Matt Wreford":{"h":"16","c":"england","p":"images/players/matt-wreford-face.webp"},"Jack Brown":{"h":"","c":"","p":""},"Oscar Hinojosa":{"h":"8.9","c":"ES","p":"images/players/oscar-hinojosa-face.webp"},"Will Reed":{"h":"","c":"","p":""},"Aaron Sonatun":{"h":"","c":"","p":""},"Angus Killin":{"h":"","c":"","p":""},"Nick Lynch":{"h":"","c":"","p":""},"Emory Garrett":{"h":"","c":"","p":""}};
+  var players={};
+  function key(n){return String(n||'').toLowerCase().replace(/[^a-z]/g,'');}
+  Object.keys(KNOWN).forEach(function(n){players[key(n)]={name:n,hcap:KNOWN[n].h,country:KNOWN[n].c,photo:KNOWN[n].p};});
+  if(sb){
+    sb.from('bci_player_photos').select('player_name,hcap,country,photo_url,hidden').then(function(r){
+      (r&&r.data||[]).forEach(function(x){
+        var k=key(x.player_name),cur=players[k]||{name:x.player_name,hcap:'',country:'',photo:''};
+        cur.name=x.player_name;
+        if(x.hcap&&!/^\s*tbc\s*$/i.test(x.hcap))cur.hcap=x.hcap;
+        if(x.country)cur.country=x.country;
+        if(x.photo_url&&!x.hidden)cur.photo=x.photo_url;
+        players[k]=cur;
+      });
+      matchName(false);
+    }).catch(function(){});
+  }
+  var existing=null,filled={};
+  var hintEl=document.getElementById('su-name-hint'),HINT=hintEl.textContent;
+  function setFace(url){
+    var box=document.getElementById('pk-face'),ph=document.getElementById('pc-photo');
+    box.style.backgroundImage=url?'url("'+url+'")':'';box.parentNode.classList.toggle('has',!!url);
+    ph.style.backgroundImage=url?'url("'+url+'")':'';ph.classList.toggle('has',!!url);
+  }
+  function matchName(tidy){
+    var m=players[key(nameEl.value)];
+    var hasNewFace=!!document.getElementById('su-face').files[0];
+    if(!m||!key(nameEl.value)){
+      if(existing){
+        // Name changed away from a match: take back only what we filled in.
+        if(filled.country&&ctryEl.value===filled.country)ctryEl.value='';
+        if(filled.hcap&&hcapEl.value===filled.hcap)hcapEl.value='';
+        if(!hasNewFace)setFace('');
+        document.getElementById('pk-face-sub').textContent='Head and shoulders';
+        existing=null;filled={};hintEl.textContent=HINT;paint();
+      }
+      return;
+    }
+    existing=m;
+    if(tidy&&nameEl.value.trim()!==m.name)nameEl.value=m.name;
+    if(m.country&&!ctryEl.value&&[].some.call(ctryEl.options,function(o){return o.value===m.country;})){ctryEl.value=m.country;filled.country=m.country;}
+    if(m.hcap&&!hcapEl.value.trim()){hcapEl.value=m.hcap;filled.hcap=m.hcap;}
+    if(m.photo&&!hasNewFace){setFace(m.photo);document.getElementById('pk-face-sub').textContent='Your current photo. Tap to change it.';}
+    hintEl.textContent='Welcome back, '+m.name.split(' ')[0]+'. We\u2019ve filled in what we already have. Change anything that\u2019s out of date.';
+    paint();
+  }
+  var nameTimer=null;
+  nameEl.addEventListener('input',function(){clearTimeout(nameTimer);nameTimer=setTimeout(function(){matchName(false);},350);});
+  nameEl.addEventListener('blur',function(){matchName(true);});
+
   showPhoto(document.getElementById('su-face'),'pk-face',true);
   showPhoto(document.getElementById('su-action'),'pk-action',false);
   paint();
@@ -454,7 +509,7 @@
       statusEl.className='form-status error';
       return;
     }
-    if(!faceFile){
+    if(!faceFile&&!(existing&&existing.photo)){
       statusEl.textContent='Please choose a face photo.';
       statusEl.className='form-status error';
       return;
@@ -496,7 +551,8 @@
       });
     }
 
-    var faceP=uploadOne(faceFile,'face',800);
+    // Already have a photo and didn't pick a new one: keep the current one.
+    var faceP=faceFile?uploadOne(faceFile,'face',800):Promise.resolve(null);
     var actionP=actionFile?uploadOne(actionFile,'action',1600):Promise.resolve(null);
 
     // Someone already on the site keeps their team, past trips and anything
@@ -511,7 +567,8 @@
       // signed_up_at marks this as a sign-up, which is what puts a player in
       // the squad. Players added from the admin panel don't get it.
       var stamp=new Date().toISOString();
-      var update={player_name:urls[2]||name,updated_at:stamp,signed_up_at:stamp,hidden:false,photo_url:urls[0]};
+      var update={player_name:urls[2]||(existing&&existing.name)||name,updated_at:stamp,signed_up_at:stamp,hidden:false};
+      if(urls[0])update.photo_url=urls[0];
       if(hcap)update.hcap=hcap;
       if(country)update.country=country;
       if(urls[1])update.action_photo_url=urls[1];

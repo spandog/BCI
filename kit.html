@@ -560,6 +560,9 @@
   var selected={baber_polo:false,weff_polo:false,cap:false,gilet:false};
   var sizes={baber_polo:null,weff_polo:null,cap:null,gilet:null};
   var qtys={baber_polo:0,weff_polo:0,cap:0,gilet:0};
+  // What people see. The checkout server still keys prices on its own names (SERVER_NAME).
+  var LABEL={baber_polo:'Blue polo',weff_polo:'Green polo',cap:'Cap',gilet:'Gilet'};
+  var SERVER_NAME={baber_polo:'Baber polo',weff_polo:'Weff polo',cap:'Cap',gilet:'Gilet'};
 
   var SUPABASE_URL='https://ccczckdewwlpofgjigdi.supabase.co';
   var SUPABASE_ANON_KEY='sb_publishable_9ZVOAL9qqv8uaLBq-DM_iA_ODMnweui';
@@ -709,11 +712,11 @@
     var itemsHtml='<div class="order-item"><span class="item-name">Prize Fund</span><span class="item-price">£'+PRIZE_FUND.toFixed(2)+'</span></div>';
     items.forEach(function(k){
       var sub=prices[k]*qtys[k]; total+=sub;
-      var name=k.charAt(0).toUpperCase()+k.slice(1).replace('_',' ');
-      orderLines.push(name+' ('+sizes[k]+') x'+qtys[k]+' — £'+sub.toFixed(2));
+      var name=LABEL[k];
+      orderLines.push(name+' ('+sizes[k]+') x'+qtys[k]+' · £'+sub.toFixed(2));
       recapItems.push({name:name,size:sizes[k],qty:qtys[k]});
-      dbItems.push({item:name,size:sizes[k],qty:qtys[k],price:prices[k]});
-      itemsHtml+='<div class="order-item"><span class="item-name">'+name+' — '+sizes[k]+' × '+qtys[k]+'</span><span class="item-price">£'+sub.toFixed(2)+'</span></div>';
+      dbItems.push({item:SERVER_NAME[k],size:sizes[k],qty:qtys[k],price:prices[k]});
+      itemsHtml+='<div class="order-item"><span class="item-name">'+name+' · '+sizes[k]+' × '+qtys[k]+'</span><span class="item-price">£'+sub.toFixed(2)+'</span></div>';
     });
 
     var payload={name:currentProfileName||currentUser.email,order:orderLines.join('\n'),total:'£'+total.toFixed(2),notes:notes||'None'};
@@ -805,8 +808,8 @@
     var html='<div class="order-item"><span class="item-name">Prize Fund</span><span class="item-price">£'+PRIZE_FUND.toFixed(2)+'</span></div>';
     items.forEach(function(k){
       var sub=prices[k]*qtys[k]; total+=sub;
-      var name=k.charAt(0).toUpperCase()+k.slice(1).replace('_',' ');
-      var sizeStr=' — '+(sizes[k]||'No size selected');
+      var name=LABEL[k];
+      var sizeStr=sizes[k]?' · '+sizes[k]:' · pick a size';
       var qtyStr=' × '+qtys[k];
       html+='<div class="order-item"><span class="item-name">'+name+sizeStr+qtyStr+'</span><span class="item-price">£'+sub.toFixed(2)+'</span></div>';
     });

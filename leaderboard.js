@@ -302,7 +302,8 @@
     if(!list.some(isSet)){
       var FIRST={1:'14:00',2:'12:00'};
       rowsEl.innerHTML='<div class="lineup-wait"><b>Day '+state.day+' lineups aren\u2019t set yet</b>'
-        +'<span>The captains set the matches the night before. First tee '+FIRST[state.day]+' at '+({1:'Quinta do Vale',2:'Isla Canela Links'})[state.day]+'.</span></div>';
+        +'<span>The captains set the matches the night before. First tee '+FIRST[state.day]+' at '+({1:'Quinta do Vale',2:'Isla Canela Links'})[state.day]+'.</span>'
+        +'<a class="lineup-link" href="lineup.html?day='+state.day+'">Follow the lineup</a></div>';
       tallyEl.innerHTML='';
       if(legend)legend.style.display='none';
       return;

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>The Lineup · Book Club Invitational</title>
+<meta name="description" content="Who's playing who at the Book Club Invitational, Algarve 2027.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Book Club Invitational">
+<meta property="og:title" content="The Lineup · Algarve 2027">
+<meta property="og:description" content="The captains' lineups, revealed match by match.">
+<meta property="og:url" content="https://www.bcinvitational.com/lineup.html">
+<meta property="og:image" content="https://www.bcinvitational.com/og-live-2027.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#07100b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Lora:wght@600;700&family=Public+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#07100b;--gold:#c9a84c;--gold-light:#e6cf8f;--blue:#1f4f7e;--blue-hi:#2f6fae;--green:#1f6040;--green-hi:#2f8a55;--text:#f4f2ec;--muted:rgba(244,242,236,.66);--line:rgba(255,255,255,.12);
+  --serif:'Cormorant Garamond',Georgia,serif;--lora:'Lora',Georgia,serif;--sans:'Public Sans',Arial,sans-serif;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:var(--night);color:var(--text);font-family:var(--sans);padding:0 max(16px,env(safe-area-inset-left,0px)) 6rem;}
+.bg{position:fixed;inset:-20px;z-index:-2;background:url('images/course2.webp') center 55%/cover;filter:blur(6px) saturate(.9);}
+.bg::after{content:'';position:fixed;inset:0;background:linear-gradient(180deg,rgba(6,14,9,.84),rgba(6,14,9,.78) 40%,rgba(6,14,9,.93));}
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(.8rem + env(safe-area-inset-top,0px)) 0 .4rem;max-width:720px;margin:0 auto;}
+.home{font-family:var(--serif);font-weight:700;font-size:1.15rem;letter-spacing:.08em;color:var(--gold-light);text-decoration:none;}
+.tabs{display:flex;gap:.35rem;}
+.tabs a{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:.4rem .75rem;}
+.tabs a.on{color:var(--night);background:var(--gold);border-color:var(--gold);}
+main{max-width:720px;margin:0 auto;}
+.head{text-align:center;padding:1.6rem 0 1.2rem;}
+.k{font-size:.62rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);font-weight:700;}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(2.6rem,12vw,4rem);line-height:.95;margin-top:.4rem;}
+h1 .n{font-family:var(--lora);font-size:.8em;}
+.sub{margin-top:.6rem;color:var(--muted);font-size:.9rem;}
+.wait{display:flex;justify-content:center;gap:.6rem;margin:1.4rem 0 .8rem;flex-wrap:wrap;}
+.cap{display:flex;align-items:center;gap:.6rem;padding:.6rem .9rem;border-radius:12px;border:1px solid var(--line);background:rgba(8,16,11,.6);}
+.cap img{width:38px;height:38px;border-radius:8px;object-fit:cover;}
+.cap b{display:block;font-family:var(--lora);font-size:.95rem;}
+.cap span{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.cap.in span{color:var(--gold-light);}
+.cap.blue{box-shadow:inset 3px 0 0 var(--blue-hi);}.cap.green{box-shadow:inset 3px 0 0 var(--green-hi);}
+.note{text-align:center;color:var(--muted);font-size:.85rem;line-height:1.55;max-width:26rem;margin:0 auto;}
+.matches{display:flex;flex-direction:column;gap:.6rem;}
+.m{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.5rem;padding:.75rem .7rem;border-radius:12px;background:rgba(8,16,11,.72);border:1px solid var(--line);
+  opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s cubic-bezier(.2,.9,.25,1);}
+.m.on{opacity:1;transform:none;}
+.m.live{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 12px 30px rgba(0,0,0,.4);}
+.side{display:flex;align-items:center;gap:.5rem;min-width:0;}
+.side.r{flex-direction:row-reverse;text-align:right;}
+.faces{display:flex;flex-direction:column;flex-shrink:0;}
+.faces i,.faces img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#24392c;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--lora);font-size:.7rem;color:var(--gold-light);}
+.faces>*+*{margin-top:-10px;}
+.blue .faces>*{box-shadow:0 0 0 2px var(--blue-hi);}.green .faces>*{box-shadow:0 0 0 2px var(--green-hi);}
+.names{font-family:var(--lora);font-weight:700;font-size:.84rem;line-height:1.2;min-width:0;}
+.names span{display:block;overflow-wrap:anywhere;}
+.names span+span{margin-top:.15rem;}
+.mid{text-align:center;min-width:3rem;}
+.mid b{display:block;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);}
+.mid span{display:block;font-family:var(--lora);font-size:.82rem;margin-top:.15rem;}
+.actions{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:.6rem;padding:.8rem 16px calc(.8rem + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,rgba(6,14,9,.96),transparent);}
+.btn{font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;border-radius:999px;padding:.7rem 1.1rem;text-decoration:none;cursor:pointer;border:1px solid rgba(201,168,76,.6);background:rgba(6,14,9,.7);color:var(--gold-light);}
+.btn.primary{background:var(--gold);color:var(--night);border-color:var(--gold);}
+[hidden]{display:none!important;}
+@media(prefers-reduced-motion:reduce){.m{transition:none;opacity:1;transform:none;}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="top">
+  <a class="home" href="index.html">BCI</a>
+  <div class="tabs"><a href="lineup.html?day=1" id="tab-1">Day 1</a><a href="lineup.html?day=2" id="tab-2">Day 2</a></div>
+</div>
+<main>
+  <div class="head">
+    <div class="k" id="kicker">Algarve 2027</div>
+    <h1 id="title">The Lineup</h1>
+    <div class="sub" id="sub"></div>
+  </div>
+  <div id="waiting" hidden>
+    <div class="wait" id="caps"></div>
+    <p class="note" id="wait-note"></p>
+  </div>
+  <div class="matches" id="matches"></div>
+</main>
+<div class="actions" id="actions" hidden>
+  <button class="btn" id="replay" type="button">Replay</button>
+  <a class="btn primary" href="leaderboard.html" id="to-lb">Leaderboard</a>
+</div>
+
+<script>
+/* The lineup reveal. Before a day is announced it shows whether each
+   captain has submitted. Once announced, the matches appear one at a time
+   (once per phone), then stay as a list with Replay. */
+(function(){
+  var SB='https://ccczckdewwlpofgjigdi.supabase.co',KEY='sb_publishable_9ZVOAL9qqv8uaLBq-DM_iA_ODMnweui';
+  var H={apikey:KEY,Authorization:'Bearer '+KEY};
+  function get(path){return fetch(SB+'/rest/v1/'+path,{headers:H}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
+  function rpc(fn,args){return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},H),body:JSON.stringify(args||{})}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  var day=Number((location.search.match(/day=(\d)/)||[])[1])||1;if(day!==2)day=1;
+  document.getElementById('tab-'+day).classList.add('on');
+  document.getElementById('to-lb').href='leaderboard.html?day='+day;
+  var COURSE={1:'Quinta do Vale · Pairs',2:'Isla Canela Links · Singles'};
+  var DATE={1:'Friday 23 April',2:'Saturday 24 April'};
+  document.getElementById('kicker').textContent=DATE[day]+' · '+COURSE[day];
+  document.getElementById('title').innerHTML='Day <span class="n">'+day+'</span> Lineup';
+  var IMG={};
+  ['aaron-davies','alex-tinawi','brian-hinojosa','dan-simkin','jack-taggart','kane-bailey','louis-kelly','matt-higgins','matt-wreford',
+   'oscar-hinojosa','rich-horsley','sean-mongan','will-dodgson','james-baber','mark-brackenridge','ted-keeling','tony-bryant']
+    .forEach(function(s){IMG[s.split('-').map(function(w){return w[0].toUpperCase()+w.slice(1);}).join(' ')]='images/players/'+s+'-face.webp';});
+  function names(str){return String(str||'').split('&').map(function(x){return x.trim();}).filter(Boolean);}
+  function face(n){var p=n.split(' ');return IMG[n]?'<img src="'+esc(IMG[n])+'" alt="">':'<i>'+esc((p[0][0]||'')+(p.length>1?p[p.length-1][0]:''))+'</i>';}
+  function side(str,team,right){
+    var ns=names(str);
+    return '<div class="side '+team+(right?' r':'')+'"><div class="faces">'+ns.map(face).join('')+'</div><div class="names">'+ns.map(function(n){return '<span>'+esc(n)+'</span>';}).join('')+'</div></div>';
+  }
+  var list=[],announced=null,timers=[];
+  function show(animate){
+    timers.forEach(clearTimeout);timers=[];
+    var el=document.getElementById('matches');
+    el.innerHTML=list.map(function(m,i){
+      return '<div class="m" data-i="'+i+'">'+side(m.baber_players,'blue',false)
+        +'<div class="mid"><b>Match '+(i+1)+'</b><span>'+esc(m.tee_time||'')+'</span></div>'+side(m.weff_players,'green',true)+'</div>';
+    }).join('');
+    var cards=[].slice.call(el.querySelectorAll('.m'));
+    if(!animate){cards.forEach(function(c){c.classList.add('on');});return;}
+    cards.forEach(function(c,i){
+      timers.push(setTimeout(function(){
+        cards.forEach(function(x){x.classList.remove('live');});
+        c.classList.add('on','live');c.scrollIntoView({behavior:'smooth',block:'center'});
+      },900+i*1700));
+    });
+    timers.push(setTimeout(function(){
+      cards.forEach(function(x){x.classList.remove('live');});
+      window.scrollTo({top:0,behavior:'smooth'});
+      try{localStorage.setItem('bci-lineup-seen-'+day,announced);}catch(e){}
+    },900+cards.length*1700));
+  }
+  document.getElementById('replay').addEventListener('click',function(){show(true);});
+
+  function waiting(st,settings){
+    document.getElementById('waiting').hidden=false;
+    document.getElementById('sub').textContent='Revealed here once both captains are in and the organisers announce it.';
+    var caps=[['blue',settings.blue_captain||'Blue captain',st.blue_in],['green',settings.green_captain||'Green captain',st.green_in]];
+    document.getElementById('caps').innerHTML=caps.map(function(c){
+      return '<div class="cap '+c[0]+(c[2]?' in':'')+'">'+(IMG[c[1]]?'<img src="'+esc(IMG[c[1]])+'" alt="">':'')
+        +'<div><b>'+esc(c[1].split(' ')[0])+'</b><span>'+(c[2]?'Lineup in':'Still deciding')+'</span></div></div>';
+    }).join('');
+    document.getElementById('wait-note').textContent=st.blue_in&&st.green_in
+      ?'Both lineups are in. You’ll get a notification when the organisers announce Day '+day+'.'
+      :'Neither captain can see the other’s lineup. You’ll get a notification when it’s announced.';
+  }
+  function load(){
+    return Promise.all([
+      rpc('bci_lineup_status',{p_day:day}),
+      get('bci_draft_settings?select=blue_captain,green_captain&id=eq.1'),
+      get('bci_player_photos?select=player_name,photo_url,hidden').catch(function(){return [];})
+    ]).then(function(r){
+      var st=r[0]||{},settings=(r[1]||[])[0]||{};
+      (r[2]||[]).forEach(function(x){if(x.photo_url&&!x.hidden)IMG[x.player_name]=x.photo_url;});
+      if(!st.announced_at){waiting(st,settings);return false;}
+      announced=st.announced_at;
+      return get('bci_matches?select=match_no,tee_time,baber_players,weff_players,created_at&day=eq.'+day+'&order=match_no,created_at').then(function(ms){
+        list=ms||[];
+        document.getElementById('waiting').hidden=true;
+        document.getElementById('sub').textContent=list.length+' matches. Blue on the left, Green on the right.';
+        document.getElementById('actions').hidden=false;
+        var seen=false;try{seen=localStorage.getItem('bci-lineup-seen-'+day)===announced;}catch(e){}
+        show(!seen&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        return true;
+      });
+    }).catch(function(){document.getElementById('sub').textContent='Could not load the lineup. Check your connection.';return false;});
+  }
+  load().then(function(done){if(!done){var t=setInterval(function(){load().then(function(d){if(d)clearInterval(t);});},20000);}});
+})();
+</script>
+</body>
+</html>

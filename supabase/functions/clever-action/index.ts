@@ -185,8 +185,8 @@ async function fromMatchChange(oldRow: any, row: any): Promise<Message[]> {
     if (dayRows.length && dayRows.every((m) => m.status === 'final')) {
       out.push({
         title: `Day ${row.day} complete`,
-        body: `${overallLine(blue, green)} Add your photos from today to the gallery.`,
-        category: 'team', url: `${SITE}/upload.html`, dedupeKey: `day-done:${row.day}`,
+        body: `${overallLine(blue, green)} Tap for the day's recap to share.`,
+        category: 'team', url: `${SITE}/leaderboard.html?day=${row.day}&recap=1`, dedupeKey: `day-done:${row.day}`,
       });
     }
     void TOTAL_POINTS;

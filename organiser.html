@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Chase List · Book Club Invitational</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#16291d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Lora:wght@500;600;700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme-coastal.css">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{background:var(--green-dark,#16291d);}
+  body{font-family:var(--serif-body);background:var(--cream,#faf7f0);color:var(--text-dark,#16291d);min-height:100vh;display:flex;flex-direction:column;}
+  nav{background:var(--green-dark);padding:0 1.5rem;padding-top:env(safe-area-inset-top,0px);display:flex;align-items:center;justify-content:space-between;height:calc(60px + env(safe-area-inset-top,0px));}
+  .nav-logo{color:var(--gold);font-family:'Cormorant Garamond',Georgia,serif;font-size:1.2rem;font-weight:700;letter-spacing:6px;text-decoration:none;}
+  .page-hero{background:var(--green-dark);padding:2.4rem 1.5rem 2rem;text-align:center;color:#fff;}
+  .page-eyebrow{font-size:0.62rem;letter-spacing:5px;color:var(--gold);text-transform:uppercase;margin-bottom:0.6rem;font-weight:700;}
+  .page-hero h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(2rem,8vw,2.8rem);}
+  .page-hero p{margin-top:0.5rem;font-size:0.9rem;color:rgba(255,255,255,0.7);}
+  .page{max-width:860px;width:100%;margin:0 auto;padding:1.6rem 1rem 3rem;flex:1 0 auto;}
+  .gate{text-align:center;padding:2.5rem 1rem;color:var(--text-muted);}
+  .gate a{color:var(--green-dark);font-weight:700;}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;margin-bottom:1.2rem;}
+  @media(min-width:640px){.tiles{grid-template-columns:repeat(6,1fr);}}
+  .tile{background:#fff;border:1px solid var(--border);border-radius:12px;padding:0.7rem 0.6rem;text-align:center;}
+  .tile b{display:block;font-family:'Lora',Georgia,serif;font-size:1.35rem;}
+  .tile span{display:block;font-size:0.58rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-top:0.15rem;}
+  .tile.ok b{color:#2f7d4f;}
+  .bar{display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-bottom:1rem;}
+  .bar label{display:inline-flex;align-items:center;gap:0.4rem;font-size:0.85rem;}
+  .btn{border:none;border-radius:999px;padding:0.6rem 1rem;font-size:0.72rem;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;cursor:pointer;background:var(--green-dark);color:var(--gold);}
+  .btn.light{background:#fff;color:var(--green-dark);border:1px solid var(--border);}
+  .btn[disabled]{opacity:0.45;cursor:default;}
+  .list{display:flex;flex-direction:column;gap:0.6rem;}
+  .p{background:#fff;border:1px solid var(--border);border-radius:12px;padding:0.8rem 0.9rem;}
+  .p.done{opacity:0.7;}
+  .p-top{display:flex;align-items:center;justify-content:space-between;gap:0.6rem;}
+  .p-name{font-family:'Lora',Georgia,serif;font-weight:700;font-size:1rem;}
+  .p-left{font-size:0.75rem;color:var(--text-muted);}
+  .chips{display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.55rem;}
+  .chip{font-size:0.72rem;padding:0.22rem 0.55rem;border-radius:999px;border:1px solid;}
+  .chip.y{color:#2f7d4f;border-color:#b9dcc7;background:#eef8f1;}
+  .chip.n{color:#8a3f1d;border-color:#ecc6b2;background:#fbefe8;}
+  .chip.m{color:#6b5418;border-color:#e6cf8f;background:#fbf3dc;}
+  .link-row{display:flex;gap:0.4rem;margin-top:0.55rem;align-items:center;flex-wrap:wrap;font-size:0.8rem;}
+  .link-row select{flex:1;min-width:10rem;padding:0.45rem;border:1px solid var(--border);border-radius:8px;font:inherit;background:#fff;}
+  .note{font-size:0.8rem;color:var(--text-muted);margin:0.4rem 0 1rem;line-height:1.5;}
+  .status{font-size:0.85rem;margin:0.4rem 0 0.8rem;min-height:1.2em;}
+  .status.err{color:#8a3f1d;}
+  footer{background:#141f26;color:rgba(255,255,255,0.3);text-align:center;padding:1.4rem;font-size:0.62rem;letter-spacing:3px;text-transform:uppercase;}
+  footer span{color:var(--gold);}
+</style>
+</head>
+<body>
+<nav><a href="index.html" class="nav-logo">BCI</a></nav>
+
+<div class="page-hero">
+  <div class="page-eyebrow">Organisers only</div>
+  <h1>Chase List</h1>
+  <p>Who still needs to sign up, add a photo, set a handicap or pay.</p>
+</div>
+
+<div class="page">
+  <div class="gate" id="gate">Checking you're signed in as an organiser&hellip;</div>
+
+  <div id="app" hidden>
+    <div class="tiles" id="tiles"></div>
+    <div class="bar">
+      <label><input type="checkbox" id="only-gaps" checked> Only show players with something missing</label>
+    </div>
+    <div class="bar">
+      <button class="btn" id="remind-all">Remind everyone missing something</button>
+      <button class="btn light" id="copy-text">Copy a WhatsApp message</button>
+    </div>
+    <p class="note">Reminders go as a notification to that player's phone. Players without notifications on can't get one, so the WhatsApp message lists everyone who's still missing something, to paste in the group.</p>
+    <div class="status" id="status"></div>
+    <div class="list" id="list"></div>
+  </div>
+</div>
+
+<footer><p><span>Book Club Invitational</span></p></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<script>
+/* The organiser chase list. Reads bci_chase_list (organisers only) and
+   sends reminders through the push function as an announcement to that
+   one player. Photos and handicaps from the site's built-in 2026 list
+   count too, flagged as from 2026. */
+(function(){
+  var SB_URL='https://ccczckdewwlpofgjigdi.supabase.co',SB_KEY='sb_publishable_9ZVOAL9qqv8uaLBq-DM_iA_ODMnweui';
+  var PUSH=SB_URL+'/functions/v1/clever-action';
+  var sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+  var BUILT_IN_PHOTO=['Aaron Davies','Alex Tinawi','Brian Hinojosa','Dan Simkin','Jack Taggart','James Baber','Kane Bailey','Louis Kelly',
+    'Mark Brackenridge','Matt Higgins','Matt Wreford','Oscar Hinojosa','Rich Horsley','Sean Mongan','Ted Keeling','Tony Bryant','Will Dodgson'];
+  var HCAP_2026={'James Baber':'23','Kane Bailey':'22','Mark Brackenridge':'21','Tony Bryant':'13','Aaron Davies':'13','Will Dodgson':'23',
+    'Matt Higgins':'25','Brian Hinojosa':'10.0','Rich Horsley':'23','Ted Keeling':'5.6','Louis Kelly':'11.8','Sean Mongan':'24',
+    'Dan Simkin':'5.7','Jack Taggart':'6','Alex Tinawi':'7.2','Matt Wreford':'16'};
+  var rows=[],accounts=[];
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function status(t,bad){var el=document.getElementById('status');el.textContent=t||'';el.className='status'+(bad?' err':'');}
+  function money(n){return '£'+Number(n).toFixed(Number(n)%1?2:0);}
+
+  // What each player is missing, in plain words.
+  function gaps(r){
+    var g=[];
+    if(!r.signed_up)g.push('sign up');
+    if(!r.photo&&BUILT_IN_PHOTO.indexOf(r.player_name)===-1)g.push('add a photo');
+    if(!r.handicap&&!HCAP_2026[r.player_name])g.push('add a handicap');
+    if(r.remaining==null)g.push('sign in to log payments');
+    else if(Number(r.remaining)>0)g.push('pay '+money(r.remaining));
+    return g;
+  }
+  function reminderText(r){
+    var g=gaps(r).filter(function(x){return x!=='sign in to log payments';});
+    var parts=[];
+    if(g.indexOf('sign up')!==-1)parts.push('sign up on the site with your photo and handicap');
+    else{
+      if(g.indexOf('add a photo')!==-1)parts.push('add a photo to your player card');
+      if(g.indexOf('add a handicap')!==-1)parts.push('add your handicap');
+    }
+    g.forEach(function(x){if(/^pay /.test(x))parts.push(x.replace('pay','pay the')+' balance by 29 January');});
+    if(!parts.length)return null;
+    return 'Can you '+parts.join(', and ')+'? bcinvitational.com';
+  }
+
+  function render(){
+    var only=document.getElementById('only-gaps').checked;
+    var n=rows.length;
+    var c={signed:0,photo:0,hcap:0,notif:0,acct:0,paid:0};
+    rows.forEach(function(r){
+      if(r.signed_up)c.signed++;
+      if(r.photo||BUILT_IN_PHOTO.indexOf(r.player_name)!==-1)c.photo++;
+      if(r.handicap||HCAP_2026[r.player_name])c.hcap++;
+      if(r.notifications)c.notif++;
+      if(r.account_id)c.acct++;
+      if(r.remaining!=null&&Number(r.remaining)<=0)c.paid++;
+    });
+    var tile=function(v,l){return '<div class="tile'+(v===n?' ok':'')+'"><b>'+v+'/'+n+'</b><span>'+l+'</span></div>';};
+    document.getElementById('tiles').innerHTML=tile(c.signed,'Signed up')+tile(c.photo,'Photo')+tile(c.hcap,'Handicap')
+      +tile(c.notif,'Notifications')+tile(c.acct,'Account')+tile(c.paid,'Paid');
+
+    var linked={};accounts.forEach(function(a){if(a.player_name)linked[a.id]=a.player_name;});
+    rows.forEach(function(r){if(r.account_id)linked[r.account_id]=linked[r.account_id]||r.player_name;});
+    var free=accounts.filter(function(a){return !linked[a.id];});
+
+    document.getElementById('list').innerHTML=rows.filter(function(r){return !only||gaps(r).length||!r.notifications;}).map(function(r){
+      var g=gaps(r);
+      var photo=r.photo?'y':(BUILT_IN_PHOTO.indexOf(r.player_name)!==-1?'m':'n');
+      var hc=r.handicap?['y','Handicap '+r.handicap]:(HCAP_2026[r.player_name]?['m','Handicap '+HCAP_2026[r.player_name]+' (2026)']:['n','No handicap']);
+      var pay=r.remaining==null?['n','No account']:(Number(r.remaining)<=0?['y','Paid']:['n',money(r.remaining)+' to pay']);
+      var canRemind=r.notifications&&reminderText(r);
+      return '<div class="p'+(g.length?'':' done')+'"><div class="p-top"><div><div class="p-name">'+esc(r.player_name)+'</div>'
+        +'<div class="p-left">'+(g.length?'Needs to '+esc(g.join(', ')):'All done')+'</div></div>'
+        +'<button class="btn" data-remind="'+esc(r.player_name)+'"'+(canRemind?'':' disabled')+' title="'+(r.notifications?'':'No notifications on this player’s phone')+'">Remind</button></div>'
+        +'<div class="chips"><span class="chip '+(r.signed_up?'y':'n')+'">'+(r.signed_up?'Signed up':'Not signed up')+'</span>'
+        +'<span class="chip '+photo+'">'+(photo==='y'?'Photo':photo==='m'?'2026 photo':'No photo')+'</span>'
+        +'<span class="chip '+hc[0]+'">'+esc(hc[1])+'</span>'
+        +'<span class="chip '+(r.notifications?'y':'n')+'">'+(r.notifications?'Notifications on':'No notifications')+'</span>'
+        +'<span class="chip '+pay[0]+'">'+esc(pay[1])+'</span></div>'
+        +(r.account_id?'':(free.length?'<div class="link-row">Their account is called something else? <select data-link="'+esc(r.player_name)+'"><option value="">Link an account&hellip;</option>'
+          +free.map(function(a){return '<option value="'+esc(a.id)+'">'+esc(a.account_name||'(no name)')+(a.has_balance?'':' (no balance)')+'</option>';}).join('')+'</select></div>':''))
+        +'</div>';
+    }).join('')||'<div class="gate">Everyone’s done.</div>';
+
+    [].forEach.call(document.querySelectorAll('[data-remind]'),function(b){
+      b.addEventListener('click',function(){remind([b.dataset.remind],b);});
+    });
+    [].forEach.call(document.querySelectorAll('[data-link]'),function(sel){
+      sel.addEventListener('change',function(){
+        if(!sel.value)return;
+        var name=sel.dataset.link,label=sel.options[sel.selectedIndex].text;
+        if(!confirm('Link the account "'+label+'" to '+name+'?')){sel.value='';return;}
+        sb.rpc('bci_link_account',{p_account:sel.value,p_player:name}).then(function(res){
+          if(res.error){status('Could not link: '+res.error.message,true);return;}
+          status(label+' linked to '+name+'.');load();
+        });
+      });
+    });
+  }
+
+  function send(name){
+    var r=rows.filter(function(x){return x.player_name===name;})[0];var text=r&&reminderText(r);
+    if(!text)return Promise.resolve({ok:false});
+    return sb.auth.getSession().then(function(s){
+      var t=s&&s.data&&s.data.session&&s.data.session.access_token;
+      return fetch(PUSH,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},
+        body:JSON.stringify({type:'manual-announcement',payload:{title:'A quick one from the BCI organisers',body:text,recipients:[name]}})})
+        .then(function(res){return res.json().catch(function(){return {};}).then(function(d){return {ok:res.ok&&d.total>0,data:d};});});
+    });
+  }
+  function remind(names,btn){
+    if(!names.length){status('Nobody to remind.');return;}
+    if(!confirm(names.length===1?'Send '+names[0]+' a reminder?':'Send a reminder to '+names.length+' players?'))return;
+    if(btn)btn.disabled=true;
+    var sent=0,missed=[];
+    (function next(i){
+      if(i>=names.length){
+        if(btn)btn.disabled=false;
+        status(sent+(sent===1?' reminder':' reminders')+' sent.'+(missed.length?' Not delivered: '+missed.join(', ')+'.':''),!!missed.length);
+        return;
+      }
+      send(names[i]).then(function(r){if(r.ok)sent++;else missed.push(names[i]);next(i+1);}).catch(function(){missed.push(names[i]);next(i+1);});
+    })(0);
+  }
+  document.getElementById('remind-all').addEventListener('click',function(){
+    remind(rows.filter(function(r){return r.notifications&&reminderText(r);}).map(function(r){return r.player_name;}),this);
+  });
+  document.getElementById('copy-text').addEventListener('click',function(){
+    var lines=rows.filter(function(r){return gaps(r).filter(function(x){return x!=='sign in to log payments';}).length;})
+      .map(function(r){return r.player_name+': '+gaps(r).filter(function(x){return x!=='sign in to log payments';}).join(', ');});
+    var text=lines.length?'Still to do before the Algarve:\n\n'+lines.join('\n')+'\n\nbcinvitational.com':'Everyone’s done. See you in the Algarve.';
+    var b=this;
+    (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy a WhatsApp message';},1800);})
+      .catch(function(){prompt('Copy this:',text);});
+  });
+  document.getElementById('only-gaps').addEventListener('change',render);
+
+  function load(){
+    return Promise.all([sb.rpc('bci_chase_list'),sb.rpc('bci_chase_accounts')]).then(function(res){
+      if(res[0].error){document.getElementById('gate').innerHTML=esc(res[0].error.message);document.getElementById('gate').hidden=false;document.getElementById('app').hidden=true;return;}
+      rows=res[0].data||[];accounts=res[1].data||[];
+      document.getElementById('gate').hidden=true;document.getElementById('app').hidden=false;
+      render();
+    });
+  }
+  if(!sb){document.getElementById('gate').textContent='Could not connect. Check your connection and refresh.';return;}
+  sb.auth.getSession().then(function(r){
+    if(!r||!r.data||!r.data.session){document.getElementById('gate').innerHTML='Organisers only. <a href="login.html">Sign in</a> first, then come back.';return;}
+    load();
+  });
+})();
+</script>
+<script src="bci-features.js"></script>
+</body>
+</html>

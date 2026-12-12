@@ -112,4 +112,91 @@
         return new Promise(function(res){cv.toBlob(function(b){res(b);},'image/png');});
       }).catch(function(){return null;});
   };
+
+  /* ---------- end-of-day recap (1080 x 1350) ----------
+     window.bciDayRecapCard(d): d = {day, course, headline, winner,
+     blue, green (the day), totalBlue, totalGreen, best:{winners, losers,
+     score, team}, birdies:[{name, type, hole}], prizes:[{label, hole,
+     name}]}. Resolves with a PNG Blob, or null. */
+  window.bciDayRecapCard=function(d){
+    var fonts=document.fonts?Promise.all(['700 110px "Cormorant Garamond"','700 60px Lora','700 20px "Public Sans"','600 16px "Public Sans"']
+      .map(function(f){return document.fonts.load(f).catch(function(){});})):Promise.resolve();
+    return Promise.all([fonts,loadImg('images/course4.webp'),loadImg('images/logo.jpeg')]).then(function(r){
+      var bg=r[1],crest=r[2];
+      var cv=document.createElement('canvas');cv.width=W;cv.height=H;var ctx=cv.getContext('2d');
+      ctx.fillStyle='#07100b';ctx.fillRect(0,0,W,H);
+      if(bg){ctx.save();ctx.filter='blur(4px)';cover(ctx,bg,-20,-20,W+40,H+40);ctx.restore();}
+      var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(6,14,9,.80)');g.addColorStop(.5,'rgba(6,14,9,.88)');g.addColorStop(1,'rgba(6,14,9,.96)');
+      ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+      if(d.winner){var wg=ctx.createRadialGradient(W/2,0,40,W/2,0,700);var c=d.winner==='blue'?'47,111,174':'47,138,85';
+        wg.addColorStop(0,'rgba('+c+',.5)');wg.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=wg;ctx.fillRect(0,0,W,H);}
+      if(crest){var cw=88,ch=88*crest.height/crest.width;ctx.save();rr(ctx,56,56,cw,ch,14);ctx.clip();ctx.drawImage(crest,56,56,cw,ch);ctx.restore();}
+      ctx.textBaseline='alphabetic';
+      ctx.fillStyle='#c9a84c';ctx.font='700 20px '+SANS;spaced(ctx,7);ctx.fillText(('Day '+d.day+' recap \u00B7 '+d.course).toUpperCase(),168,92);spaced(ctx,0);
+      ctx.fillStyle='rgba(244,242,236,.7)';ctx.font='600 20px '+SANS;ctx.fillText('Algarve 2027 \u00B7 Book Club Invitational',168,124);
+      // Cormorant's numerals look like letters, so digits are set in Lora.
+      function runs(t){return String(t).split(/(\d+)/).filter(Boolean).map(function(x){return [x,/\d/.test(x)];});}
+      function mixedWidth(t,size){return runs(t).reduce(function(w,r){ctx.font='700 '+(r[1]?Math.round(size*0.78):size)+'px '+(r[1]?LORA:SERIF);return w+ctx.measureText(r[0]).width;},0);}
+      ctx.fillStyle='#f4f2ec';var hs=96;
+      while(hs>60&&mixedWidth(d.headline,hs)>W-112)hs-=4;
+      var hx=56;runs(d.headline).forEach(function(r){ctx.font='700 '+(r[1]?Math.round(hs*0.78):hs)+'px '+(r[1]?LORA:SERIF);ctx.fillText(r[0],hx,252);hx+=ctx.measureText(r[0]).width;});
+      ctx.fillStyle='#c9a84c';ctx.fillRect(56,278,140,5);
+
+      // The day's score
+      var py=316,ph=190,pw=468,gap=32;
+      [['blue',d.blue,BLUE,'BLUE'],['green',d.green,GREEN,'GREEN']].forEach(function(t,i){
+        var x=56+i*(pw+gap),win=d.winner===t[0];
+        ctx.save();rr(ctx,x,py,pw,ph,16);ctx.clip();ctx.fillStyle=win?grad(ctx,x,t[2]):'rgba(255,255,255,.06)';ctx.fillRect(x,py,pw,ph);ctx.restore();
+        ctx.strokeStyle=win?'rgba(230,207,143,.9)':'rgba(255,255,255,.14)';ctx.lineWidth=win?3:1.5;rr(ctx,x+1,py+1,pw-2,ph-2,16);ctx.stroke();
+        ctx.fillStyle=win?'#fff':(t[0]==='blue'?'#7db3e6':'#7fcf9f');ctx.font='700 18px '+SANS;spaced(ctx,6);centre(ctx,t[3]+' \u00B7 DAY '+d.day,x+pw/2,py+46);spaced(ctx,0);
+        ctx.fillStyle='#fff';ctx.font='700 112px '+LORA;centre(ctx,pts(t[1]),x+pw/2,py+160);
+      });
+      ctx.fillStyle='rgba(244,242,236,.85)';ctx.font='700 26px '+LORA;
+      centre(ctx,'Overall: Blue '+pts(d.totalBlue)+' \u2013 '+pts(d.totalGreen)+' Green',W/2,py+ph+52);
+
+      var y=py+ph+96;
+      function block(label,h){
+        ctx.fillStyle='rgba(255,255,255,.05)';rr(ctx,56,y,W-112,h,14);ctx.fill();
+        ctx.fillStyle='#c9a84c';ctx.font='700 17px '+SANS;spaced(ctx,5);ctx.fillText(label.toUpperCase(),84,y+40);spaced(ctx,0);
+        var top=y;y+=h+18;return top;
+      }
+      function fit(text,max,size,font){ctx.font='700 '+size+'px '+font;while(size>16&&ctx.measureText(text).width>max){size--;ctx.font='700 '+size+'px '+font;}}
+
+      // Best win
+      if(d.best){
+        var t=block('Best win',128);
+        var line=d.best.winners+' beat '+d.best.losers;
+        ctx.fillStyle='#f4f2ec';fit(line,W-112-56-180,30,LORA);ctx.fillText(line,84,t+90);
+        ctx.fillStyle=d.best.team==='blue'?'#7db3e6':'#7fcf9f';ctx.font='700 44px '+LORA;ctx.textAlign='right';ctx.fillText(d.best.score,W-84,t+92);ctx.textAlign='left';
+      }
+      // Birdies
+      var bl=d.birdies||[];
+      var bt=block(bl.length?(bl.length===1?'1 birdie or better':bl.length+' birdies or better'):'Birdies',bl.length>3?190:132);
+      if(!bl.length){ctx.fillStyle='rgba(244,242,236,.6)';ctx.font='600 24px '+SANS;ctx.fillText('None logged today',84,bt+90);}
+      else{
+        var shown=bl.slice(0,6),col=(W-112-56)/2;
+        shown.forEach(function(b,i){
+          var x=84+(i%2)*col,yy=bt+88+Math.floor(i/2)*44;
+          var tag=b.type==='hole_in_one'?'Ace':b.type==='eagle'?'Eagle':'Birdie';
+          ctx.fillStyle='#f4f2ec';fit(b.name,col-150,26,LORA);ctx.fillText(b.name,x,yy);
+          var nw=ctx.measureText(b.name).width;
+          ctx.fillStyle=b.type==='birdie'?'rgba(244,242,236,.6)':'#ddc27e';ctx.font='600 20px '+SANS;ctx.fillText(tag+(b.hole?', '+b.hole:''),x+Math.min(nw+14,col-140),yy);
+        });
+        if(bl.length>6){ctx.fillStyle='rgba(244,242,236,.6)';ctx.font='600 18px '+SANS;ctx.textAlign='right';ctx.fillText('and '+(bl.length-6)+' more',W-84,bt+40);ctx.textAlign='left';}
+      }
+      // Prizes
+      var pr=d.prizes||[];
+      if(pr.length){
+        var ptop=block('Prizes today',150),pc=(W-112-56)/pr.length;
+        pr.forEach(function(p,i){
+          var x=84+i*pc;
+          ctx.fillStyle='rgba(244,242,236,.65)';ctx.font='600 19px '+SANS;ctx.fillText(p.label+(p.hole?' \u00B7 '+p.hole:''),x,ptop+84);
+          ctx.fillStyle=p.name?'#fff':'rgba(244,242,236,.45)';fit(p.name||'Not logged',pc-30,32,LORA);ctx.fillText(p.name||'Not logged',x,ptop+124);
+        });
+      }
+      ctx.fillStyle='rgba(244,242,236,.55)';ctx.font='700 18px '+SANS;spaced(ctx,5);
+      ctx.fillText('BOOK CLUB INVITATIONAL',56,H-44);ctx.textAlign='right';ctx.fillText('BCINVITATIONAL.COM',W-56,H-44);ctx.textAlign='left';spaced(ctx,0);
+      return new Promise(function(res){cv.toBlob(function(b){res(b);},'image/png');});
+    }).catch(function(){return null;});
+  };
 })();

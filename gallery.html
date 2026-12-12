@@ -113,6 +113,16 @@
   .lightbox-prev{left:0.25rem;}
   .lightbox-next{right:0.25rem;}
   .lightbox-prev:hover,.lightbox-next:hover{opacity:1;}
+  .lightbox img{touch-action:none;transform-origin:center center;will-change:transform;}
+  .lightbox-like{position:absolute;top:1rem;left:1rem;display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .9rem;border-radius:999px;
+    border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);color:#fff;cursor:pointer;font-family:'Lora',Georgia,serif;font-size:.95rem;z-index:3;}
+  .lightbox-like[hidden]{display:none;}
+  .lightbox-like svg{fill:none;stroke:#fff;stroke-width:1.8;}
+  .lightbox-like.on svg{fill:#e0505a;stroke:#e0505a;}
+  .heart-burst{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none;z-index:4;}
+  .heart-burst svg{fill:#fff;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45));}
+  .heart-burst.go{animation:heart-pop .8s ease;}
+  @keyframes heart-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.2);}25%{opacity:.95;transform:translate(-50%,-50%) scale(1.1);}55%{transform:translate(-50%,-50%) scale(.95);}100%{opacity:0;transform:translate(-50%,-50%) scale(1);}}
   .lightbox-counter{position:absolute;bottom:1rem;left:50%;transform:translateX(-50%);color:rgba(255,255,255,0.4);font-family:var(--serif-display);font-size:0.7rem;letter-spacing:3px;}
   .lightbox-caption{position:absolute;bottom:2.75rem;left:50%;transform:translateX(-50%);color:rgba(255,255,255,0.6);font-family:var(--serif-body);font-size:0.85rem;font-style:italic;}
 
@@ -265,6 +275,11 @@
   <div class="lightbox-next" id="lightbox-next"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></div>
   <div class="lightbox-caption" id="lightbox-caption"></div>
   <div class="lightbox-counter" id="lightbox-counter"></div>
+  <button type="button" class="lightbox-like" id="lightbox-like" aria-pressed="false" aria-label="Like this photo">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2 0 3.4 1.1 5 2.9 1.6-1.8 3-2.9 5-2.9 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>
+    <span id="like-count"></span>
+  </button>
+  <div class="heart-burst" id="heart-burst" aria-hidden="true"><svg viewBox="0 0 24 24" width="96" height="96"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2 0 3.4 1.1 5 2.9 1.6-1.8 3-2.9 5-2.9 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg></div>
 </div>
 
 <footer><p><span>Book Club Invitational</span></p></footer>
@@ -468,6 +483,7 @@
       imgEl.src=item.src;
     }
     document.getElementById('lightbox-caption').textContent=item.caption||'';
+    resetZoom();showLikes();
     var list=tripList();document.getElementById('lightbox-counter').textContent=(list.indexOf(current)+1)+' / '+list.length;
   }
   // Stays within the trip that's open.
@@ -522,11 +538,96 @@
     if(e.key==='ArrowLeft')changePhoto(-1);
     if(e.key==='ArrowRight')changePhoto(1);
   });
-  document.getElementById('lightbox').addEventListener('touchstart',function(e){touchStartX=e.touches[0].clientX;},{passive:true});
+  /* Swipe for the next photo, unless the photo is zoomed in or two
+     fingers were used. */
+  var multiTouch=false;
+  document.getElementById('lightbox').addEventListener('touchstart',function(e){touchStartX=e.touches[0].clientX;if(e.touches.length>1)multiTouch=true;},{passive:true});
   document.getElementById('lightbox').addEventListener('touchend',function(e){
+    if(e.touches.length)return;
+    var wasMulti=multiTouch;multiTouch=false;
+    if(wasMulti||zoom.scale>1.02)return;
     var diff=touchStartX-e.changedTouches[0].clientX;
     if(Math.abs(diff)>50)changePhoto(diff>0?1:-1);
   },{passive:true});
+
+  /* ---------- pinch to zoom, on the photo only ----------
+     Two fingers zoom up to four times; one finger moves a zoomed photo.
+     The page itself never zooms, so the bars stay as they are. */
+  var zoom={scale:1,x:0,y:0},pinch=null,pan=null;
+  var zImg=document.getElementById('lightbox-img');
+  function applyZoom(){zImg.style.transform=zoom.scale>1.001?'translate('+zoom.x+'px,'+zoom.y+'px) scale('+zoom.scale+')':'';}
+  function resetZoom(){zoom={scale:1,x:0,y:0};pinch=null;pan=null;zImg.style.transition='';applyZoom();}
+  function dist(t){var dx=t[0].clientX-t[1].clientX,dy=t[0].clientY-t[1].clientY;return Math.sqrt(dx*dx+dy*dy);}
+  zImg.addEventListener('touchstart',function(e){
+    if(e.touches.length===2){pinch={d:dist(e.touches),s:zoom.scale};pan=null;}
+    else if(e.touches.length===1&&zoom.scale>1.02){pan={x:e.touches[0].clientX,y:e.touches[0].clientY,ox:zoom.x,oy:zoom.y};}
+  },{passive:true});
+  zImg.addEventListener('touchmove',function(e){
+    if(pinch&&e.touches.length===2){
+      e.preventDefault();
+      zoom.scale=Math.max(1,Math.min(4,pinch.s*dist(e.touches)/pinch.d));
+      if(zoom.scale<=1.001){zoom.x=0;zoom.y=0;}
+      applyZoom();
+    } else if(pan&&e.touches.length===1){
+      e.preventDefault();
+      var lim=function(v,size){var m=size*(zoom.scale-1)/2;return Math.max(-m,Math.min(m,v));};
+      zoom.x=lim(pan.ox+e.touches[0].clientX-pan.x,zImg.clientWidth);
+      zoom.y=lim(pan.oy+e.touches[0].clientY-pan.y,zImg.clientHeight);
+      applyZoom();
+    }
+  },{passive:false});
+  zImg.addEventListener('touchend',function(e){
+    if(e.touches.length<2)pinch=null;
+    if(!e.touches.length)pan=null;
+    if(zoom.scale<1.05&&!e.touches.length){zImg.style.transition='transform .2s ease';resetZoom();setTimeout(function(){zImg.style.transition='';},220);}
+  },{passive:true});
+
+  /* ---------- likes: double-tap a photo, or tap the heart ----------
+     Each phone can like a photo once. The most-liked photo of the last
+     day becomes photo of the day on the homepage during the trip. */
+  var LIKES={},likeKey='';
+  try{likeKey=localStorage.getItem('bci-like-key')||'';}catch(e){}
+  if(!likeKey){likeKey=Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)),function(b){return ('0'+b.toString(16)).slice(-2);}).join('');try{localStorage.setItem('bci-like-key',likeKey);}catch(e){}}
+  function rpc(fn,args){
+    return fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)})
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});
+  }
+  rpc('bci_photo_likes_for',{p_key:likeKey}).then(function(rows){
+    (rows||[]).forEach(function(r){LIKES[r.photo_url]={n:Number(r.likes),mine:!!r.mine};});
+    showLikes();
+  }).catch(function(){});
+  function likeUrl(){var it=allImages[current];return it?it.src:'';}
+  function showLikes(){
+    var btn=document.getElementById('lightbox-like');var it=allImages[current];
+    if(!btn)return;
+    btn.hidden=!it||it.isVideo;
+    var l=LIKES[likeUrl()]||{n:0,mine:false};
+    btn.classList.toggle('on',l.mine);btn.setAttribute('aria-pressed',l.mine?'true':'false');
+    document.getElementById('like-count').textContent=l.n?String(l.n):'';
+  }
+  function setLike(on){
+    var url=likeUrl();if(!url)return;
+    var l=LIKES[url]||{n:0,mine:false};
+    if(l.mine===on)return;
+    LIKES[url]={n:Math.max(0,l.n+(on?1:-1)),mine:on};showLikes();
+    rpc('bci_photo_like',{p_url:url,p_key:likeKey,p_like:on}).then(function(n){LIKES[url].n=Number(n);showLikes();})
+      .catch(function(){LIKES[url]=l;showLikes();});
+  }
+  function burst(){var b=document.getElementById('heart-burst');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');}
+  document.getElementById('lightbox-like').addEventListener('click',function(e){
+    e.stopPropagation();var l=LIKES[likeUrl()]||{};setLike(!l.mine);if(!l.mine)burst();
+  });
+  var lastTap=0,tapStart=null;
+  zImg.addEventListener('touchstart',function(e){if(e.touches.length===1)tapStart={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()};else tapStart=null;},{passive:true});
+  zImg.addEventListener('touchend',function(e){
+    if(!tapStart||e.touches.length)return;
+    var t=e.changedTouches[0],moved=Math.abs(t.clientX-tapStart.x)+Math.abs(t.clientY-tapStart.y);
+    if(moved>12||Date.now()-tapStart.t>300){lastTap=0;return;}
+    var now=Date.now();
+    if(now-lastTap<320){lastTap=0;setLike(true);burst();}
+    else lastTap=now;
+  },{passive:true});
+  zImg.addEventListener('dblclick',function(){setLike(true);burst();});
 
   loadAllEditions();
 })();

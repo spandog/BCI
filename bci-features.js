@@ -15,6 +15,98 @@
   };
   var isCoarse=window.matchMedia('(pointer: coarse)').matches;
 
+  /* ---------- tap a player's name to see their card ----------
+     Any element with data-player="Full Name" opens a small card with
+     their photo, team, handicap and Marbella record, without leaving the
+     page. Uses what the site has saved for them, then the 2026 list. */
+  (function playerCard(){
+    var BASE={"James Baber":["23","scotland",1],"Kane Bailey":["22","england",1],"Mark Brackenridge":["21","england",1],"Aaron Davies":["13","england",1],
+      "Will Dodgson":["23","england",1],"Matt Higgins":["25","england",1],"Brian Hinojosa":["10.0","ES",1],"Rich Horsley":["23","NZ",1],"Ted Keeling":["5.6","england",1],
+      "Louis Kelly":["11.8","england",1],"Sean Mongan":["24","england",1],"Dan Simkin":["5.7","england",1],"Jack Taggart":["6","england",1],"Alex Tinawi":["7.2","PL",1],
+      "Tony Bryant":["13","NZ",1],"Matt Wreford":["16","england",1],"Oscar Hinojosa":["8.9","ES",1]};
+    var MARBELLA={"James Baber":[2,0],"Ted Keeling":[2,0],"Dan Simkin":[2,0],"Tony Bryant":[2,0],"Kane Bailey":[1,1],"Aaron Davies":[1,1],"Will Dodgson":[1,1],
+      "Louis Kelly":[1,1],"Rich Horsley":[1,1],"Sean Mongan":[1,1],"Jack Taggart":[1,1],"Matt Wreford":[1,1],"Mark Brackenridge":[0,2],"Matt Higgins":[0,2],
+      "Brian Hinojosa":[0,2],"Alex Tinawi":[0,2]};
+    var FLAG={england:'<rect width="30" height="20" fill="#fff"/><rect x="12" width="6" height="20" fill="#CE1124"/><rect y="7" width="30" height="6" fill="#CE1124"/>',
+      scotland:'<rect width="30" height="20" fill="#005EB8"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#fff" stroke-width="4"/>',
+      wales:'<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#00B140"/><path d="M15 4 L19 10 L15 16 L11 10 Z" fill="#C8102E"/>'};
+    var SB='https://ccczckdewwlpofgjigdi.supabase.co',KEY='sb_publishable_9ZVOAL9qqv8uaLBq-DM_iA_ODMnweui';
+    var cache=null;
+    function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+    function slug(n){return n.toLowerCase().replace(/[^a-z]+/g,'-').replace(/(^-|-$)/g,'');}
+    function flag(code){
+      if(!code)return '';
+      if(FLAG[code])return '<svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true">'+FLAG[code]+'</svg>';
+      return code.length===2?code.toUpperCase().replace(/./g,function(c){return String.fromCodePoint(127397+c.charCodeAt(0));}):'';
+    }
+    function load(){
+      if(cache)return cache;
+      var h={apikey:KEY,Authorization:'Bearer '+KEY};
+      cache=Promise.all([
+        fetch(SB+'/rest/v1/bci_player_photos?select=player_name,photo_url,hcap,country,hidden',{headers:h}).then(function(r){return r.json();}).catch(function(){return [];}),
+        fetch(SB+'/rest/v1/bci_team_assignments?select=player_name,team,locked',{headers:h}).then(function(r){return r.json();}).catch(function(){return [];})
+      ]).then(function(r){
+        var photos={},teams={};
+        (Array.isArray(r[0])?r[0]:[]).forEach(function(x){photos[x.player_name.toLowerCase()]=x;});
+        (Array.isArray(r[1])?r[1]:[]).forEach(function(x){teams[x.player_name.toLowerCase()]=x;});
+        return {photos:photos,teams:teams};
+      });
+      return cache;
+    }
+    function close(){var el=document.getElementById('bci-pcard');if(el){el.classList.remove('on');setTimeout(function(){el.remove();},200);}}
+    function show(name){
+      load().then(function(d){
+        var k=name.toLowerCase(),ph=d.photos[k]||{},tm=d.teams[k],base=BASE[name]||[];
+        var photo=(ph.photo_url&&!ph.hidden)?ph.photo_url:(base[2]?'images/players/'+slug(name)+'-face.webp':'');
+        var hcap=(ph.hcap&&!/^\s*tbc\s*$/i.test(ph.hcap))?ph.hcap:(base[0]||'TBC');
+        var country=ph.country||base[1]||'';
+        var team=tm?(tm.team==='blue'?'Blue':'Green'):'';
+        var rec=MARBELLA[name];
+        var parts=name.split(' '),ini=(parts[0][0]||'')+(parts.length>1?parts[parts.length-1][0]:'');
+        close();
+        var el=document.createElement('div');el.id='bci-pcard';el.setAttribute('role','dialog');el.setAttribute('aria-label',name);
+        el.innerHTML='<div class="bci-pc-back"></div><div class="bci-pc'+(team?' '+team.toLowerCase():'')+'">'
+          +'<button type="button" class="bci-pc-x" aria-label="Close">&times;</button>'
+          +'<div class="bci-pc-photo">'+(photo?'<img src="'+esc(photo)+'" alt="">':'<span>'+esc(ini.toUpperCase())+'</span>')+'</div>'
+          +'<div class="bci-pc-body"><div class="bci-pc-k">'+(team?esc(team)+' team':'Algarve 2027')+'</div>'
+          +'<div class="bci-pc-name">'+esc(name)+' <span class="bci-pc-flag">'+flag(country)+'</span></div>'
+          +'<div class="bci-pc-facts"><div><b>'+esc(hcap)+'</b><span>Handicap</span></div>'
+          +(rec?'<div><b>'+rec[0]+'&ndash;'+rec[1]+'</b><span>Marbella</span></div>':'<div><b>New</b><span>First BCI</span></div>')+'</div>'
+          +'<a class="bci-pc-link" href="players.html">All players</a></div></div>';
+        document.body.appendChild(el);
+        requestAnimationFrame(function(){el.classList.add('on');});
+        el.querySelector('.bci-pc-back').addEventListener('click',close);
+        el.querySelector('.bci-pc-x').addEventListener('click',close);
+      });
+    }
+    window.bciShowPlayer=show;
+    document.addEventListener('click',function(e){
+      var t=e.target.closest('[data-player]');if(!t)return;
+      e.preventDefault();e.stopPropagation();show(t.getAttribute('data-player'));
+    },true);
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape')close();
+      var t=e.target.closest&&e.target.closest('[data-player]');
+      if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(t.getAttribute('data-player'));}
+    });
+  })();
+
+  /* ---------- back to top, once you've scrolled a long way ---------- */
+  (function backToTop(){
+    var btn=null;
+    function onScroll(){
+      var far=window.scrollY>window.innerHeight*1.5;
+      if(far&&!btn){
+        btn=document.createElement('button');btn.type='button';btn.id='bci-top';btn.setAttribute('aria-label','Back to top');
+        btn.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg>Top';
+        btn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+        document.body.appendChild(btn);
+      }
+      if(btn)btn.classList.toggle('on',far);
+    }
+    window.addEventListener('scroll',onScroll,{passive:true});
+  })();
+
   /* ---------- divot tap ripple on buttons ---------- */
   (function divot(){
     var BTN_SELECTOR='button,.entry-btn,.submit-btn,.pay-btn,.qty-btn,.size-btn,.mini-btn,'+

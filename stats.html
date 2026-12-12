@@ -199,6 +199,7 @@
   .mini{position:relative;flex-shrink:0;width:28px;height:28px;border-radius:50%;overflow:hidden;background:#24392c;display:inline-flex;align-items:center;justify-content:center;}
   .mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
   .mini em{font-style:normal;font-size:.6rem;font-weight:700;color:var(--gold-light,#ddc27e);}
+  [data-player]{cursor:pointer;}
   .honour{margin:1.1rem 0 1rem;padding:1rem;border-radius:12px;background:linear-gradient(120deg,rgba(201,168,76,.18),rgba(201,168,76,.04));border:1px solid rgba(201,168,76,.35);}
   .honour-k{font-size:.6rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:.8rem;}
   .honour-faces{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;text-align:center;}
@@ -372,7 +373,7 @@
     return '<span class="mini"><img src="images/players/'+slug+'-face.webp" alt="" loading="lazy" onerror="this.remove()"><em>'+esc(parts[0][0]+parts[parts.length-1][0])+'</em></span>';
   }
   document.getElementById('unbeaten').innerHTML=MARBELLA.filter(function(r){return r[3]===0;}).map(function(r){
-    return '<div class="hf '+r[1]+'">'+face(r[0])+'<b>'+esc(r[0].split(' ')[0])+'</b><span>'+r[2]+'&ndash;0</span></div>';
+    return '<div class="hf '+r[1]+'" data-player="'+esc(r[0])+'" role="button" tabindex="0">'+face(r[0])+'<b>'+esc(r[0].split(' ')[0])+'</b><span>'+r[2]+'&ndash;0</span></div>';
   }).join('');
   (function(){
     var c=document.getElementById('marbella-chart');
@@ -380,7 +381,7 @@
       var pips='';
       for(var k=0;k<r[2];k++)pips+='<span class="pip w '+r[1]+'" style="transition-delay:'+(i*40+k*80)+'ms"></span>';
       for(var k2=0;k2<r[3];k2++)pips+='<span class="pip l" style="transition-delay:'+(i*40+(r[2]+k2)*80)+'ms"></span>';
-      return '<div class="bar-row rec '+r[1]+'"><span class="bar-name">'+face(r[0])+'<span>'+esc(r[0])+'</span></span><span class="pips">'+pips+'</span>'+
+      return '<div class="bar-row rec '+r[1]+'"><span class="bar-name" data-player="'+esc(r[0])+'" role="button" tabindex="0">'+face(r[0])+'<span>'+esc(r[0])+'</span></span><span class="pips">'+pips+'</span>'+
         '<span class="bar-val">'+r[2]+'&ndash;'+r[3]+(r[3]===0?' <span class="rec-tag">Unbeaten</span>':'')+'</span></div>';
     }).join(''));
     drawWhenVisible(c);

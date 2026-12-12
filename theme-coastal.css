@@ -327,3 +327,35 @@ body .page-hero p{color:rgba(255,255,255,0.75);}
 /* Organiser links in the account panel, shown only to organisers. */
 .bci-ap-org[hidden]{display:none;}
 .bci-ap-org-k{font-family:var(--serif-body,Arial,sans-serif);font-size:0.6rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:var(--gold,#c9a84c);margin:0.2rem 0 0.45rem;}
+
+/* Player card that opens when you tap a name. */
+#bci-pcard{position:fixed;inset:0;z-index:10050;display:flex;align-items:flex-end;justify-content:center;padding:0 12px calc(12px + env(safe-area-inset-bottom,0px));}
+@media(min-width:640px){#bci-pcard{align-items:center;}}
+.bci-pc-back{position:absolute;inset:0;background:rgba(10,18,13,.55);opacity:0;transition:opacity .2s;}
+.bci-pc{position:relative;width:100%;max-width:340px;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#1f3a2a,#16291d);color:#fff;
+  box-shadow:0 20px 50px rgba(0,0,0,.45);border:1px solid rgba(201,168,76,.5);transform:translateY(30px);opacity:0;transition:transform .25s cubic-bezier(.2,.9,.25,1),opacity .2s;}
+.bci-pc.blue{background:linear-gradient(160deg,#245886,#173d61);}
+.bci-pc.green{background:linear-gradient(160deg,#256a43,#174a2e);}
+#bci-pcard.on .bci-pc-back{opacity:1;}
+#bci-pcard.on .bci-pc{transform:none;opacity:1;}
+.bci-pc-x{position:absolute;top:.5rem;right:.6rem;z-index:2;width:34px;height:34px;border-radius:50%;border:none;background:rgba(0,0,0,.35);color:#fff;font-size:1.3rem;line-height:1;cursor:pointer;}
+.bci-pc-photo{aspect-ratio:5/4;background:#24392c;display:flex;align-items:center;justify-content:center;}
+.bci-pc-photo img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;}
+.bci-pc-photo span{font-family:'Lora',Georgia,serif;font-weight:700;font-size:3rem;color:rgba(221,194,126,.8);}
+.bci-pc-body{padding:.9rem 1.1rem 1.1rem;}
+.bci-pc-k{font-family:'Public Sans',Arial,sans-serif;font-size:.6rem;letter-spacing:3px;text-transform:uppercase;font-weight:700;color:#e6cf8f;}
+.bci-pc-name{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:1.9rem;line-height:1.05;margin-top:.25rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;}
+.bci-pc-flag svg{display:block;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.3);}
+.bci-pc-facts{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.8rem;}
+.bci-pc-facts div{background:rgba(255,255,255,.08);border-radius:10px;padding:.55rem .7rem;}
+.bci-pc-facts b{display:block;font-family:'Lora',Georgia,serif;font-size:1.25rem;}
+.bci-pc-facts span{display:block;font-family:'Public Sans',Arial,sans-serif;font-size:.58rem;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.65);margin-top:.1rem;}
+.bci-pc-link{display:inline-block;margin-top:.9rem;font-family:'Public Sans',Arial,sans-serif;font-size:.68rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:#e6cf8f;text-decoration:none;}
+
+/* Back to top, after a long scroll. */
+#bci-top{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:150;display:inline-flex;align-items:center;gap:.3rem;
+  padding:.55rem .85rem .55rem .65rem;border-radius:999px;border:1px solid rgba(201,168,76,.55);background:rgba(22,41,29,.92);color:#e6cf8f;
+  font-family:'Public Sans',Arial,sans-serif;font-size:.66rem;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;cursor:pointer;
+  opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 8px 20px rgba(0,0,0,.25);}
+#bci-top.on{opacity:1;transform:none;pointer-events:auto;}
+@media(min-width:900px){#bci-top{bottom:24px;}}

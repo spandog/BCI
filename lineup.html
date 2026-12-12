@@ -62,10 +62,12 @@ h1 .n{font-family:var(--lora);font-size:.8em;}
 .mid{text-align:center;min-width:3rem;}
 .mid b{display:block;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);}
 .mid span{display:block;font-family:var(--lora);font-size:.82rem;margin-top:.15rem;}
+.names span[data-player]{cursor:pointer;}
 .actions{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:.6rem;padding:.8rem 16px calc(.8rem + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,rgba(6,14,9,.96),transparent);}
 .btn{font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;border-radius:999px;padding:.7rem 1.1rem;text-decoration:none;cursor:pointer;border:1px solid rgba(201,168,76,.6);background:rgba(6,14,9,.7);color:var(--gold-light);}
 .btn.primary{background:var(--gold);color:var(--night);border-color:var(--gold);}
 [hidden]{display:none!important;}
+@media(max-width:640px){.actions{bottom:calc(56px + env(safe-area-inset-bottom,0px));}body{padding-bottom:9rem;}}
 @media(prefers-reduced-motion:reduce){.m{transition:none;opacity:1;transform:none;}}
 </style>
 </head>
@@ -117,7 +119,7 @@ h1 .n{font-family:var(--lora);font-size:.8em;}
   function face(n){var p=n.split(' ');return IMG[n]?'<img src="'+esc(IMG[n])+'" alt="">':'<i>'+esc((p[0][0]||'')+(p.length>1?p[p.length-1][0]:''))+'</i>';}
   function side(str,team,right){
     var ns=names(str);
-    return '<div class="side '+team+(right?' r':'')+'"><div class="faces">'+ns.map(face).join('')+'</div><div class="names">'+ns.map(function(n){return '<span>'+esc(n)+'</span>';}).join('')+'</div></div>';
+    return '<div class="side '+team+(right?' r':'')+'"><div class="faces">'+ns.map(face).join('')+'</div><div class="names">'+ns.map(function(n){return '<span data-player="'+esc(n)+'" role="button" tabindex="0">'+esc(n)+'</span>';}).join('')+'</div></div>';
   }
   var list=[],announced=null,timers=[];
   function show(animate){
@@ -179,5 +181,6 @@ h1 .n{font-family:var(--lora);font-size:.8em;}
   load().then(function(done){if(!done){var t=setInterval(function(){load().then(function(d){if(d)clearInterval(t);});},20000);}});
 })();
 </script>
+<script src="bci-features.js"></script>
 </body>
 </html>

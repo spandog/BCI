@@ -268,9 +268,18 @@ body.welcome-flying .nav-logo{opacity:0;}
 .nu-title{font-size:1.05rem!important;}
 .nu-sub{font-size:0.8rem!important;}
 .potd{width:calc(100% - 2rem)!important;margin-top:0.6rem!important;aspect-ratio:16/8!important;}
+.section.explore{padding:1rem 1rem 1.4rem!important;max-width:1000px;}
+.section.explore .section-title{margin-bottom:0.6rem;}
+.section.explore .section-title::after{display:none;}
+.section.explore .tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0.5rem!important;}
+.section.explore .tile{aspect-ratio:1/1!important;grid-column:auto!important;border-radius:12px;}
+.section.explore .tile-sub,.section.explore .tile-arrow{display:none;}
+.section.explore .tile-text{left:0.4rem;right:0.4rem;bottom:0.45rem;align-items:center;text-align:center;}
+.section.explore .tile-title{font-family:'Public Sans',Arial,sans-serif;font-weight:700;font-size:0.72rem!important;line-height:1.15;letter-spacing:0.2px;}
+@media(min-width:700px){.section.explore .tile{aspect-ratio:4/3!important;}.section.explore .tile-title{font-size:0.85rem!important;}}
 
 /* ---------- Match card home: the countdown card sits over the photo ---------- */
-.hero{padding:1.35rem 1.25rem 4.6rem!important;min-height:min(46vh,380px)!important;display:flex!important;flex-direction:column;justify-content:flex-end;}
+.hero{padding:1.35rem 1.25rem 4.6rem!important;}
 .home-grid{position:relative;z-index:2;margin:-3.6rem auto 0;width:100%;max-width:1140px;padding:0 .75rem;}
 .home-card .cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));}
 .home-card .cd-unit{min-width:0!important;padding:.6rem 0 .5rem!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;}
@@ -291,11 +300,14 @@ body.welcome-flying .nav-logo{opacity:0;}
 .home-left .potd{width:100%!important;}
 .home-left .live-strip{margin:.75rem 0 0;border-radius:var(--r-md);}
 .home-left [data-rivalry]{margin-top:.75rem;border-radius:var(--r-md);overflow:hidden;}
+.home-right .section.explore{padding:1rem .25rem 1.4rem!important;}
 .home-grid{flex:1 0 auto;}
 @media (min-width:1000px){
-  .hero{padding:2.2rem 1.5rem 6rem!important;min-height:min(68vh,600px)!important;}
-  .home-grid{max-width:560px;margin-top:-4rem;padding:0 1.5rem 2.5rem;}
-  .hero-slide{background-position:center 42%!important;}
+  .hero{padding:2.2rem 1.5rem 6rem!important;}
+  .home-grid{display:grid;grid-template-columns:minmax(340px,420px) minmax(0,1fr);gap:1.75rem;align-items:start;margin-top:-4rem;padding:0 1.5rem 2rem;}
+  .home-right .section.explore{padding:4.6rem 0 0!important;margin:0;max-width:none;}
+  .home-right .section.explore .tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:.75rem!important;}
+  .hero-slide{background-position:center 30%!important;}
 }
 </style>
 <link rel="stylesheet" href="bci-ui.css">
@@ -448,6 +460,52 @@ body.welcome-flying .nav-logo{opacity:0;}
 </a>
 
 </div><!-- /home-left -->
+<div class="home-right">
+<div class="section explore">
+  <div class="tiles">
+    <a href="leaderboard.html" class="tile tile--wide">
+      <img src="images/home/tile-leaderboard.webp" alt="" loading="lazy" decoding="async">
+      <span class="tile-text"><span class="tile-title">Leaderboard</span><span class="tile-sub">Live Ryder Cup scoring, match by match</span></span>
+      <span class="tile-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+    <a href="2027.html" class="tile ">
+      <img src="images/home/tile-algarve.webp" alt="" loading="lazy" decoding="async">
+      <span class="tile-text"><span class="tile-title">Algarve 2027</span><span class="tile-sub">Courses, itinerary and your trip balance</span></span>
+      <span class="tile-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+    <a href="players.html" class="tile ">
+      <img src="images/home/tile-players.webp" alt="" loading="lazy" decoding="async">
+      <span class="tile-text"><span class="tile-title">Players</span><span class="tile-sub">The field, handicaps and team history</span></span>
+      <span class="tile-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+    <a href="editions.html" class="tile ">
+      <img src="images/home/tile-results.webp" alt="" loading="lazy" decoding="async">
+      <span class="tile-text"><span class="tile-title">Results</span><span class="tile-sub">Every edition and who lifted the trophy</span></span>
+      <span class="tile-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+    <a href="stats.html" class="tile ">
+      <img src="images/home/tile-stats.webp" alt="" loading="lazy" decoding="async">
+      <span class="tile-text"><span class="tile-title">Stats</span><span class="tile-sub">Records, points and side competitions</span></span>
+      <span class="tile-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+    <a href="competitions.html" class="tile ">
+      <img src="images/home/tile-competitions.webp" alt="" loading="lazy" decoding="async">
+      <span class="tile-text"><span class="tile-title">Competitions</span><span class="tile-sub">Longest drive, nearest the pin and more</span></span>
+      <span class="tile-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+    <a href="gallery.html" class="tile ">
+      <img src="images/home/tile-gallery.webp" alt="" loading="lazy" decoding="async">
+      <span class="tile-text"><span class="tile-title">Gallery</span><span class="tile-sub">Photos from every trip</span></span>
+      <span class="tile-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+    <a href="kit.html" class="tile tile--wide-sm">
+      <img src="images/home/tile-shop.webp" alt="" loading="lazy" decoding="async">
+      <span class="tile-text"><span class="tile-title">BCI Shop</span><span class="tile-sub">Polos, caps and gilets in team colours</span></span>
+      <span class="tile-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+  </div>
+</div>
+</div><!-- /home-right -->
 </div><!-- /home-grid -->
 
 <footer><p><span>Book Club Invitational</span></p></footer>

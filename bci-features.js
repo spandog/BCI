@@ -503,8 +503,17 @@
             '<a href="kit.html">BCI Shop</a>'+
             '<a href="2027.html">Trip &amp; Balance</a>'+
           '</div>'+
+          '<div class="bci-ap-org" id="bci-ap-org" hidden><div class="bci-ap-org-k">Organiser</div><div class="bci-ap-links">'+
+            '<a href="organiser.html">Chase list</a>'+
+            '<a href="draft.html">Draft, picks &amp; lineups</a>'+
+          '</div></div>'+
           '<button class="bci-ap-signout" id="bci-ap-signout" type="button">Sign Out</button>';
         document.getElementById('bci-ap-signout').addEventListener('click',function(){sb.auth.signOut();});
+        // Organiser links, only for accounts listed as organisers.
+        sb.rpc('bci_is_organiser').then(function(r){
+          var el=document.getElementById('bci-ap-org');
+          if(el&&r&&r.data===true)el.hidden=false;
+        }).catch(function(){});
       }
 
       function sendCode(){

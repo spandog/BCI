@@ -339,3 +339,7 @@ body .page-hero p{color:rgba(255,255,255,0.75);}
 @media (max-width:640px){
   body.bci-has-bottombar{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px));}
 }
+
+/* Organiser links in the account panel, shown only to organisers. */
+.bci-ap-org[hidden]{display:none;}
+.bci-ap-org-k{font-family:var(--serif-body,Arial,sans-serif);font-size:0.6rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:var(--gold,#c9a84c);margin:0.2rem 0 0.45rem;}

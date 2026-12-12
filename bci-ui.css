@@ -17,7 +17,7 @@
   --gold:#c9a84c;--gold-light:#ddc27e;
   --blue:#1e5a8c;--blue-bg:#dce8f3;--green:#2f7d4f;--green-bg:#e0f0e5;--halve:#7a5a2f;--halve-bg:#ece0c4;
   --f-title:'Cormorant Garamond',Georgia,serif;--f-head:'Lora',Georgia,serif;--f-body:'Public Sans',Arial,sans-serif;
-  --r-sm:4px;--r-md:6px;--r-lg:10px;--r-pill:999px;
+  --r-sm:8px;--r-md:14px;--r-lg:18px;--r-pill:999px;
   --shadow-sm:0 1px 2px rgba(22,41,29,.06);
   --shadow-md:0 1px 0 #fff inset,0 1px 2px rgba(22,41,29,.08),0 10px 24px -14px rgba(22,41,29,.35);
   --shadow-lg:0 4px 12px rgba(22,41,29,.10),0 18px 40px -12px rgba(22,41,29,.35);
@@ -65,7 +65,7 @@ body .page-hero + .page,body .page-hero + main,body .page-hero + .wrap,body .pag
 .ui-card{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-md);overflow:hidden;box-shadow:var(--shadow-md);}
 .ui-card-head{display:flex;justify-content:space-between;align-items:flex-end;gap:.75rem;padding:.7rem .9rem .55rem;border-bottom:2px solid var(--ink);}
 .ui-card-head .eyebrow{display:block;font:600 .6rem var(--f-body);letter-spacing:.18em;text-transform:uppercase;color:var(--label);margin-bottom:.15rem;}
-.ui-card-head h2,.ui-card-head h3{margin:0;font:700 1.4rem/1 var(--f-title);color:var(--ink);}
+.ui-card-head h2,.ui-card-head h3{margin:0;font:700 1.15rem/1.1 var(--f-head);color:var(--ink);}
 .ui-card-head .aside{text-align:right;font-size:.7rem;color:var(--muted);line-height:1.4;}
 .ui-card-foot{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.55rem .7rem;border-top:1px solid var(--rule-3);background:var(--paper-3);font-size:.72rem;color:var(--muted);}
 
@@ -79,17 +79,17 @@ body .page-hero + .page,body .page-hero + main,body .page-hero + .wrap,body .pag
 .ui-sec b{font-weight:600;letter-spacing:.04em;text-transform:none;color:var(--ink);}
 
 /* ---------- Score badge and result stamp ---------- */
-.ui-badge{display:inline-block;padding:.22rem .55rem;border-radius:var(--r-sm);font:700 .82rem var(--f-head);white-space:nowrap;}
+.ui-badge{display:inline-block;padding:.22rem .65rem;border-radius:var(--r-pill);font:700 .82rem var(--f-head);white-space:nowrap;}
 .ui-badge.b{background:var(--blue-bg);color:var(--blue);}
 .ui-badge.g{background:var(--green-bg);color:var(--green);}
 .ui-badge.h{background:var(--halve-bg);color:var(--halve);}
 /* Result: a solid chip in the winner's colour for a finished match
    (live scores use the tinted .ui-badge, so done and in progress read apart). */
-.ui-result{display:inline-block;padding:.24rem .55rem;border-radius:var(--r-sm);font:700 .82rem var(--f-head);color:#fff;white-space:nowrap;}
+.ui-result{display:inline-block;padding:.24rem .65rem;border-radius:var(--r-pill);font:700 .82rem var(--f-head);color:#fff;white-space:nowrap;}
 .ui-result.b{background:var(--blue);}.ui-result.g{background:var(--green);}.ui-result.h{background:var(--halve);}
 
 /* ---------- Buttons ---------- */
-.ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:0 1.1rem;border-radius:5px;cursor:pointer;
+.ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:0 1.3rem;border-radius:var(--r-pill);cursor:pointer;
   font:600 .72rem var(--f-body);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;transition:background-color .15s,box-shadow .15s,transform .1s;}
 .ui-btn:active{transform:translateY(1px);}
 .ui-btn[disabled]{opacity:.5;pointer-events:none;}
@@ -102,7 +102,7 @@ body .page-hero + .page,body .page-hero + main,body .page-hero + .wrap,body .pag
 .ui-btn .icon{width:15px;height:15px;}
 
 /* ---------- Tabs: a ruled two-tone strip ---------- */
-.bci-tabs{display:flex;gap:0;padding:0;margin:0 0 1rem;background:var(--paper);border:1px solid var(--ink);border-radius:var(--r-md);overflow-x:auto;scrollbar-width:none;}
+.bci-tabs{display:flex;gap:0;padding:0;margin:0 0 1rem;background:var(--paper);border:1px solid var(--ink);border-radius:var(--r-pill);overflow-x:auto;scrollbar-width:none;}
 .bci-tabs::-webkit-scrollbar{display:none;}
 .bci-tabs button{flex:1 0 auto;min-height:42px;border:0;background:none;padding:.5rem .85rem;border-radius:0;cursor:pointer;
   font:600 .68rem var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap;transition:background-color .2s,color .2s;}
@@ -115,7 +115,7 @@ body .page-hero + .page,body .page-hero + main,body .page-hero + .wrap,body .pag
 /* ---------- Ledger rows: name, detail, dotted leader, amount ---------- */
 .ui-ledger{display:grid;grid-template-columns:1fr auto auto;gap:.75rem;align-items:baseline;padding:.5rem 0;border-bottom:1px solid var(--rule-2);}
 .ui-ledger:last-child{border-bottom:0;}
-.ui-ledger .n{font:500 .95rem var(--f-head);color:var(--ink);}
+.ui-ledger .n{font:600 .9rem var(--f-body);color:var(--ink);}
 .ui-ledger .t{font:.8rem var(--f-body);letter-spacing:.2em;color:var(--label);}
 .ui-ledger .a{font:700 .95rem var(--f-head);text-align:right;color:var(--ink);}
 

@@ -274,10 +274,16 @@
     }).join(' &amp; ');
   }
 
-  // Surnames, one per line, for the match table.
+  // "Louis Kelly" becomes "L. Kelly".
+  function shortName(n){
+    var parts=String(n||'').trim().split(/\s+/);
+    if(parts.length<2)return parts[0]||'';
+    return parts[0].charAt(0)+'. '+parts.slice(1).join(' ');
+  }
+  // Initial and surname, one per line, for the match table.
   function nameLines(str){
     if(/pair \d|player \d/i.test(str||''))return '<span class="sr-n tbc">TBC</span>';
-    return namesFrom(str).map(function(n){var parts=n.split(' ');return '<span class="sr-n" data-player="'+esc(n)+'" role="button" tabindex="0">'+esc(parts[parts.length-1])+'</span>';}).join('');
+    return namesFrom(str).map(function(n){return '<span class="sr-n" data-player="'+esc(n)+'" role="button" tabindex="0">'+esc(shortName(n))+'</span>';}).join('');
   }
 
   function renderSummaryTable(){
@@ -310,29 +316,30 @@
     }
     var started=list.some(function(m){return calc(m).status!=='upcoming';});
     if(legend)legend.style.display=started?'':'none';
-    var blueLeading=0,greenLeading=0;
+    var blueLeading=0,greenLeading=0,finals=0;
     rowsEl.innerHTML=list.map(function(m){
       var c=calc(m);
       var mid;
+      var chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+      var tcls=c.leader==='baber'?'b':c.leader==='weff'?'g':'h';
       if(c.status==='upcoming'){
         mid='<div class="sr-thru">'+(m.tee_time?'Tee '+esc(m.tee_time):'Upcoming')+'</div>';
       } else if(c.status==='final'){
-        mid='<div class="sr-margin '+(c.leader==='tie'?'tie':c.leader)+'">'+(c.leader==='tie'?'AS':esc(c.score))+'</div><div class="sr-thru">Final</div>';
+        mid='<div class="sr-margin ui-stamp '+tcls+'">'+(c.leader==='tie'?'Halved':esc(niceScore(c.score)))+'</div><div class="sr-thru">Final'+chev+'</div>';
         if(c.leader==='baber')blueLeading++;else if(c.leader==='weff')greenLeading++;
-      } else if(c.leader==='tie'){
-        mid='<div class="sr-margin tie">AS</div><div class="sr-thru">Thru '+esc(c.thru)+'</div>';
+        finals++;
       } else {
-        mid='<div class="sr-margin '+c.leader+'">'+esc(c.score)+'</div><div class="sr-thru">Thru '+esc(c.thru)+'</div>';
-        if(c.leader==='baber')blueLeading++;else greenLeading++;
+        mid='<div class="sr-margin ui-badge '+tcls+'">'+(c.leader==='tie'?'AS':esc(niceScore(c.score)).toUpperCase())+'</div><div class="sr-thru">Thru '+esc(c.thru)+chev+'</div>';
+        if(c.leader==='baber')blueLeading++;else if(c.leader==='weff')greenLeading++;
       }
       var baberLead=c.status!=='upcoming'&&c.leader==='baber';
       var weffLead=c.status!=='upcoming'&&c.leader==='weff';
       var open=expanded[m.id];
-      var detail=open?'<div class="sr-detail" data-for="'+esc(m.id)+'">'
+      var detail=open?'<div class="sr-detail'+(m.id===justOpened?' ui-slide-open':'')+'" data-for="'+esc(m.id)+'">'
         +(c.status==='upcoming'?'<div class="sr-detail-note">Not started'+(m.tee_time?' \u00B7 tee '+esc(m.tee_time):'')+'</div>'
           :holeStrip(m)+(matchStory(m.holes)?'<div class="match-story">'+esc(matchStory(m.holes))+'</div>':''))
         +'</div>':'';
-      return '<div class="summary-row'+(open?' open':'')+(m.id===myMatchId?' mine':'')+'" data-id="'+esc(m.id)+'" aria-expanded="'+(open?'true':'false')+'">'
+      return '<article class="sr-card'+(m.id===myMatchId?' mine':'')+'"><div class="summary-row'+(open?' open':'')+'" data-id="'+esc(m.id)+'" role="button" tabindex="0" aria-expanded="'+(open?'true':'false')+'" aria-label="Match '+esc(m.match_no||'')+', show the scorecard">'
         +'<div class="sr-spacer" aria-hidden="true"></div>'
         +'<div class="sr-pairing'+(baberLead?' leading lead-baber':'')+'">'+faceStack(m.baber_players,'baber')+'<span class="sr-names">'+nameLines(m.baber_players)+'</span></div>'
         +'<div class="sr-mid">'+mid+'</div>'
@@ -340,24 +347,37 @@
         // No scoring button until both sides of the match have players.
         +(isSet(m)?'<button class="sr-edit" data-id="'+esc(m.id)+'" aria-label="Enter score" title="Enter score">'
           +'<svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button>':'<span class="sr-edit-gap" aria-hidden="true"></span>')
-        +'</div>'+detail;
+        +'</div>'+detail+'</article>';
     }).join('');
+    justOpened=null;
+    var countEl=document.getElementById('summary-count');
+    if(countEl)countEl.textContent=started?finals+' of '+list.length+' final':list.length+' matches';
     // The running count only means something once a hole has been played.
     tallyEl.innerHTML=started?'<span class="st-blue">Blue leading '+blueLeading+'</span><span class="st-green">Green leading '+greenLeading+'</span>':'';
     Array.prototype.forEach.call(rowsEl.querySelectorAll('.sr-edit'),function(btn){
       btn.addEventListener('click',function(e){e.stopPropagation();openScoreView(btn.dataset.id);});
     });
     Array.prototype.forEach.call(rowsEl.querySelectorAll('.summary-row'),function(row){
+      function toggle(){
+        var id=row.dataset.id;expanded[id]=!expanded[id];if(expanded[id])justOpened=id;renderSummaryTable();
+        var again=rowsEl.querySelector('.summary-row[data-id="'+id+'"]');if(again)again.focus({preventScroll:true});
+      }
       row.addEventListener('click',function(e){
         if(e.target.closest('[data-player],.sr-edit'))return;
-        var id=row.dataset.id;expanded[id]=!expanded[id];renderSummaryTable();
+        toggle();
+      });
+      row.addEventListener('keydown',function(e){
+        if(e.target!==row)return;
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}
       });
     });
     updateMyMatch();
   }
 
   /* ---------- open matches, and jumping to your own ---------- */
-  var expanded={},myMatchId=null;
+  var expanded={},myMatchId=null,justOpened=null;
+  // "5&4" reads "5 & 4", "3 UP" reads "3 up".
+  function niceScore(sc){return String(sc||'').replace(/\s*&\s*/,' & ').replace(/\bUP\b/i,'up');}
   function myName(){try{return localStorage.getItem('bci_push_name')||'';}catch(e){return '';}}
   function findMyMatch(){
     var n=myName().toLowerCase();if(!n)return null;
@@ -400,16 +420,18 @@
   var BB_TYPE_LABEL={birdie:'Birdie',eagle:'Eagle',hole_in_one:'Hole in One'};
 
   function renderBirdieBoard(rows){
-    var totals={};
-    rows.forEach(function(r){totals[r.player_name]=(totals[r.player_name]||0)+Number(r.amount);});
-    var entries=Object.keys(totals).map(function(name){return {name:name,total:totals[name]};})
+    var totals={},counts={},grand=0;
+    rows.forEach(function(r){totals[r.player_name]=(totals[r.player_name]||0)+Number(r.amount);counts[r.player_name]=(counts[r.player_name]||0)+1;grand+=Number(r.amount)||0;});
+    var totalEl=document.getElementById('bb-total');
+    if(totalEl)totalEl.textContent=grand?'\u00A3'+grand.toFixed(2).replace(/\.00$/,'')+' so far':'';
+    var entries=Object.keys(totals).map(function(name){return {name:name,total:totals[name],count:counts[name]};})
       .sort(function(a,b){return b.total-a.total;});
     var tallyEl=document.getElementById('bb-tally');
     tallyEl.innerHTML=entries.length
       ? entries.map(function(e,i){
-          return '<div class="bb-tally-row"><span class="bb-rank">'+(i+1)+'</span>'
-            +'<span class="bb-name">'+esc(e.name)+'</span>'
-            +'<span class="bb-amt">\u00A3'+e.total.toFixed(2).replace(/\.00$/,'')+'</span></div>';
+          return '<div class="ui-ledger bb-tally-row"><span class="n">'+esc(shortName(e.name))+'</span>'
+            +'<span class="t" aria-label="'+e.count+' logged">'+new Array(Math.min(e.count,12)+1).join('|')+'</span>'
+            +'<span class="a bb-amt">\u00A3'+e.total.toFixed(2).replace(/\.00$/,'')+'</span></div>';
         }).join('')
       : '<div class="bb-empty">Nothing logged yet.</div>';
 
@@ -452,8 +474,11 @@
     var willOpen=!document.getElementById('birdie-board-panel').classList.contains('visible');
     document.getElementById('birdie-board-panel').classList.toggle('visible',willOpen);
     this.classList.toggle('open',willOpen);
-    if(willOpen)loadBirdieBoard();
+    this.setAttribute('aria-expanded',willOpen?'true':'false');
+    if(willOpen){loadBirdieBoard();document.getElementById('birdie-board-panel').classList.add('ui-slide-open');}
   });
+  // Fetched once up front too, so the running total shows on the closed board.
+  setTimeout(function(){loadBirdieBoard();},1200);
 
   function loadImage(url){
     return new Promise(function(resolve){
@@ -1349,7 +1374,38 @@
     if(weffWon)footer+=' &middot; Green win the BCI';
     else if(baberRetained)footer+=' &middot; Blue retain the BCI';
     document.getElementById('rc-footer').innerHTML=footer;
+    renderCardExtras(p);
     updateShareButton();
+  }
+
+  /* The rest of the Match Points card: each day's points, what each side
+     still needs, and whether anything is on the course right now. */
+  function renderCardExtras(p){
+    var days=[[1,'Day 1 \u00B7 Pairs','Quinta do Vale'],[2,'Day 2 \u00B7 Singles','Isla Canela']];
+    var body=days.map(function(d){
+      var b=0,w=0,live=0;
+      state.matches.forEach(function(m){
+        if(Number(m.day)!==d[0])return;var c=calc(m);
+        if(c.status==='live')live++;
+        if(c.status!=='final')return;
+        if(c.leader==='baber')b+=1;else if(c.leader==='weff')w+=1;else{b+=.5;w+=.5;}
+      });
+      var sub=d[2]+(live?' \u00B7 '+live+' on course':'');
+      return '<tr><td>'+d[1]+'<small>'+sub+'</small></td><td class="b">'+fmtPts(b)+'</td><td class="g">'+fmtPts(w)+'</td></tr>';
+    }).join('');
+    var tb=document.getElementById('mp-days');if(tb)tb.innerHTML=body;
+    var left=TOTAL_POINTS-p.baber-p.weff;
+    var need='';
+    if(p.baber>=WIN_AT)need='Blue win the BCI outright.';
+    else if(p.weff>=WIN_AT)need='Green win the BCI.';
+    else if(p.baber>=RETAIN_AT)need='Blue keep the trophy. <b>9\u00BD</b> would win it outright.';
+    else if(left>=TOTAL_POINTS)need='Blue keep the trophy on <b>9</b>. Green need <b>9\u00BD</b> to take it.';
+    else need='Blue need <b>'+fmtPts(RETAIN_AT-p.baber)+'</b> to keep the trophy. Green need <b>'+fmtPts(WIN_AT-p.weff)+'</b> of the '+fmtPts(left)+' left.';
+    var ne=document.getElementById('mp-need');if(ne)ne.innerHTML=need;
+    var anyLive=state.matches.some(function(m){return calc(m).status==='live';});
+    var lv=document.getElementById('mp-live');if(lv)lv.hidden=!anyLive;
+    var up=document.getElementById('mp-updated');
+    if(up&&state.lastFetchSuccess){var t=new Date(state.lastFetchSuccess);up.textContent='Updated '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);}
   }
 
   var lastBaberScore=null,lastWeffScore=null;
@@ -1523,8 +1579,8 @@
   if(sb){
     sb.from('bci_draft_settings').select('blue_captain,green_captain').eq('id',1).maybeSingle().then(function(r){
       var d=r&&r.data;if(!d)return;
-      if(d.blue_captain)document.getElementById('cap-baber').textContent='Captain '+d.blue_captain;
-      if(d.green_captain)document.getElementById('cap-weff').textContent='Captain '+d.green_captain;
+      if(d.blue_captain)document.getElementById('cap-baber').textContent='Capt. '+shortName(d.blue_captain);
+      if(d.green_captain)document.getElementById('cap-weff').textContent='Capt. '+shortName(d.green_captain);
     }).catch(function(){});
   }
 
@@ -1638,18 +1694,28 @@
     return openingClauseFor(prev,prevTeam)+' before '+closingClause+'.';
   }
 
+  /* The open match as a scorecard: holes 1 to 9, then 10 to 18, each
+     marked with a square (Blue), circle (Green), bar (halved) or ring
+     (still to play), and the running score for each nine. */
   function holeStrip(m){
     var holes=m.holes||'';
     if(!holes.length)return '';
-    var pars=COURSE_PAR[m.day]||[];
-    var cells='';
-    for(var i=0;i<18;i++){
-      var r=holes[i]||'';
-      var par=pars[i]?'<span class="hole-par">'+pars[i]+'</span>':'';
-      var mark=r==='b'?'B':r==='w'?'G':r==='h'?'\u00BD':'';
-      cells+='<div class="hole-cell'+(r?' '+r:'')+'" title="Hole '+(i+1)+(r?': '+(r==='b'?'Blue':r==='w'?'Green':'halved'):'')+'">'+(i+1)+(mark?'<span class="hole-mark">'+mark+'</span>':par)+'</div>';
-    }
-    return '<div class="hole-strip">'+cells+'</div>';
+    var mark={b:'<i class="hm b" title="Blue"></i>',w:'<i class="hm g" title="Green"></i>',h:'<i class="hm h" title="Halved"></i>'};
+    var html='<div class="ui-sc" role="table" aria-label="Scorecard">';
+    [[0,'Out'],[9,'In']].forEach(function(half){
+      var start=half[0],b=0,w=0,played=0,cells='',heads='';
+      for(var i=start;i<start+9;i++){
+        var r=holes[i]||'';
+        heads+='<span class="hd">'+(i+1)+'</span>';
+        cells+='<span>'+(mark[r]||'<i class="hm o"></i>')+'</span>';
+        if(r){played++;if(r==='b')b++;else if(r==='w')w++;}
+      }
+      var net=!played?'':b===w?'AS':(b>w?'B '+(b-w):'G '+(w-b));
+      var cls=b>w?' b':w>b?' g':'';
+      html+='<span class="hd lb">Hole</span>'+heads+'<span class="hd">'+half[1]+'</span>'
+        +'<span class="lb">Result</span>'+cells+'<span class="sum'+cls+'">'+net+'</span>';
+    });
+    return html+'</div>';
   }
 
   var lastMatchSignatures={};

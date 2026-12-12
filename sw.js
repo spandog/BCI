@@ -6,7 +6,7 @@
    Everything else (css/js/images) is stale-while-revalidate: served
    from cache first for speed, updated in the background.
    ============================================================ */
-var CACHE_NAME='bci-cache-v221';
+var CACHE_NAME='bci-cache-v222';
 var CORE_ASSETS=[
   '2027.html',
   'index.html',
@@ -15,6 +15,7 @@ var CORE_ASSETS=[
   'leaderboard.js',
   'result-card.js',
   'theme-coastal.css',
+  'bci-ui.css',
   'bci-features.js',
   'live-tracker.js',
   'hero-gallery.js',

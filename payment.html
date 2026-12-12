@@ -10,11 +10,11 @@
 <meta property="og:title" content="Make Payment — Book Club Invitational">
 <meta property="og:description" content="The Book Club Invitational. Annual Ryder Cup format golf trip. Algarve, 23 to 25 April 2027.">
 <meta property="og:url" content="https://www.bcinvitational.com/payment.html">
-<meta property="og:image" content="https://www.bcinvitational.com/og-payment.jpg">
+<meta property="og:image" content="https://www.bcinvitational.com/og-payment.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://www.bcinvitational.com/og-payment.jpg">
+<meta name="twitter:image" content="https://www.bcinvitational.com/og-payment.jpg?v=3">
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -155,8 +155,33 @@
   .pay-signin-btn{display:inline-block;margin-top:1.2rem;padding:0.85rem 2rem;border-radius:999px;background:var(--gold);color:#16291d;text-decoration:none;
     font-family:'Public Sans',Arial,sans-serif;font-weight:700;font-size:0.78rem;letter-spacing:1.5px;text-transform:uppercase;}
   .pay-signin-btn:hover{background:var(--gold-light);}
+  /* ---------- Match card look ---------- */
+  .pay-card{border-radius:10px;border-color:var(--rule,#d9cfb4);box-shadow:0 1px 0 #e4dccb,0 10px 24px rgba(22,41,29,.06);}
+  .pay-card-header{background:var(--paper,#fffdf8);border-bottom:1px solid var(--rule,#d9cfb4);}
+  .pay-label{color:#8a6d2a;font-weight:700;}
+  .pay-amount{color:var(--ink,#16291d);font-family:'Lora',Georgia,serif;letter-spacing:0;}
+  .pr-track{stroke:#ece5d4;}
+  .pr-fill{stroke:var(--ink,#16291d);}
+  .pay-ring.done .pr-fill{stroke:#2f7d4f;}
+  .pay-pct{color:#8a6d2a;}
+  .pay-subamount{color:#5c6259;}
+  .pay-deadline{color:#5c6259;border-top-color:#ece5d4;}
+  .pay-deadline strong{color:var(--ink,#16291d);}
+  .pay-icon{color:#8a6d2a;}
+  .pay-chip{border-radius:4px;background:#f8f4ea;border-color:#ece5d4;color:var(--ink,#16291d);font-weight:700;}
+  .pay-btn{border-radius:4px;background:var(--ink,#16291d);color:#ddc27e;}
+  .pay-btn:hover{background:#0f1e15;}
+  .log-payment-confirm-btn{border-radius:4px;}
+  .ph-amount{font-family:'Lora',Georgia,serif;color:var(--ink,#16291d);}
+  .pay-signin-note{background:var(--paper,#fffdf8);border:1px solid var(--rule,#d9cfb4);border-radius:10px;color:var(--ink,#16291d);box-shadow:0 1px 0 #e4dccb,0 10px 24px rgba(22,41,29,.06);}
+  .pay-signin-note svg{background:#f8f4ea;border-color:#cdbf9c;color:#8a6d2a;}
+  .pay-signin-note h3{color:var(--ink,#16291d);}
+  .pay-signin-note p{color:#5c6259;}
+  .pay-signin-btn{border-radius:4px;background:var(--ink,#16291d);color:#ddc27e;}
+  .pay-signin-btn:hover{background:#0f1e15;}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<link rel="stylesheet" href="bci-ui.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">

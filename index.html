@@ -10,11 +10,11 @@
 <meta property="og:title" content="BCI &middot; Book Club Invitational">
 <meta property="og:description" content="The Book Club Invitational. Annual Ryder Cup format golf trip. Algarve, 23 to 25 April 2027.">
 <meta property="og:url" content="https://www.bcinvitational.com/">
-<meta property="og:image" content="https://www.bcinvitational.com/og-home.jpg">
+<meta property="og:image" content="https://www.bcinvitational.com/og-home.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://www.bcinvitational.com/og-home.jpg">
+<meta name="twitter:image" content="https://www.bcinvitational.com/og-home.jpg?v=3">
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -277,7 +277,40 @@ body.welcome-flying .nav-logo{opacity:0;}
 .section.explore .tile-text{left:0.4rem;right:0.4rem;bottom:0.45rem;align-items:center;text-align:center;}
 .section.explore .tile-title{font-family:'Public Sans',Arial,sans-serif;font-weight:700;font-size:0.72rem!important;line-height:1.15;letter-spacing:0.2px;}
 @media(min-width:700px){.section.explore .tile{aspect-ratio:4/3!important;}.section.explore .tile-title{font-size:0.85rem!important;}}
+
+/* ---------- Match card home: the countdown card sits over the photo ---------- */
+.hero{padding:1.35rem 1.25rem 4.6rem!important;}
+.home-grid{position:relative;z-index:2;margin:-3.6rem auto 0;width:100%;max-width:1140px;padding:0 .75rem;}
+.home-card .cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));}
+.home-card .cd-unit{min-width:0!important;padding:.6rem 0 .5rem!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;}
+.home-card .cd-unit+.cd-unit{border-left:1px solid var(--rule-2)!important;}
+.home-card .cd-num{color:var(--ink)!important;font-family:var(--f-head)!important;font-size:clamp(1.7rem,8vw,2.2rem)!important;text-shadow:none!important;}
+.home-card .cd-lab{color:var(--muted)!important;font-weight:600;letter-spacing:.16em!important;}
+.home-card .cd-done{padding:1rem;text-align:center;font:600 1.3rem var(--f-head);color:var(--ink);}
+.home-card .ui-card-head h2{font-size:1.3rem;}
+.home-hold{display:grid;grid-template-columns:auto 1fr auto;gap:.6rem;align-items:center;padding:.55rem .9rem;border-top:1px solid var(--rule-3);background:var(--paper-2);text-decoration:none;color:var(--ink);}
+.hh-k{font:600 .58rem var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);}
+.hh-m{display:flex;align-items:center;gap:.45rem;font:500 .84rem var(--f-head);}
+.hh-m i{width:10px;height:10px;background:var(--blue);flex:none;}
+.hh-l{font:600 .68rem var(--f-body);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px;}
+.home-left .nextup-wrap{padding:.75rem 0 0!important;grid-template-columns:minmax(0,1fr)!important;max-width:none;}
+.home-left .nextup{border-radius:var(--r-md)!important;box-shadow:inset 0 0 0 1px rgba(201,168,76,.35)!important;padding:.8rem 3.6rem .8rem 1rem!important;}
+.home-left .nu-arrow{right:.75rem;width:2.4rem;height:2.4rem;display:grid;place-items:center;border-radius:5px;background:linear-gradient(var(--gold-light),var(--gold));color:var(--ink);font-size:1.25rem;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.45);}
+.home-left .nextup:hover .nu-arrow{transform:translate(2px,-50%);}
+.home-left .potd{width:100%!important;}
+.home-left .live-strip{margin:.75rem 0 0;border-radius:var(--r-md);}
+.home-left [data-rivalry]{margin-top:.75rem;border-radius:var(--r-md);overflow:hidden;}
+.home-right .section.explore{padding:1rem .25rem 1.4rem!important;}
+.home-grid{flex:1 0 auto;}
+@media (min-width:1000px){
+  .hero{padding:2.2rem 1.5rem 6rem!important;}
+  .home-grid{display:grid;grid-template-columns:minmax(340px,420px) minmax(0,1fr);gap:1.75rem;align-items:start;margin-top:-4rem;padding:0 1.5rem 2rem;}
+  .home-right .section.explore{padding:4.6rem 0 0!important;margin:0;max-width:none;}
+  .home-right .section.explore .tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:.75rem!important;}
+  .hero-slide{background-position:center 30%!important;}
+}
 </style>
+<link rel="stylesheet" href="bci-ui.css">
 </head>
 <body>
 <div class="status-strip" aria-hidden="true"></div>
@@ -377,20 +410,24 @@ body.welcome-flying .nav-logo{opacity:0;}
   <div class="hero-inner">
     <div class="hero-eyebrow">Algarve &middot; 2027</div>
     <h1>Book Club<br><span>Invitational</span></h1>
-    <div class="countdown-wrap">
-      <div class="cd" id="countdown" role="timer" aria-label="Countdown to the 2027 BCI">
-        <div class="cd-unit"><span class="cd-num" id="cd-days">--</span><span class="cd-lab">Days</span></div>
-        <span class="cd-sep" aria-hidden="true">:</span>
-        <div class="cd-unit"><span class="cd-num" id="cd-hrs">--</span><span class="cd-lab">Hours</span></div>
-        <span class="cd-sep" aria-hidden="true">:</span>
-        <div class="cd-unit"><span class="cd-num" id="cd-min">--</span><span class="cd-lab">Mins</span></div>
-        <span class="cd-sep" aria-hidden="true">:</span>
-        <div class="cd-unit"><span class="cd-num" id="cd-sec">--</span><span class="cd-lab">Secs</span></div>
-      </div>
-      <div class="hero-location" id="hero-location">Algarve, Portugal &nbsp;&middot;&nbsp; 23 to 25 April 2027</div>
-    </div>
   </div>
 </div>
+
+<div class="home-grid">
+<div class="home-left">
+<section class="ui-card home-card" aria-label="Countdown">
+  <header class="ui-card-head">
+    <div><span class="eyebrow">Tee off in</span><h2>Algarve 2027</h2></div>
+    <div class="aside" id="hero-location">Vila Gal&eacute; Tavira<br>23 to 25 April</div>
+  </header>
+  <div class="cd" id="countdown" role="timer" aria-label="Countdown to the 2027 BCI">
+    <div class="cd-unit"><span class="cd-num" id="cd-days">--</span><span class="cd-lab">Days</span></div>
+    <div class="cd-unit"><span class="cd-num" id="cd-hrs">--</span><span class="cd-lab">Hours</span></div>
+    <div class="cd-unit"><span class="cd-num" id="cd-min">--</span><span class="cd-lab">Mins</span></div>
+    <div class="cd-unit"><span class="cd-num" id="cd-sec">--</span><span class="cd-lab">Secs</span></div>
+  </div>
+  <a class="home-hold" href="editions.html"><span class="hh-k">Holders</span><span class="hh-m"><i aria-hidden="true"></i>Blue &middot; won 7&ndash;5 in Marbella</span><span class="hh-l">Results</span></a>
+</section>
 
 <a href="leaderboard.html" class="live-strip" id="live-strip">
   <span class="ls-status" id="ls-status">Live</span>
@@ -422,6 +459,8 @@ body.welcome-flying .nav-logo{opacity:0;}
   <span class="potd-likes" id="potd-likes"></span>
 </a>
 
+</div><!-- /home-left -->
+<div class="home-right">
 <div class="section explore">
   <div class="section-title">Every page</div>
   <div class="tiles">
@@ -467,6 +506,8 @@ body.welcome-flying .nav-logo{opacity:0;}
     </a>
   </div>
 </div>
+</div><!-- /home-right -->
+</div><!-- /home-grid -->
 
 <footer><p><span>Book Club Invitational</span></p></footer>
 

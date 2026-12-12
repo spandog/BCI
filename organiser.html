@@ -48,6 +48,11 @@
   /* Done or not is shown by the circle, ticked or empty, never by colour alone. */
   .chip{display:inline-flex;align-items:center;gap:0.35rem;font-size:0.74rem;padding:0.22rem 0.6rem 0.22rem 0.3rem;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--text-dark);}
   .chip.n{color:var(--text-muted);}
+  button.chip{font-family:inherit;cursor:pointer;line-height:1.3;}
+  button.chip:hover{border-color:var(--gold);}
+  button.chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+  button.chip[disabled]{opacity:0.6;cursor:default;}
+  .chip em{font-style:normal;font-size:0.62rem;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);border-left:1px solid var(--border);padding-left:0.35rem;}
   .dot{flex-shrink:0;width:15px;height:15px;border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box;}
   .dot.done{border:none;background:var(--green-dark) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/78% no-repeat;}
   .p-name .dot{display:inline-block;vertical-align:-2px;margin-right:0.35rem;}
@@ -84,7 +89,7 @@
       <button class="btn" id="remind-all">Remind everyone missing something</button>
       <button class="btn light" id="copy-text">Copy a WhatsApp message</button>
     </div>
-    <p class="note">Reminders go as a notification to that player's phone. Players without notifications on can't get one, so the WhatsApp message lists everyone who's still missing something, to paste in the group.</p>
+    <p class="note">Tap any item to tick or untick it yourself, for example someone who paid in cash. Items you set show "by hand". Reminders go as a notification to that player's phone. Players without notifications on can't get one, so the WhatsApp message lists everyone who's still missing something, to paste in the group.</p>
     <div class="status" id="status"></div>
     <div class="list" id="list"></div>
   </div>
@@ -107,75 +112,92 @@
   var HCAP_2026={'James Baber':'23','Kane Bailey':'22','Mark Brackenridge':'21','Tony Bryant':'13','Aaron Davies':'13','Will Dodgson':'23',
     'Matt Higgins':'25','Brian Hinojosa':'10.0','Rich Horsley':'23','Ted Keeling':'5.6','Louis Kelly':'11.8','Sean Mongan':'24',
     'Dan Simkin':'5.7','Jack Taggart':'6','Alex Tinawi':'7.2','Matt Wreford':'16'};
-  var rows=[],accounts=[];
+  var rows=[],accounts=[],manual={};
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function status(t,bad){var el=document.getElementById('status');el.textContent=t||'';el.className='status'+(bad?' err':'');}
   function money(n){return '£'+Number(n).toFixed(Number(n)%1?2:0);}
 
+  /* Each item has what the site works out ("auto") and, if an organiser
+     has ticked or unticked it by hand, that instead. */
+  var ITEMS=[['signed_up','Signed up'],['photo','Photo'],['handicap','Handicap'],['notifications','Notifications'],['paid','Paid']];
+  function auto(r,item){
+    if(item==='signed_up')return !!r.signed_up;
+    if(item==='photo')return !!r.photo||BUILT_IN_PHOTO.indexOf(r.player_name)!==-1;
+    if(item==='handicap')return !!r.handicap||!!HCAP_2026[r.player_name];
+    if(item==='notifications')return !!r.notifications;
+    if(item==='paid')return r.remaining!=null&&Number(r.remaining)<=0;
+    return false;
+  }
+  function isManual(r,item){var m=manual[r.player_name];return !!m&&m[item]!==undefined;}
+  function done(r,item){return isManual(r,item)?manual[r.player_name][item]:auto(r,item);}
+  function label(r,item){
+    var d=done(r,item);
+    if(item==='photo')return !d?'Photo':(r.photo?'Photo':(BUILT_IN_PHOTO.indexOf(r.player_name)!==-1&&!isManual(r,item)?'Photo (from 2026)':'Photo'));
+    if(item==='handicap'){var h=r.handicap||HCAP_2026[r.player_name];return d&&h?'Handicap '+h+(r.handicap?'':' (2026)'):'Handicap';}
+    if(item==='paid'){
+      if(d)return 'Paid';
+      return r.remaining==null?'Balance: no account yet':'Balance: '+money(r.remaining)+' left';
+    }
+    return ITEMS.filter(function(x){return x[0]===item;})[0][1];
+  }
+
   // What each player is missing, in plain words.
   function gaps(r){
     var g=[];
-    if(!r.signed_up)g.push('sign up');
-    if(!r.photo&&BUILT_IN_PHOTO.indexOf(r.player_name)===-1)g.push('add a photo');
-    if(!r.handicap&&!HCAP_2026[r.player_name])g.push('add a handicap');
-    if(r.remaining==null)g.push('sign in to log payments');
-    else if(Number(r.remaining)>0)g.push('pay '+money(r.remaining));
+    if(!done(r,'signed_up'))g.push('sign up');
+    if(!done(r,'photo'))g.push('add a photo');
+    if(!done(r,'handicap'))g.push('add a handicap');
+    if(!done(r,'paid'))g.push(r.remaining!=null&&Number(r.remaining)>0?'pay '+money(r.remaining):'pay their balance');
     return g;
   }
   function reminderText(r){
-    var g=gaps(r).filter(function(x){return x!=='sign in to log payments';});
+    var g=gaps(r);
     var parts=[];
     if(g.indexOf('sign up')!==-1)parts.push('sign up on the site with your photo and handicap');
     else{
       if(g.indexOf('add a photo')!==-1)parts.push('add a photo to your player card');
       if(g.indexOf('add a handicap')!==-1)parts.push('add your handicap');
     }
-    g.forEach(function(x){if(/^pay /.test(x))parts.push(x.replace('pay','pay the')+' balance by 29 January');});
+    g.forEach(function(x){
+      if(/^pay £/.test(x))parts.push(x.replace('pay','pay the')+' balance by 29 January');
+      else if(x==='pay their balance')parts.push('pay your balance by 29 January and log it on the site');
+    });
     if(!parts.length)return null;
     return 'Can you '+parts.join(', and ')+'? bcinvitational.com';
   }
 
-  // A ticked circle when it's done, an empty one when it isn't.
-  function chip(done,label){
-    return '<span class="chip'+(done?'':' n')+'"><i class="dot'+(done?' done':'')+'" aria-hidden="true"></i>'
-      +'<span>'+esc(label)+'</span><span class="sr">'+(done?' (done)':' (not done)')+'</span></span>';
+  // A ticked circle when it's done, an empty one when it isn't. Tap to
+  // tick or untick by hand; "by hand" shows when it differs from the site.
+  function chip(r,item){
+    var d=done(r,item),m=isManual(r,item);
+    return '<button type="button" class="chip'+(d?'':' n')+(m?' hand':'')+'" data-p="'+esc(r.player_name)+'" data-item="'+item+'" aria-pressed="'+d+'"'
+      +' title="Tap to '+(d?'untick':'tick')+'">'
+      +'<i class="dot'+(d?' done':'')+'" aria-hidden="true"></i><span>'+esc(label(r,item))+'</span>'
+      +(m?'<em>by hand</em>':'')+'<span class="sr">'+(d?' (done)':' (not done)')+'</span></button>';
   }
   function render(){
     var only=document.getElementById('only-gaps').checked;
     var n=rows.length;
-    var c={signed:0,photo:0,hcap:0,notif:0,acct:0,paid:0};
+    var c={signed_up:0,photo:0,handicap:0,notifications:0,acct:0,paid:0};
     rows.forEach(function(r){
-      if(r.signed_up)c.signed++;
-      if(r.photo||BUILT_IN_PHOTO.indexOf(r.player_name)!==-1)c.photo++;
-      if(r.handicap||HCAP_2026[r.player_name])c.hcap++;
-      if(r.notifications)c.notif++;
+      ITEMS.forEach(function(it){if(done(r,it[0]))c[it[0]]++;});
       if(r.account_id)c.acct++;
-      if(r.remaining!=null&&Number(r.remaining)<=0)c.paid++;
     });
     var tile=function(v,l){return '<div class="tile"><b><i class="dot'+(v===n&&n?' done':'')+'" aria-hidden="true"></i>'+v+'/'+n+'</b><span>'+l+'</span></div>';};
-    document.getElementById('tiles').innerHTML=tile(c.signed,'Signed up')+tile(c.photo,'Photo')+tile(c.hcap,'Handicap')
-      +tile(c.notif,'Notifications')+tile(c.acct,'Account')+tile(c.paid,'Paid');
+    document.getElementById('tiles').innerHTML=tile(c.signed_up,'Signed up')+tile(c.photo,'Photo')+tile(c.handicap,'Handicap')
+      +tile(c.notifications,'Notifications')+tile(c.acct,'Account')+tile(c.paid,'Paid');
 
     var linked={};accounts.forEach(function(a){if(a.player_name)linked[a.id]=a.player_name;});
     rows.forEach(function(r){if(r.account_id)linked[r.account_id]=linked[r.account_id]||r.player_name;});
     var free=accounts.filter(function(a){return !linked[a.id];});
 
-    document.getElementById('list').innerHTML=rows.filter(function(r){return !only||gaps(r).length||!r.notifications;}).map(function(r){
+    document.getElementById('list').innerHTML=rows.filter(function(r){return !only||gaps(r).length||!done(r,'notifications');}).map(function(r){
       var g=gaps(r);
-      var photo=r.photo?'y':(BUILT_IN_PHOTO.indexOf(r.player_name)!==-1?'m':'n');
-      var hc=r.handicap?['y','Handicap '+r.handicap]:(HCAP_2026[r.player_name]?['m','Handicap '+HCAP_2026[r.player_name]+' (2026)']:['n','No handicap']);
-      var pay=r.remaining==null?['n','Balance: no account yet']:(Number(r.remaining)<=0?['y','Balance paid']:['n','Balance: '+money(r.remaining)+' left']);
       var canRemind=r.notifications&&reminderText(r);
       return '<div class="p'+(g.length?'':' done')+'"><div class="p-top"><div><div class="p-name">'+esc(r.player_name)+'</div>'
         +'<div class="p-left">'+(g.length?'Needs to '+esc(g.join(', ')):'<i class="dot done" aria-hidden="true"></i>All done')+'</div></div>'
         +'<button class="btn" data-remind="'+esc(r.player_name)+'"'+(canRemind?'':' disabled')+' title="'+(r.notifications?'':'No notifications on this player’s phone')+'">Remind</button></div>'
-        +'<div class="chips">'
-        +chip(r.signed_up,'Signed up')
-        +chip(photo!=='n',photo==='m'?'Photo (from 2026)':'Photo')
-        +chip(hc[0]!=='n',hc[0]==='n'?'Handicap':hc[1])
-        +chip(r.notifications,'Notifications')
-        +chip(pay[0]==='y',pay[0]==='y'?'Paid':pay[1])
-        +'</div>'
+        +'<div class="chips">'+ITEMS.map(function(it){return chip(r,it[0]);}).join('')+'</div>'
         +(r.account_id?'':(free.length?'<div class="link-row">Their account is called something else? <select data-link="'+esc(r.player_name)+'"><option value="">Link an account&hellip;</option>'
           +free.map(function(a){return '<option value="'+esc(a.id)+'">'+esc(a.account_name||'(no name)')+(a.has_balance?'':' (no balance)')+'</option>';}).join('')+'</select></div>':''))
         +'</div>';
@@ -183,6 +205,9 @@
 
     [].forEach.call(document.querySelectorAll('[data-remind]'),function(b){
       b.addEventListener('click',function(){remind([b.dataset.remind],b);});
+    });
+    [].forEach.call(document.querySelectorAll('.chip[data-item]'),function(b){
+      b.addEventListener('click',function(){toggle(b.dataset.p,b.dataset.item,b);});
     });
     [].forEach.call(document.querySelectorAll('[data-link]'),function(sel){
       sel.addEventListener('change',function(){
@@ -194,6 +219,22 @@
           status(label+' linked to '+name+'.');load();
         });
       });
+    });
+  }
+
+  // Tick or untick by hand. Matching what the site works out clears it.
+  function toggle(name,item,btn){
+    var r=rows.filter(function(x){return x.player_name===name;})[0];if(!r)return;
+    var want=!done(r,item),a=auto(r,item);
+    var send=want===a?null:want;
+    btn.disabled=true;
+    sb.rpc('bci_chase_set',{p_player:name,p_item:item,p_done:send}).then(function(res){
+      btn.disabled=false;
+      if(res.error){status('Could not save: '+res.error.message,true);return;}
+      manual[name]=manual[name]||{};
+      if(send===null)delete manual[name][item];else manual[name][item]=send;
+      status(name+': '+ITEMS.filter(function(x){return x[0]===item;})[0][1]+' '+(want?'ticked':'unticked')+(send===null?', back to what the site shows.':' by hand.'));
+      render();
     });
   }
 
@@ -235,7 +276,8 @@
   document.getElementById('only-gaps').addEventListener('change',render);
 
   function load(){
-    return Promise.all([sb.rpc('bci_chase_list'),sb.rpc('bci_chase_accounts')]).then(function(res){
+    return Promise.all([sb.rpc('bci_chase_list'),sb.rpc('bci_chase_accounts'),sb.rpc('bci_chase_overrides_list')]).then(function(res){
+      manual={};(res[2]&&res[2].data||[]).forEach(function(o){(manual[o.player_name]=manual[o.player_name]||{})[o.item]=o.done;});
       if(res[0].error){document.getElementById('gate').innerHTML=esc(res[0].error.message);document.getElementById('gate').hidden=false;document.getElementById('app').hidden=true;return;}
       rows=res[0].data||[];accounts=res[1].data||[];
       document.getElementById('gate').hidden=true;document.getElementById('app').hidden=false;

@@ -105,6 +105,13 @@
   .nextup{position:relative;display:flex;flex-direction:column;gap:0.25rem;padding:1.1rem 3rem 1.1rem 1.25rem;border-radius:14px;text-decoration:none;
     background:#16291d;color:#fff;box-shadow:0 10px 26px rgba(22,41,29,0.18);border:1px solid rgba(201,168,76,0.35);}
   .nextup[hidden]{display:none;}
+  .potd{position:relative;display:block;max-width:1000px;margin:.75rem auto 0;width:calc(100% - 3rem);border-radius:14px;overflow:hidden;aspect-ratio:16/10;background:#16291d;text-decoration:none;}
+  .potd[hidden]{display:none;}
+  @media(max-width:640px){.potd{width:calc(100% - 3rem);}}
+  .potd img{width:100%;height:100%;object-fit:cover;display:block;}
+  .potd::after{content:'';position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(180deg,transparent,rgba(10,18,13,.85));}
+  .potd-k{position:absolute;left:1rem;bottom:.9rem;z-index:1;font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:1.5rem;color:#fff;}
+  .potd-likes{position:absolute;right:1rem;bottom:1.05rem;z-index:1;font-family:'Public Sans',Arial,sans-serif;font-size:.7rem;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:#e6cf8f;}
   .nextup.alt{background:#fffdf8;color:var(--text-dark);border-color:var(--border);box-shadow:none;}
   .nu-kicker{font-family:'Public Sans',Arial,sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);}
   .nextup.alt .nu-kicker{color:#9a7b2e;}
@@ -380,6 +387,13 @@ body.welcome-flying .nav-logo{opacity:0;}
     <span class="nu-arrow" aria-hidden="true">&rarr;</span>
   </a>
 </section>
+
+<!-- Photo of the day: only from the first day of the trip. -->
+<a class="potd" id="potd" href="gallery.html" hidden>
+  <img id="potd-img" alt="Photo of the day">
+  <span class="potd-k">Photo of the day</span>
+  <span class="potd-likes" id="potd-likes"></span>
+</a>
 
 <div class="section">
   <div class="section-title">Explore</div>
@@ -697,6 +711,20 @@ body.welcome-flying .nav-logo{opacity:0;}
   }
   else if(now<BALANCE){set('Next up','Trip balance due 29 January','Due '+until(BALANCE)+' · pay on Golfbreaks','payment.html');}
   else {var n=Math.ceil((START-now)/86400000);set('Next up','First tee, Friday 23 April',n+(n===1?' day':' days')+' to go · Quinta do Vale','2027.html');}
+
+  // Photo of the day, the most-liked photo of the last 24 hours. Only
+  // during the trip and the week after it, never before.
+  if(now>=START&&now<new Date(END.getTime()+7*86400000)){
+    var PSB='https://ccczckdewwlpofgjigdi.supabase.co',PKEY='sb_publishable_9ZVOAL9qqv8uaLBq-DM_iA_ODMnweui';
+    fetch(PSB+'/rest/v1/rpc/bci_photo_of_the_day',{method:'POST',headers:{apikey:PKEY,Authorization:'Bearer '+PKEY,'Content-Type':'application/json'},body:'{}'})
+      .then(function(r){return r.json();}).then(function(rows){
+        var p=Array.isArray(rows)?rows[0]:null;if(!p||!p.photo_url)return;
+        var img=document.getElementById('potd-img');
+        img.onload=function(){document.getElementById('potd').hidden=false;};
+        img.src=p.photo_url;
+        document.getElementById('potd-likes').textContent=p.likes+(Number(p.likes)===1?' like':' likes');
+      }).catch(function(){});
+  }
 
   // Captain's picks: progress while the captains pick in private, then a
   // link to the reveal once the teams are announced.

@@ -321,6 +321,14 @@
   .t-wx-note{margin:1rem 0 0;font-size:.85rem;color:var(--t-muted);}
   .t-rules{display:inline-block;margin-top:2rem;font-family:'Public Sans',Arial,sans-serif;font-size:.74rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
     color:var(--t-ink);text-decoration:none;border-bottom:2px solid var(--gold);padding-bottom:.2rem;}
+  .t-bars{list-style:none;margin:0;padding:0;display:grid;gap:.75rem;}
+  .t-bar{display:grid;grid-template-columns:3.2rem minmax(0,1fr);gap:1rem;align-items:start;padding:1.1rem 1.2rem;border:1px solid rgba(201,168,76,.22);border-radius:14px;background:rgba(255,255,255,.03);}
+  .t-bar-n{font-family:'Lora',Georgia,serif;font-weight:700;font-size:1.15rem;color:var(--gold);line-height:1.2;}
+  .t-bar-n small{display:block;font-family:'Public Sans',Arial,sans-serif;font-size:.62rem;letter-spacing:1px;color:rgba(255,255,255,.55);font-weight:600;margin-top:.2rem;}
+  .t-bar h3{margin:0 0 .3rem;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.45rem;font-weight:700;line-height:1.1;}
+  .t-bar p{margin:0;font-size:.9rem;line-height:1.5;color:rgba(255,255,255,.78);}
+  .t-bar a{display:inline-block;margin-top:.5rem;font-family:'Public Sans',Arial,sans-serif;font-size:.68rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(201,168,76,.5);}
+  .t-bars-note{margin:1rem 0 0;font-size:.8rem;color:rgba(255,255,255,.5);}
   @media(max-width:860px){.t-days{grid-template-columns:minmax(0,1fr);}}
   @media(max-width:760px){
     .t-glance,.t-wx{grid-template-columns:minmax(0,1fr);}
@@ -383,7 +391,7 @@
 
 <div class="t-chapters" role="navigation" aria-label="On this page">
   <div class="t-wrap">
-    <a href="#plan" class="on">Plan</a><a href="#itinerary">Itinerary</a><a href="#courses">Courses</a><a href="#map">Map</a><a href="#weather" id="chap-weather">Weather</a>
+    <a href="#plan" class="on">Plan</a><a href="#itinerary">Itinerary</a><a href="#courses">Courses</a><a href="#map">Map</a><a href="#weather" id="chap-weather">Weather</a><a href="#bars">Bars</a>
   </div>
 </div>
 
@@ -529,6 +537,21 @@
     </div>
     <p class="t-wx-note" id="wx-note">Typical conditions for the time of year. The forecast for each trip day appears here about 16 days out.</p>
     <a href="scoring_rules.html" class="t-rules">Scoring rules and format &rarr;</a>
+  </div>
+</section>
+
+<section class="t-band dark" id="bars">
+  <div class="t-wrap">
+    <p class="t-kicker">After golf</p>
+    <h2>Nearest bars to the hotel</h2>
+    <ol class="t-bars">
+      <li class="t-bar"><span class="t-bar-n">1<small>150 m</small></span><div><h3>Ofélia Art &amp; Cocktail Bar</h3><p>Cocktail bar with a terrace, a two-minute walk from the hotel.</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Of%C3%A9lia%20Art%20Cocktail%20Bar%20Tavira" target="_blank" rel="noopener">Directions</a></div></li>
+      <li class="t-bar"><span class="t-bar-n">2<small>500 m</small></span><div><h3>Fanu Sports Bar</h3><p>Sports bar with three screens. Cocktails and beer. No kitchen, but you can get pizza or curry delivered in.</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Fanu%20Sports%20Bar%20Tavira" target="_blank" rel="noopener">Directions</a></div></li>
+      <li class="t-bar"><span class="t-bar-n">3<small>500 m</small></span><div><h3>Arcada Cocktail Club</h3><p>Cocktail bar with a big terrace on the main square.</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Arcada%20Cocktail%20Club%20Tavira" target="_blank" rel="noopener">Directions</a></div></li>
+      <li class="t-bar"><span class="t-bar-n">4<small>600 m</small></span><div><h3>Santa Lucia Lounge Bar</h3><p>Small, laid-back cocktail and tapas bar by the river. Bring cash.</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Santa%20Lucia%20Lounge%20Bar%20Tavira" target="_blank" rel="noopener">Directions</a></div></li>
+      <li class="t-bar"><span class="t-bar-n">5<small>650 m</small></span><div><h3>The Black Anchor</h3><p>Irish pub by the Roman Bridge. Food, sport on and live music at weekends.</p><a href="https://www.google.com/maps/search/?api=1&amp;query=The%20Black%20Anchor%20Irish%20Bar%20Tavira" target="_blank" rel="noopener">Directions</a></div></li>
+    </ol>
+    <p class="t-bars-note">Distances are walking from Vila Galé Tavira. Opening times change, so check before you head out.</p>
   </div>
 </section>
 </main>

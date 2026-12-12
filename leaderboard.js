@@ -277,7 +277,7 @@
   // Surnames, one per line, for the match table.
   function nameLines(str){
     if(/pair \d|player \d/i.test(str||''))return '<span class="sr-n tbc">TBC</span>';
-    return namesFrom(str).map(function(n){var parts=n.split(' ');return '<span class="sr-n">'+esc(parts[parts.length-1])+'</span>';}).join('');
+    return namesFrom(str).map(function(n){var parts=n.split(' ');return '<span class="sr-n" data-player="'+esc(n)+'" role="button" tabindex="0">'+esc(parts[parts.length-1])+'</span>';}).join('');
   }
 
   function renderSummaryTable(){
@@ -327,7 +327,12 @@
       }
       var baberLead=c.status!=='upcoming'&&c.leader==='baber';
       var weffLead=c.status!=='upcoming'&&c.leader==='weff';
-      return '<div class="summary-row" data-id="'+esc(m.id)+'">'
+      var open=expanded[m.id];
+      var detail=open?'<div class="sr-detail" data-for="'+esc(m.id)+'">'
+        +(c.status==='upcoming'?'<div class="sr-detail-note">Not started'+(m.tee_time?' \u00B7 tee '+esc(m.tee_time):'')+'</div>'
+          :holeStrip(m)+(matchStory(m.holes)?'<div class="match-story">'+esc(matchStory(m.holes))+'</div>':''))
+        +'</div>':'';
+      return '<div class="summary-row'+(open?' open':'')+(m.id===myMatchId?' mine':'')+'" data-id="'+esc(m.id)+'" aria-expanded="'+(open?'true':'false')+'">'
         +'<div class="sr-spacer" aria-hidden="true"></div>'
         +'<div class="sr-pairing'+(baberLead?' leading lead-baber':'')+'">'+faceStack(m.baber_players,'baber')+'<span class="sr-names">'+nameLines(m.baber_players)+'</span></div>'
         +'<div class="sr-mid">'+mid+'</div>'
@@ -335,13 +340,56 @@
         // No scoring button until both sides of the match have players.
         +(isSet(m)?'<button class="sr-edit" data-id="'+esc(m.id)+'" aria-label="Enter score" title="Enter score">'
           +'<svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button>':'<span class="sr-edit-gap" aria-hidden="true"></span>')
-        +'</div>';
+        +'</div>'+detail;
     }).join('');
     // The running count only means something once a hole has been played.
     tallyEl.innerHTML=started?'<span class="st-blue">Blue leading '+blueLeading+'</span><span class="st-green">Green leading '+greenLeading+'</span>':'';
     Array.prototype.forEach.call(rowsEl.querySelectorAll('.sr-edit'),function(btn){
-      btn.addEventListener('click',function(){openScoreView(btn.dataset.id);});
+      btn.addEventListener('click',function(e){e.stopPropagation();openScoreView(btn.dataset.id);});
     });
+    Array.prototype.forEach.call(rowsEl.querySelectorAll('.summary-row'),function(row){
+      row.addEventListener('click',function(e){
+        if(e.target.closest('[data-player],.sr-edit'))return;
+        var id=row.dataset.id;expanded[id]=!expanded[id];renderSummaryTable();
+      });
+    });
+    updateMyMatch();
+  }
+
+  /* ---------- open matches, and jumping to your own ---------- */
+  var expanded={},myMatchId=null;
+  function myName(){try{return localStorage.getItem('bci_push_name')||'';}catch(e){return '';}}
+  function findMyMatch(){
+    var n=myName().toLowerCase();if(!n)return null;
+    var mine=state.matches.filter(function(m){
+      return namesFrom(m.baber_players).concat(namesFrom(m.weff_players)).some(function(x){return x.toLowerCase()===n;});
+    });
+    if(!mine.length)return null;
+    // The day being shown first, then whichever match is live or next.
+    mine.sort(function(a,b){
+      var da=Number(a.day)===state.day?0:1,db=Number(b.day)===state.day?0:1;if(da!==db)return da-db;
+      var ord={live:0,upcoming:1,final:2};return ord[calc(a).status]-ord[calc(b).status];
+    });
+    return mine[0];
+  }
+  function updateMyMatch(){
+    var m=findMyMatch();myMatchId=m?m.id:null;
+    var btn=document.getElementById('my-match-btn');
+    if(!m){if(btn)btn.hidden=true;return;}
+    if(!btn){
+      btn=document.createElement('button');btn.id='my-match-btn';btn.type='button';btn.className='my-match-btn';
+      btn.innerHTML='<svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg> My match';
+      btn.addEventListener('click',goToMyMatch);
+      document.body.appendChild(btn);
+    }
+    btn.hidden=!!state.scoringId;
+  }
+  function goToMyMatch(){
+    var m=findMyMatch();if(!m)return;
+    if(Number(m.day)!==state.day)switchDay(Number(m.day));
+    expanded[m.id]=true;renderSummaryTable();
+    var row=document.querySelector('.summary-row[data-id="'+m.id+'"]');
+    if(row){row.scrollIntoView({behavior:'smooth',block:'center'});row.classList.remove('flash-mine');void row.offsetWidth;row.classList.add('flash-mine');}
   }
 
 
@@ -1598,7 +1646,8 @@
     for(var i=0;i<18;i++){
       var r=holes[i]||'';
       var par=pars[i]?'<span class="hole-par">'+pars[i]+'</span>':'';
-      cells+='<div class="hole-cell'+(r?' '+r:'')+'">'+(i+1)+par+'</div>';
+      var mark=r==='b'?'B':r==='w'?'G':r==='h'?'\u00BD':'';
+      cells+='<div class="hole-cell'+(r?' '+r:'')+'" title="Hole '+(i+1)+(r?': '+(r==='b'?'Blue':r==='w'?'Green':'halved'):'')+'">'+(i+1)+(mark?'<span class="hole-mark">'+mark+'</span>':par)+'</div>';
     }
     return '<div class="hole-strip">'+cells+'</div>';
   }
@@ -1911,6 +1960,7 @@
   /* ---------- per-match scoring page ---------- */
   function openScoreView(id){
     state.scoringId=id;
+    var mmb=document.getElementById('my-match-btn');if(mmb)mmb.hidden=true;
     document.getElementById('board-view').style.display='none';
     document.getElementById('score-view').style.display='block';
     renderScoreView();
@@ -1918,6 +1968,7 @@
   }
 
   function closeScoreView(){
+    setTimeout(updateMyMatch,0);
     state.scoringId=null;
     document.getElementById('score-view').style.display='none';
     document.getElementById('board-view').style.display='';

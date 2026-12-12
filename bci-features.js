@@ -1,5 +1,5 @@
 /* ============================================================
-   BCI shared features — golf ball (mouse + touch), divot tap
+   BCI shared features: divot tap
    ripple, haptic buzz + flag-plant on live score events, and
    scorecard-flip pull-to-refresh.
    Include after live-tracker.js on every page:
@@ -13,128 +13,98 @@
     if(!window.__bciSbClient)window.__bciSbClient=window.supabase.createClient(url,key);
     return window.__bciSbClient;
   };
-  var reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var isCoarse=window.matchMedia('(pointer: coarse)').matches;
 
-  /* ---------- custom cursor: golf flag (precise) + trailing ball, mouse only ---------- */
-  if(!reduceMotion&&!isCoarse)(function customCursor(){
-    var flag=document.createElement('div');
-    flag.id='bci-flag-cursor';
-    flag.setAttribute('aria-hidden','true');
-    flag.innerHTML='<svg viewBox="0 0 24 36" width="22" height="33">'+
-      '<ellipse cx="12" cy="32" rx="7" ry="2.6" fill="#16291d" opacity="0.85"/>'+
-      '<line x1="12" y1="30" x2="12" y2="4" stroke="#16291d" stroke-width="1.6" stroke-linecap="round"/>'+
-      '<path d="M12 4 L12 15 L22 9 Z" fill="#b0532b"/></svg>';
-    document.body.appendChild(flag);
-
-    var ball=document.createElement('div');
-    ball.id='bci-ball-wrap';
-    ball.setAttribute('aria-hidden','true');
-    ball.innerHTML='<svg viewBox="0 0 20 20" width="16" height="16">'+
-      '<circle cx="10" cy="10" r="9" fill="#fbfaf7" stroke="rgba(22,41,29,0.2)" stroke-width="0.6"/>'+
-      '<circle cx="6" cy="6" r="1" fill="rgba(22,41,29,0.15)"/><circle cx="10" cy="5" r="1" fill="rgba(22,41,29,0.15)"/>'+
-      '<circle cx="14" cy="6" r="1" fill="rgba(22,41,29,0.15)"/><circle cx="5" cy="10" r="1" fill="rgba(22,41,29,0.15)"/>'+
-      '<circle cx="10" cy="10" r="1" fill="rgba(22,41,29,0.15)"/><circle cx="15" cy="10" r="1" fill="rgba(22,41,29,0.15)"/>'+
-      '<circle cx="6" cy="14" r="1" fill="rgba(22,41,29,0.15)"/><circle cx="10" cy="15" r="1" fill="rgba(22,41,29,0.15)"/>'+
-      '<circle cx="14" cy="14" r="1" fill="rgba(22,41,29,0.15)"/></svg>';
-    document.body.appendChild(ball);
-
-    var mouseX=-100,mouseY=-100,ballX=-100,ballY=-100,active=false,lastTrail=0;
-
-    function spawnTrail(x,y){
-      var dot=document.createElement('div');
-      dot.className='bci-trail-dot';
-      dot.style.left=x+'px';dot.style.top=y+'px';
-      document.body.appendChild(dot);
-      setTimeout(function(){dot.remove();},450);
+  /* ---------- tap a player's name to see their card ----------
+     Any element with data-player="Full Name" opens a small card with
+     their photo, team, handicap and Marbella record, without leaving the
+     page. Uses what the site has saved for them, then the 2026 list. */
+  (function playerCard(){
+    var BASE={"James Baber":["23","scotland",1],"Kane Bailey":["22","england",1],"Mark Brackenridge":["21","england",1],"Aaron Davies":["13","england",1],
+      "Will Dodgson":["23","england",1],"Matt Higgins":["25","england",1],"Brian Hinojosa":["10.0","ES",1],"Rich Horsley":["23","NZ",1],"Ted Keeling":["5.6","england",1],
+      "Louis Kelly":["11.8","england",1],"Sean Mongan":["24","england",1],"Dan Simkin":["5.7","england",1],"Jack Taggart":["6","england",1],"Alex Tinawi":["7.2","PL",1],
+      "Tony Bryant":["13","NZ",1],"Matt Wreford":["16","england",1],"Oscar Hinojosa":["8.9","ES",1]};
+    var MARBELLA={"James Baber":[2,0],"Ted Keeling":[2,0],"Dan Simkin":[2,0],"Tony Bryant":[2,0],"Kane Bailey":[1,1],"Aaron Davies":[1,1],"Will Dodgson":[1,1],
+      "Louis Kelly":[1,1],"Rich Horsley":[1,1],"Sean Mongan":[1,1],"Jack Taggart":[1,1],"Matt Wreford":[1,1],"Mark Brackenridge":[0,2],"Matt Higgins":[0,2],
+      "Brian Hinojosa":[0,2],"Alex Tinawi":[0,2]};
+    var FLAG={england:'<rect width="30" height="20" fill="#fff"/><rect x="12" width="6" height="20" fill="#CE1124"/><rect y="7" width="30" height="6" fill="#CE1124"/>',
+      scotland:'<rect width="30" height="20" fill="#005EB8"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#fff" stroke-width="4"/>',
+      wales:'<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#00B140"/><path d="M15 4 L19 10 L15 16 L11 10 Z" fill="#C8102E"/>'};
+    var SB='https://ccczckdewwlpofgjigdi.supabase.co',KEY='sb_publishable_9ZVOAL9qqv8uaLBq-DM_iA_ODMnweui';
+    var cache=null;
+    function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+    function slug(n){return n.toLowerCase().replace(/[^a-z]+/g,'-').replace(/(^-|-$)/g,'');}
+    function flag(code){
+      if(!code)return '';
+      if(FLAG[code])return '<svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true">'+FLAG[code]+'</svg>';
+      return code.length===2?code.toUpperCase().replace(/./g,function(c){return String.fromCodePoint(127397+c.charCodeAt(0));}):'';
     }
-
-    window.addEventListener('pointermove',function(e){
-      if(e.pointerType!=='mouse')return;
-      if(!active){
-        active=true;
-        ballX=e.clientX;ballY=e.clientY;
-        document.body.classList.add('bci-custom-cursor');
-        flag.style.opacity='1';ball.style.opacity='1';
-      }
-      mouseX=e.clientX;mouseY=e.clientY;
-      flag.style.transform='translate('+mouseX+'px,'+mouseY+'px)';
-    },{passive:true});
-
-    document.addEventListener('mouseleave',function(){
-      active=false;
-      document.body.classList.remove('bci-custom-cursor');
-      flag.style.opacity='0';ball.style.opacity='0';
-    });
-    document.addEventListener('mouseenter',function(){
-      if(active){flag.style.opacity='1';ball.style.opacity='1';}
-    });
-
-    function loop(ts){
-      if(active){
-        var dx=mouseX-ballX,dy=mouseY-ballY;
-        ballX+=dx*0.16;ballY+=dy*0.16;
-        var dist=Math.sqrt(dx*dx+dy*dy);
-        ball.style.transform='translate('+ballX+'px,'+ballY+'px) rotate('+(ballX*1.3)+'deg)';
-        if(dist>4&&ts-lastTrail>70){lastTrail=ts;spawnTrail(ballX,ballY);}
-      }
-      requestAnimationFrame(loop);
+    function load(){
+      if(cache)return cache;
+      var h={apikey:KEY,Authorization:'Bearer '+KEY};
+      cache=Promise.all([
+        fetch(SB+'/rest/v1/bci_player_photos?select=player_name,photo_url,hcap,country,hidden',{headers:h}).then(function(r){return r.json();}).catch(function(){return [];}),
+        fetch(SB+'/rest/v1/bci_team_assignments?select=player_name,team,locked',{headers:h}).then(function(r){return r.json();}).catch(function(){return [];})
+      ]).then(function(r){
+        var photos={},teams={};
+        (Array.isArray(r[0])?r[0]:[]).forEach(function(x){photos[x.player_name.toLowerCase()]=x;});
+        (Array.isArray(r[1])?r[1]:[]).forEach(function(x){teams[x.player_name.toLowerCase()]=x;});
+        return {photos:photos,teams:teams};
+      });
+      return cache;
     }
-    requestAnimationFrame(loop);
+    function close(){var el=document.getElementById('bci-pcard');if(el){el.classList.remove('on');setTimeout(function(){el.remove();},200);}}
+    function show(name){
+      load().then(function(d){
+        var k=name.toLowerCase(),ph=d.photos[k]||{},tm=d.teams[k],base=BASE[name]||[];
+        var photo=(ph.photo_url&&!ph.hidden)?ph.photo_url:(base[2]?'images/players/'+slug(name)+'-face.webp':'');
+        var hcap=(ph.hcap&&!/^\s*tbc\s*$/i.test(ph.hcap))?ph.hcap:(base[0]||'TBC');
+        var country=ph.country||base[1]||'';
+        var team=tm?(tm.team==='blue'?'Blue':'Green'):'';
+        var rec=MARBELLA[name];
+        var parts=name.split(' '),ini=(parts[0][0]||'')+(parts.length>1?parts[parts.length-1][0]:'');
+        close();
+        var el=document.createElement('div');el.id='bci-pcard';el.setAttribute('role','dialog');el.setAttribute('aria-label',name);
+        el.innerHTML='<div class="bci-pc-back"></div><div class="bci-pc'+(team?' '+team.toLowerCase():'')+'">'
+          +'<button type="button" class="bci-pc-x" aria-label="Close">&times;</button>'
+          +'<div class="bci-pc-photo">'+(photo?'<img src="'+esc(photo)+'" alt="">':'<span>'+esc(ini.toUpperCase())+'</span>')+'</div>'
+          +'<div class="bci-pc-body"><div class="bci-pc-k">'+(team?esc(team)+' team':'Algarve 2027')+'</div>'
+          +'<div class="bci-pc-name">'+esc(name)+' <span class="bci-pc-flag">'+flag(country)+'</span></div>'
+          +'<div class="bci-pc-facts"><div><b>'+esc(hcap)+'</b><span>Handicap</span></div>'
+          +(rec?'<div><b>'+rec[0]+'&ndash;'+rec[1]+'</b><span>Marbella</span></div>':'<div><b>New</b><span>First BCI</span></div>')+'</div>'
+          +'<a class="bci-pc-link" href="players.html">All players</a></div></div>';
+        document.body.appendChild(el);
+        requestAnimationFrame(function(){el.classList.add('on');});
+        el.querySelector('.bci-pc-back').addEventListener('click',close);
+        el.querySelector('.bci-pc-x').addEventListener('click',close);
+      });
+    }
+    window.bciShowPlayer=show;
+    document.addEventListener('click',function(e){
+      var t=e.target.closest('[data-player]');if(!t)return;
+      e.preventDefault();e.stopPropagation();show(t.getAttribute('data-player'));
+    },true);
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape')close();
+      var t=e.target.closest&&e.target.closest('[data-player]');
+      if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(t.getAttribute('data-player'));}
+    });
   })();
 
-  /* ---------- golf ball trail, touch only (drag/tap) ---------- */
-  if(!reduceMotion&&isCoarse)(function touchBall(){
-    var wrap=document.createElement('div');
-    wrap.id='bci-ball-wrap';
-    wrap.setAttribute('aria-hidden','true');
-    wrap.innerHTML='<svg viewBox="0 0 20 20" width="18" height="18">'+
-      '<circle cx="10" cy="10" r="9" fill="#fbfaf7" stroke="rgba(22,41,29,0.2)" stroke-width="0.6"/>'+
-      '<circle cx="6" cy="6" r="1" fill="rgba(22,41,29,0.15)"/><circle cx="10" cy="5" r="1" fill="rgba(22,41,29,0.15)"/>'+
-      '<circle cx="14" cy="6" r="1" fill="rgba(22,41,29,0.15)"/><circle cx="5" cy="10" r="1" fill="rgba(22,41,29,0.15)"/>'+
-      '<circle cx="10" cy="10" r="1" fill="rgba(22,41,29,0.15)"/><circle cx="15" cy="10" r="1" fill="rgba(22,41,29,0.15)"/>'+
-      '<circle cx="6" cy="14" r="1" fill="rgba(22,41,29,0.15)"/><circle cx="10" cy="15" r="1" fill="rgba(22,41,29,0.15)"/>'+
-      '<circle cx="14" cy="14" r="1" fill="rgba(22,41,29,0.15)"/></svg>';
-    document.body.appendChild(wrap);
-
-    var targetX=0,targetY=0,ballX=0,ballY=0,active=false,idleTimer=null,lastTrail=0;
-
-    function spawnTrail(x,y){
-      var dot=document.createElement('div');
-      dot.className='bci-trail-dot';
-      dot.style.left=x+'px';dot.style.top=y+'px';
-      document.body.appendChild(dot);
-      setTimeout(function(){dot.remove();},450);
-    }
-
-    function wake(x,y,fadeAfter){
-      targetX=x;targetY=y;
-      if(!active){ballX=x;ballY=y;}
-      active=true;
-      wrap.style.opacity='1';
-      clearTimeout(idleTimer);
-      if(fadeAfter){idleTimer=setTimeout(function(){wrap.style.opacity='0';},fadeAfter);}
-    }
-
-    window.addEventListener('pointermove',function(e){
-      if(e.pointerType!=='mouse'){ wake(e.clientX,e.clientY,700); }
-    },{passive:true});
-
-    window.addEventListener('pointerdown',function(e){
-      if(e.pointerType!=='mouse'){ wake(e.clientX,e.clientY,700); }
-    },{passive:true});
-
-    function loop(ts){
-      if(active){
-        var dx=targetX-ballX,dy=targetY-ballY;
-        ballX+=dx*0.18;ballY+=dy*0.18;
-        var dist=Math.sqrt(dx*dx+dy*dy);
-        wrap.style.transform='translate('+ballX+'px,'+ballY+'px) rotate('+(ballX*1.3)+'deg)';
-        if(dist>4&&ts-lastTrail>70){lastTrail=ts;spawnTrail(ballX,ballY);}
+  /* ---------- back to top, once you've scrolled a long way ---------- */
+  (function backToTop(){
+    var btn=null;
+    function onScroll(){
+      var far=window.scrollY>window.innerHeight*1.5;
+      if(far&&!btn){
+        btn=document.createElement('button');btn.type='button';btn.id='bci-top';btn.setAttribute('aria-label','Back to top');
+        btn.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg>Top';
+        btn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+        document.body.appendChild(btn);
       }
-      requestAnimationFrame(loop);
+      if(btn)btn.classList.toggle('on',far);
     }
-    requestAnimationFrame(loop);
+    window.addEventListener('scroll',onScroll,{passive:true});
   })();
 
   /* ---------- divot tap ripple on buttons ---------- */

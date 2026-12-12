@@ -10,11 +10,11 @@
 <meta property="og:title" content="Live Leaderboard — Book Club Invitational">
 <meta property="og:description" content="Live match scores from the Book Club Invitational, Blue v Green, Algarve 2027.">
 <meta property="og:url" content="https://www.bcinvitational.com/leaderboard.html">
-<meta property="og:image" content="https://www.bcinvitational.com/og-live-2027.jpg">
+<meta property="og:image" content="https://www.bcinvitational.com/og-live-2027.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://www.bcinvitational.com/og-live-2027.jpg">
+<meta name="twitter:image" content="https://www.bcinvitational.com/og-live-2027.jpg?v=3">
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -30,6 +30,7 @@
 <link rel="stylesheet" href="theme-coastal.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <link rel="stylesheet" href="leaderboard.css">
+<link rel="stylesheet" href="bci-ui.css">
 </head>
 <body>
 <div class="day-welcome" id="day-welcome">
@@ -97,6 +98,23 @@
   </div>
 </nav>
 
+<!-- Phones: a slim Match Points strip that sticks under the menu once the full card has scrolled away. -->
+<div class="mp-strip" id="mp-strip" aria-hidden="true">
+  <button type="button" class="mps-row" id="mps-row" aria-expanded="false" aria-controls="mps-more">
+    <span class="mps-t b"><b id="mps-b">0</b><span class="mps-l"><i></i>Blue</span></span>
+    <span class="mps-mid">
+      <span class="mps-bar"><span class="rc-bar" id="mps-fills"></span><i class="rc-mark retain"></i><i class="rc-mark win"></i></span>
+      <span class="mps-cap"><span class="mps-live" id="mps-live" hidden>Live</span><span class="mps-need" id="mps-need"></span><svg class="mps-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+    </span>
+    <span class="mps-t g"><b id="mps-g">0</b><span class="mps-l">Green<i></i></span></span>
+  </button>
+  <div class="mps-more" id="mps-more" hidden>
+    <table class="mps-days"><tbody id="mps-days"></tbody></table>
+    <p class="mps-sentence" id="mps-sentence"></p>
+    <button type="button" class="ui-btn ui-btn-secondary ui-btn-sm mps-share" id="mps-share">Share standings</button>
+  </div>
+</div>
+
 <div class="page-hero">
   <div class="page-eyebrow">Algarve · 2027</div>
   <h1>Live Leaderboard</h1>
@@ -107,82 +125,75 @@
     The leaderboard is not connected yet. Paste your Supabase project URL and key into the CONFIG block at the top of the script in this file.
   </div>
 
-  <div id="board-view">
-  <div class="score-banner">
-    <div class="score-team baber" id="banner-baber">
-      <svg class="team-crest" viewBox="0 0 140 170" aria-hidden="true"><use href="#crest-blue"/></svg>
-      <div class="t-name">Blue</div>
-      <div class="t-label" id="cap-baber">Captain TBC</div>
-      <div class="t-score" id="score-baber">0</div>
+  <div id="board-view" class="lb-grid">
+  <aside class="lb-side">
+  <section class="ui-card mp-card" id="points-bar" aria-label="Match points">
+    <header class="ui-card-head">
+      <div><span class="eyebrow">Official card &middot; 18 points</span><h2>Match Points</h2></div>
+      <div class="aside" id="mp-status"><span class="ui-live" id="mp-live" hidden>Live</span><span id="mp-updated"></span></div>
+    </header>
+    <div class="score-banner">
+      <div class="score-team baber" id="banner-baber">
+        <div><div class="t-name">Blue</div><div class="t-label" id="cap-baber">Captain TBC</div></div>
+        <div class="t-score" id="score-baber">0</div>
+      </div>
+      <div class="score-team weff" id="banner-weff">
+        <div><div class="t-name">Green</div><div class="t-label" id="cap-weff">Captain TBC</div></div>
+        <div class="t-score" id="score-weff">0</div>
+      </div>
     </div>
-    <div class="score-divider"><span class="vs">vs</span></div>
-    <div class="score-team weff" id="banner-weff">
-      <svg class="team-crest" viewBox="0 0 140 170" aria-hidden="true"><use href="#crest-green"/></svg>
-      <div class="t-name">Green</div>
-      <div class="t-label" id="cap-weff">Captain TBC</div>
-      <div class="t-score" id="score-weff">0</div>
-    </div>
-  </div>
-
-  <div class="rc-card" id="points-bar">
+    <table class="mp-days"><thead><tr><th scope="col">Day</th><th scope="col" class="b">Blue</th><th scope="col" class="g">Green</th></tr></thead>
+      <tbody id="mp-days"></tbody></table>
     <div class="rc-threshold">
-      <div class="rc-side baber">
-        <div class="rc-pennant baber"></div>
-        <div class="rc-side-text"><span class="rc-num">9</span><br><span class="rc-sub">Blue to retain</span></div>
-      </div>
+      <div class="rc-side baber"><b class="rc-num">9</b><span class="rc-sub">Blue to retain</span></div>
       <div class="rc-mid">Points</div>
-      <div class="rc-side weff right">
-        <div class="rc-pennant weff"></div>
-        <div class="rc-side-text" style="text-align:right;"><span class="rc-num">9&frac12;</span><br><span class="rc-sub">Green to win</span></div>
-      </div>
+      <div class="rc-side weff right"><b class="rc-num">9&frac12;</b><span class="rc-sub">Green to win</span></div>
     </div>
-    <div class="rc-bar" id="rc-bar-fills"></div>
+    <div class="rc-bar-wrap"><div class="rc-bar" id="rc-bar-fills"></div><i class="rc-mark retain" aria-hidden="true"></i><i class="rc-mark win" aria-hidden="true"></i></div>
+    <p class="mp-need" id="mp-need"></p>
     <div class="rc-footer" id="rc-footer"></div>
     <div class="win-note" id="win-note"></div>
     <button class="rc-share-btn" id="rc-share-btn">
       <svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>
       Share Standings
     </button>
-  </div>
+  </section>
+  </aside>
 
-
-  <div class="day-tabs">
+  <div class="lb-main">
+  <div class="day-tabs" role="tablist" aria-label="Day">
     <div class="day-tab-indicator" id="day-tab-indicator"></div>
-    <div class="day-tab active" id="tab-1">Day 1 &middot; Pairs<div class="day-tab-sub">Quinta do Vale</div></div>
-    <div class="day-tab" id="tab-2">Day 2 &middot; Singles<div class="day-tab-sub">Isla Canela</div></div>
+    <button type="button" class="day-tab active" id="tab-1" role="tab">Day 1 &middot; Pairs<span class="day-tab-sub">Quinta do Vale</span></button>
+    <button type="button" class="day-tab" id="tab-2" role="tab">Day 2 &middot; Singles<span class="day-tab-sub">Isla Canela</span></button>
   </div>
 
   <div class="summary-table">
-    <div class="summary-head">
-      <svg class="icon" aria-hidden="true"><use href="#i-bar-chart"/></svg>
-      <span>Matches</span>
-    </div>
+    <div class="ui-sec summary-head"><span>Matches</span><b id="summary-count"></b></div>
     <div class="summary-panel visible" id="summary-panel">
       <div id="summary-rows"></div>
-      <div class="summary-tally" id="summary-tally"></div>
-      <div class="hole-legend">
-        <span><span class="legend-sq b"></span>Blue</span>
-        <span><span class="legend-sq h"></span>Halved</span>
-        <span><span class="legend-sq w"></span>Green</span>
+      <div class="hole-legend ui-hm-key">
+        <span><i class="hm b"></i>Blue hole</span>
+        <span><i class="hm g"></i>Green hole</span>
+        <span><i class="hm h"></i>Halved</span>
+        <span><i class="hm o"></i>To play</span>
       </div>
+      <div class="summary-tally" id="summary-tally"></div>
     </div>
   </div>
 
-  <button class="day-recap-btn" id="day-recap-btn" style="display:none;">
+  <button class="day-recap-btn ui-btn ui-btn-primary" id="day-recap-btn" style="display:none;">
     <svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>
     Day Recap
   </button>
 
   <div class="birdie-board">
-    <div class="birdie-board-toggle" id="birdie-board-toggle">
-      <svg class="icon" aria-hidden="true"><use href="#i-coin"/></svg>
-      <span>Birdie Board</span>
+    <button type="button" class="ui-sec birdie-board-toggle" id="birdie-board-toggle" aria-expanded="false">
+      <span>Birdie Board</span><b id="bb-total"></b>
       <svg class="icon arrow" aria-hidden="true"><use href="#i-chevron"/></svg>
-    </div>
-    <div class="birdie-board-panel" id="birdie-board-panel">
-      <div class="bb-section-label">Owed So Far</div>
+    </button>
+    <div class="ui-card birdie-board-panel" id="birdie-board-panel">
       <div id="bb-tally"><div class="bb-empty">Nothing logged yet.</div></div>
-      <div class="bb-section-label" style="margin-top:1rem;">Recent</div>
+      <div class="bb-section-label">Recent</div>
       <div id="bb-log"><div class="bb-empty">Nothing logged yet.</div></div>
     </div>
   </div>
@@ -234,6 +245,7 @@
       <div id="edit-list"></div>
     </div>
   </div>
+  </div><!-- /lb-main -->
   </div><!-- /board-view -->
 
   <div id="score-view" style="display:none;"></div>

@@ -1,0 +1,149 @@
+/* =====================================================================
+   BCI interface: one stylesheet for the parts every page shares.
+   Loaded last on each page, after theme-coastal.css and the page's own
+   styles, so these values win.
+
+   The look is a printed match card: ivory paper on a warm ground, a
+   2px ink rule under each card heading, thin ruled rows, Lora for
+   names and numbers, Public Sans for labels. Blue is always a square
+   and Green always a circle, so the teams never rely on colour alone.
+   ===================================================================== */
+
+/* ---------- Tokens ---------- */
+:root{
+  --ink:#16291d;--ground:#f3efe4;--paper:#fffdf8;--paper-2:#f8f4ea;--paper-3:#fbf8f0;
+  --rule:#d9cfb4;--rule-2:#ece5d4;--rule-3:#e4dccb;--rule-4:#cdbf9c;
+  --muted:#5c6259;--label:#8a6d2a;
+  --gold:#c9a84c;--gold-light:#ddc27e;
+  --blue:#1e5a8c;--blue-bg:#dce8f3;--green:#2f7d4f;--green-bg:#e0f0e5;--halve:#7a5a2f;--halve-bg:#ece0c4;
+  --f-title:'Cormorant Garamond',Georgia,serif;--f-head:'Lora',Georgia,serif;--f-body:'Public Sans',Arial,sans-serif;
+  --r-sm:4px;--r-md:6px;--r-lg:10px;--r-pill:999px;
+  --shadow-sm:0 1px 2px rgba(22,41,29,.06);
+  --shadow-md:0 1px 0 #fff inset,0 1px 2px rgba(22,41,29,.08),0 10px 24px -14px rgba(22,41,29,.35);
+  --shadow-lg:0 4px 12px rgba(22,41,29,.10),0 18px 40px -12px rgba(22,41,29,.35);
+  /* The older names each page uses, pointed at the same values. */
+  --cream:var(--ground);--cream-dark:#ebe5d6;--card-bg:var(--paper);--border:var(--rule);
+  --text-dark:var(--ink);--text-muted:var(--muted);--green-dark:var(--ink);
+}
+
+/* ---------- Numbers line up in columns everywhere ---------- */
+/* Lining figures everywhere. Tabular (equal width) figures only where
+   numbers stack or tick, because in Lora they also widen the word space. */
+body{font-variant-numeric:lining-nums;}
+table td,table th,time,.ui-sc,.ui-ledger .a,.ui-ledger .n,
+#countdown,.cd-num,.cd-unit,.t-score,.mp-days,.rc-threshold,.sr-thru,
+.sb-cell b,.day-facts b,.at-team b,.at-mid span,.bar-val,.fig b,.flip,.hb-row .sc,
+.pay-amount,.ph-amount,.stat-pill .n,.hf span,.rec,.q-state,.pg-mark b{font-variant-numeric:tabular-nums lining-nums;}
+
+/* ---------- Keyboard focus: one clear gold ring on everything ---------- */
+:focus{outline:none;}
+:focus-visible{outline:2px solid var(--gold)!important;outline-offset:2px;border-radius:2px;}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:0;}
+
+/* ---------- Type ---------- */
+body .page-hero h1,body .trip-header h1{font-family:var(--f-title);font-weight:700;}
+body footer,body footer p{font-family:var(--f-body);font-weight:600;letter-spacing:2.5px;}
+body > footer{background:var(--ink,#16291d);border-top:2px solid var(--gold,#c9a84c);}
+
+/* ---------- Page headers: a slim dark band closed by a gold rule ---------- */
+body .page-hero{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;min-height:0;padding:1.05rem 1.25rem .95rem;
+  background-color:var(--ink);
+  background-image:linear-gradient(180deg,rgba(14,28,20,.62) 0%,rgba(14,28,20,.6) 45%,rgba(14,28,20,.9) 100%),var(--hero-photo,none);
+  background-size:cover;background-position:var(--hero-focus,center 55%);
+  border-bottom:2px solid var(--gold);}
+body .page-hero:not(.shop-hero){min-height:0!important;padding:1.05rem 1.25rem .95rem!important;}
+body .page-hero .page-hero-inner{max-width:none;margin:0;text-align:center;}
+body .page-hero .page-eyebrow,body .page-hero:not(.shop-hero) .shop-hero-eyebrow{font-family:var(--f-body);font-weight:600;font-size:.6rem;letter-spacing:3px;
+  text-transform:uppercase;color:var(--gold-light);margin-bottom:.25rem;text-shadow:0 1px 10px rgba(0,0,0,.4);}
+body .page-hero h1{font-size:clamp(1.75rem,6.5vw,2.3rem);line-height:1.05;color:#fff;letter-spacing:.5px;margin:0;text-shadow:0 2px 18px rgba(0,0,0,.45);}
+body .page-hero:not(.shop-hero) p,body .page-hero:not(.shop-hero) .shop-hero-sub{margin-top:.3rem!important;font-size:.82rem;color:rgba(255,255,255,.75);}
+body .page-hero:not(.shop-hero) .hero-slides{display:none;}
+body .page-hero + .page,body .page-hero + main,body .page-hero + .wrap,body .page-hero + .container{padding-top:1.25rem!important;}
+
+/* ---------- Cards ---------- */
+.ui-card{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-md);overflow:hidden;box-shadow:var(--shadow-md);}
+.ui-card-head{display:flex;justify-content:space-between;align-items:flex-end;gap:.75rem;padding:.7rem .9rem .55rem;border-bottom:2px solid var(--ink);}
+.ui-card-head .eyebrow{display:block;font:600 .6rem var(--f-body);letter-spacing:.18em;text-transform:uppercase;color:var(--label);margin-bottom:.15rem;}
+.ui-card-head h2,.ui-card-head h3{margin:0;font:700 1.4rem/1 var(--f-title);color:var(--ink);}
+.ui-card-head .aside{text-align:right;font-size:.7rem;color:var(--muted);line-height:1.4;}
+.ui-card-foot{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.55rem .7rem;border-top:1px solid var(--rule-3);background:var(--paper-3);font-size:.72rem;color:var(--muted);}
+
+/* Live marker: a small green dot with a soft ring. */
+.ui-live{display:inline-flex;align-items:center;gap:.35rem;font-weight:600;color:var(--ink);}
+.ui-live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(47,125,79,.18);}
+
+/* ---------- Section label: small capitals with a rule running off it ---------- */
+.ui-sec{display:flex;align-items:center;gap:.6rem;margin:1.15rem .25rem .5rem;font:600 .66rem var(--f-body);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);}
+.ui-sec::after{content:"";flex:1;border-top:1px solid var(--rule-4);}
+.ui-sec b{font-weight:600;letter-spacing:.04em;text-transform:none;color:var(--ink);}
+
+/* ---------- Score badge and result stamp ---------- */
+.ui-badge{display:inline-block;padding:.22rem .55rem;border-radius:var(--r-sm);font:700 .82rem var(--f-head);white-space:nowrap;}
+.ui-badge.b{background:var(--blue-bg);color:var(--blue);}
+.ui-badge.g{background:var(--green-bg);color:var(--green);}
+.ui-badge.h{background:var(--halve-bg);color:var(--halve);}
+/* Result: a solid chip in the winner's colour for a finished match
+   (live scores use the tinted .ui-badge, so done and in progress read apart). */
+.ui-result{display:inline-block;padding:.24rem .55rem;border-radius:var(--r-sm);font:700 .82rem var(--f-head);color:#fff;white-space:nowrap;}
+.ui-result.b{background:var(--blue);}.ui-result.g{background:var(--green);}.ui-result.h{background:var(--halve);}
+
+/* ---------- Buttons ---------- */
+.ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:0 1.1rem;border-radius:5px;cursor:pointer;
+  font:600 .72rem var(--f-body);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;transition:background-color .15s,box-shadow .15s,transform .1s;}
+.ui-btn:active{transform:translateY(1px);}
+.ui-btn[disabled]{opacity:.5;pointer-events:none;}
+.ui-btn-primary{background:var(--ink);color:var(--gold);border:1px solid var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);}
+.ui-btn-primary:hover{background:#1f3a2a;}
+.ui-btn-secondary{background:var(--paper);color:var(--ink);border:1px solid var(--ink);}
+.ui-btn-secondary:hover{background:var(--paper-2);}
+.ui-btn-gold{background:linear-gradient(var(--gold-light),var(--gold));color:var(--ink);border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.45);font-weight:700;}
+.ui-btn-sm{min-height:32px;padding:0 .75rem;font-size:.64rem;}
+.ui-btn .icon{width:15px;height:15px;}
+
+/* ---------- Tabs: a ruled two-tone strip ---------- */
+.bci-tabs{display:flex;gap:0;padding:0;margin:0 0 1rem;background:var(--paper);border:1px solid var(--ink);border-radius:var(--r-md);overflow-x:auto;scrollbar-width:none;}
+.bci-tabs::-webkit-scrollbar{display:none;}
+.bci-tabs button{flex:1 0 auto;min-height:42px;border:0;background:none;padding:.5rem .85rem;border-radius:0;cursor:pointer;
+  font:600 .68rem var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap;transition:background-color .2s,color .2s;}
+.bci-tabs button+button{border-left:1px solid var(--rule);}
+.bci-tabs button[aria-selected="true"]{background:var(--ink);color:var(--gold);}
+.bci-tabs button[aria-selected="true"].t-blue{background:var(--blue);color:#fff;}
+.bci-tabs button[aria-selected="true"].t-green{background:var(--green);color:#fff;}
+.bci-tabs button b{font-weight:700;opacity:.7;margin-left:.3rem;}
+
+/* ---------- Ledger rows: name, detail, dotted leader, amount ---------- */
+.ui-ledger{display:grid;grid-template-columns:1fr auto auto;gap:.75rem;align-items:baseline;padding:.5rem 0;border-bottom:1px solid var(--rule-2);}
+.ui-ledger:last-child{border-bottom:0;}
+.ui-ledger .n{font:500 .95rem var(--f-head);color:var(--ink);}
+.ui-ledger .t{font:.8rem var(--f-body);letter-spacing:.2em;color:var(--label);}
+.ui-ledger .a{font:700 .95rem var(--f-head);text-align:right;color:var(--ink);}
+
+/* ---------- Scorecard grid: holes 1 to 9 and 10 to 18 ---------- */
+.ui-sc{display:grid;grid-template-columns:2.9rem repeat(9,minmax(0,1fr)) 2rem;border-top:1px solid var(--rule-3);background:var(--paper);}
+.ui-sc>span{height:22px;display:grid;place-items:center;border-right:1px solid var(--rule-2);border-bottom:1px solid var(--rule-2);font-size:.66rem;color:var(--ink);}
+.ui-sc>span:nth-child(11n){border-right:0;}
+.ui-sc>span:nth-last-child(-n+11){border-bottom:0;}
+.ui-sc .hd{background:var(--paper-2);color:var(--muted);font-weight:600;}
+.ui-sc .lb{justify-content:start;padding-left:.45rem;font-weight:600;font-size:.56rem;letter-spacing:.1em;color:var(--muted);}
+.ui-sc .sum{font-weight:700;font-size:.62rem;}
+.ui-sc .sum.b{color:var(--blue);}.ui-sc .sum.g{color:var(--green);}
+/* Hole marks: square for Blue, circle for Green, a bar for halved, a ring still to play. */
+.hm{display:inline-block;width:9px;height:9px;}
+.hm.b{background:var(--blue);}
+.hm.g{background:var(--green);border-radius:50%;}
+.hm.h{height:2px;width:8px;background:#a08a5c;}
+.hm.o{border:1px solid #d6ccb2;border-radius:50%;width:7px;height:7px;}
+.ui-hm-key{display:flex;justify-content:center;flex-wrap:wrap;gap:.35rem .9rem;font-size:.68rem;color:var(--muted);}
+.ui-hm-key span{display:inline-flex;align-items:center;gap:.3rem;}
+
+/* ---------- Motion: a card or panel sliding open ---------- */
+@keyframes bci-slide-open{from{opacity:0;transform:translateY(-4px);clip-path:inset(0 0 100% 0);}to{opacity:1;transform:none;clip-path:inset(0 0 0 0);}}
+.ui-slide-open{animation:bci-slide-open .26s cubic-bezier(.2,.8,.2,1);}
+@keyframes bci-tick{0%{transform:translateY(0);}35%{transform:translateY(-3px);}100%{transform:none;}}
+.ui-tick{animation:bci-tick .5s ease;}
+
+/* ---------- Anyone who has asked for less motion gets none ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
+}

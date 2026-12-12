@@ -47,12 +47,11 @@
     if(team==='blue'){rr(ctx,cx-s/2,cy-s/2,s,s,s*.18);}else{ctx.beginPath();ctx.arc(cx,cy,s/2,0,Math.PI*2);}
     if(fill===false)ctx.stroke();else ctx.fill();
   }
-  // Rotated stamp, like the ones on the match cards.
+  // Solid result chip in the winner's colour, as on the match cards.
   function stamp(ctx,text,cx,cy,col){
-    ctx.save();ctx.translate(cx,cy);ctx.rotate(-0.035);
-    ctx.font='700 20px '+SANS;spaced(ctx,5);var w=ctx.measureText(text.toUpperCase()).width+40;
-    ctx.strokeStyle=col;ctx.lineWidth=3;rr(ctx,-w/2,-24,w,48,6);ctx.stroke();
-    ctx.fillStyle=col;ctx.textAlign='center';ctx.fillText(text.toUpperCase(),0,8);ctx.textAlign='left';spaced(ctx,0);
+    ctx.save();ctx.font='700 21px '+SANS;spaced(ctx,4);var t=text.toUpperCase(),w=ctx.measureText(t).width+36;
+    ctx.fillStyle=col;rr(ctx,cx-w/2,cy-23,w,46,6);ctx.fill();
+    ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(t,cx,cy+8);ctx.textAlign='left';spaced(ctx,0);
     ctx.restore();
   }
   function fontsReady(){

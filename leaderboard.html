@@ -98,6 +98,23 @@
   </div>
 </nav>
 
+<!-- Phones: a slim Match Points strip that sticks under the menu once the full card has scrolled away. -->
+<div class="mp-strip" id="mp-strip" aria-hidden="true">
+  <button type="button" class="mps-row" id="mps-row" aria-expanded="false" aria-controls="mps-more">
+    <span class="mps-t b"><b id="mps-b">0</b><span class="mps-l"><i></i>Blue</span></span>
+    <span class="mps-mid">
+      <span class="mps-bar"><span class="rc-bar" id="mps-fills"></span><i class="rc-mark retain"></i><i class="rc-mark win"></i></span>
+      <span class="mps-cap"><span class="mps-live" id="mps-live" hidden>Live</span><span class="mps-need" id="mps-need"></span><svg class="mps-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+    </span>
+    <span class="mps-t g"><b id="mps-g">0</b><span class="mps-l">Green<i></i></span></span>
+  </button>
+  <div class="mps-more" id="mps-more" hidden>
+    <table class="mps-days"><tbody id="mps-days"></tbody></table>
+    <p class="mps-sentence" id="mps-sentence"></p>
+    <button type="button" class="ui-btn ui-btn-secondary ui-btn-sm mps-share" id="mps-share">Share standings</button>
+  </div>
+</div>
+
 <div class="page-hero">
   <div class="page-eyebrow">Algarve · 2027</div>
   <h1>Live Leaderboard</h1>

@@ -30,7 +30,7 @@
 /* Lining figures everywhere. Tabular (equal width) figures only where
    numbers stack or tick, because in Lora they also widen the word space. */
 body{font-variant-numeric:lining-nums;}
-table td,table th,time,.ui-sc,.ui-ledger .a,.ui-ledger .n,.ui-stamp,
+table td,table th,time,.ui-sc,.ui-ledger .a,.ui-ledger .n,
 #countdown,.cd-num,.cd-unit,.t-score,.mp-days,.rc-threshold,.sr-thru,
 .sb-cell b,.day-facts b,.at-team b,.at-mid span,.bar-val,.fig b,.flip,.hb-row .sc,
 .pay-amount,.ph-amount,.stat-pill .n,.hf span,.rec,.q-state,.pg-mark b{font-variant-numeric:tabular-nums lining-nums;}
@@ -83,8 +83,10 @@ body .page-hero + .page,body .page-hero + main,body .page-hero + .wrap,body .pag
 .ui-badge.b{background:var(--blue-bg);color:var(--blue);}
 .ui-badge.g{background:var(--green-bg);color:var(--green);}
 .ui-badge.h{background:var(--halve-bg);color:var(--halve);}
-.ui-stamp{display:inline-block;padding:.1rem .45rem;border:1.5px solid currentColor;border-radius:2px;font:700 .68rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;transform:rotate(-2deg);white-space:nowrap;}
-.ui-stamp.b{color:var(--blue);}.ui-stamp.g{color:var(--green);}.ui-stamp.h{color:var(--halve);}
+/* Result: a solid chip in the winner's colour for a finished match
+   (live scores use the tinted .ui-badge, so done and in progress read apart). */
+.ui-result{display:inline-block;padding:.24rem .55rem;border-radius:var(--r-sm);font:700 .82rem var(--f-head);color:#fff;white-space:nowrap;}
+.ui-result.b{background:var(--blue);}.ui-result.g{background:var(--green);}.ui-result.h{background:var(--halve);}
 
 /* ---------- Buttons ---------- */
 .ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:0 1.1rem;border-radius:5px;cursor:pointer;

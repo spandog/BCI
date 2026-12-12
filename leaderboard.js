@@ -325,7 +325,7 @@
       if(c.status==='upcoming'){
         mid='<div class="sr-thru">'+(m.tee_time?'Tee '+esc(m.tee_time):'Upcoming')+'</div>';
       } else if(c.status==='final'){
-        mid='<div class="sr-margin ui-stamp '+tcls+'">'+(c.leader==='tie'?'Halved':esc(niceScore(c.score)))+'</div><div class="sr-thru">Final'+chev+'</div>';
+        mid='<div class="sr-margin ui-result '+tcls+'">'+(c.leader==='tie'?'Halved':esc(niceScore(c.score)))+'</div><div class="sr-thru">'+(c.leader==='baber'?'Blue win':c.leader==='weff'?'Green win':'Final')+chev+'</div>';
         if(c.leader==='baber')blueLeading++;else if(c.leader==='weff')greenLeading++;
         finals++;
       } else {
@@ -339,7 +339,7 @@
         +(c.status==='upcoming'?'<div class="sr-detail-note">Not started'+(m.tee_time?' \u00B7 tee '+esc(m.tee_time):'')+'</div>'
           :holeStrip(m)+(matchStory(m.holes)?'<div class="match-story">'+esc(matchStory(m.holes))+'</div>':''))
         +'</div>':'';
-      return '<article class="sr-card'+(m.id===myMatchId?' mine':'')+'"><div class="summary-row'+(open?' open':'')+'" data-id="'+esc(m.id)+'" role="button" tabindex="0" aria-expanded="'+(open?'true':'false')+'" aria-label="Match '+esc(m.match_no||'')+', show the scorecard">'
+      return '<article class="sr-card'+(m.id===myMatchId?' mine':'')+(c.status==='final'?' done won-'+tcls:'')+'"><div class="summary-row'+(open?' open':'')+'" data-id="'+esc(m.id)+'" role="button" tabindex="0" aria-expanded="'+(open?'true':'false')+'" aria-label="Match '+esc(m.match_no||'')+', show the scorecard">'
         +'<div class="sr-spacer" aria-hidden="true"></div>'
         +'<div class="sr-pairing'+(baberLead?' leading lead-baber':'')+'">'+faceStack(m.baber_players,'baber')+'<span class="sr-names">'+nameLines(m.baber_players)+'</span></div>'
         +'<div class="sr-mid">'+mid+'</div>'
@@ -392,13 +392,31 @@
     });
     return mine[0];
   }
+  (function setupStrip(){
+    var strip=document.getElementById('mp-strip'),card=document.getElementById('points-bar'),row=document.getElementById('mps-row'),more=document.getElementById('mps-more');
+    if(!strip||!card||!('IntersectionObserver' in window))return;
+    var phone=window.matchMedia('(max-width: 999px)');
+    function setOn(on){
+      on=on&&phone.matches;
+      strip.classList.toggle('on',on);strip.setAttribute('aria-hidden',on?'false':'true');
+      if(on)strip.removeAttribute('inert');else strip.setAttribute('inert','');
+      document.body.classList.toggle('strip-on',on);
+      if(on)document.body.style.setProperty('--strip-h',row.offsetHeight+'px');
+      if(!on){more.hidden=true;row.setAttribute('aria-expanded','false');}
+    }
+    var visible=true;
+    new IntersectionObserver(function(es){visible=es[0].isIntersecting;setOn(!visible);},{rootMargin:'-60px 0px 0px 0px'}).observe(card);
+    if(phone.addEventListener)phone.addEventListener('change',function(){setOn(!visible);});
+    row.addEventListener('click',function(){var open=more.hidden;more.hidden=!open;row.setAttribute('aria-expanded',open?'true':'false');});
+    document.getElementById('mps-share').addEventListener('click',function(){var b=document.getElementById('rc-share-btn');if(b)b.click();});
+  })();
   function updateMyMatch(){
     var m=findMyMatch();myMatchId=m?m.id:null;
     var btn=document.getElementById('my-match-btn');
     if(!m){if(btn)btn.hidden=true;return;}
     if(!btn){
       btn=document.createElement('button');btn.id='my-match-btn';btn.type='button';btn.className='my-match-btn';
-      btn.innerHTML='<svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg> My match';
+      btn.innerHTML='<svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg>';btn.setAttribute('aria-label','Go to my match');btn.title='My match';
       btn.addEventListener('click',goToMyMatch);
       document.body.appendChild(btn);
     }
@@ -439,7 +457,7 @@
     var sorted=rows.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);}).slice(0,8);
     logEl.innerHTML=sorted.length
       ? sorted.map(function(r){
-          return '<div class="bb-log-row"><div><div class="bb-log-who">'+esc(r.player_name)+'</div>'
+          return '<div class="bb-log-row"><div><div class="bb-log-who">'+esc(shortName(r.player_name))+'</div>'
             +'<div class="bb-log-what">Day '+r.day+' &middot; Hole '+r.hole+'</div></div>'
             +'<div style="display:flex;align-items:center;gap:0.4rem;">'
             +'<div class="bb-log-amt">'+(BB_TYPE_LABEL[r.achievement_type]||r.achievement_type)+'</div>'
@@ -1404,6 +1422,20 @@
     var ne=document.getElementById('mp-need');if(ne)ne.innerHTML=need;
     var anyLive=state.matches.some(function(m){return calc(m).status==='live';});
     var lv=document.getElementById('mp-live');if(lv)lv.hidden=!anyLive;
+    // The phone strip mirrors the card.
+    var sb=document.getElementById('mps-b');
+    if(sb){
+      sb.textContent=fmtPts(p.baber);document.getElementById('mps-g').textContent=fmtPts(p.weff);
+      var fills=document.getElementById('rc-bar-fills');document.getElementById('mps-fills').innerHTML=fills?fills.innerHTML:'';
+      var short=p.baber>=WIN_AT?'Blue win the BCI':p.weff>=WIN_AT?'Green win the BCI':p.baber>=RETAIN_AT?'Blue keep the trophy'
+        :left>=TOTAL_POINTS?'Blue keep it on 9':'Blue need '+fmtPts(RETAIN_AT-p.baber)+' to keep it';
+      document.getElementById('mps-need').textContent=short;
+      var liveN=state.matches.filter(function(m){return calc(m).status==='live';}).length;
+      var ml=document.getElementById('mps-live');ml.hidden=!liveN;ml.textContent=liveN+' live';
+      document.getElementById('mps-days').innerHTML=body;
+      document.getElementById('mps-sentence').innerHTML=need;
+      document.getElementById('mps-row').setAttribute('aria-label','Match points: Blue '+fmtPts(p.baber)+', Green '+fmtPts(p.weff)+'. '+short+'. Show more');
+    }
     var up=document.getElementById('mp-updated');
     if(up&&state.lastFetchSuccess){var t=new Date(state.lastFetchSuccess);up.textContent='Updated '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);}
   }

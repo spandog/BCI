@@ -596,3 +596,55 @@
 .score-row .sr-side.leading.weff{background:var(--green-bg,#e0f0e5);}
 .score-row .sr-side.leading .sr-name{font-weight:600;}
 .score-row .sr-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.375rem .625rem;font-size:.6rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted,#5c6259);border-left:1px solid var(--rule,#d9cfb4);border-right:1px solid var(--rule,#d9cfb4);min-width:58px;text-align:center;line-height:1.6;}
+
+/* ---------- Finished matches: winner's colour down their edge ---------- */
+.sr-card.won-b{box-shadow:inset 4px 0 0 var(--blue);}
+.sr-card.won-g{box-shadow:inset -4px 0 0 var(--green);}
+.sr-card.done .sr-thru{font-weight:700;}
+.sr-card.won-b .sr-thru{color:var(--blue);}.sr-card.won-g .sr-thru{color:var(--green);}
+.sr-card.mine.won-b{box-shadow:inset 4px 0 0 var(--blue),0 0 0 2px var(--gold);}
+.sr-card.mine.won-g{box-shadow:inset -4px 0 0 var(--green),0 0 0 2px var(--gold);}
+
+/* ---------- My match: a round button ---------- */
+.my-match-btn{width:46px;height:46px;min-height:0;padding:0;justify-content:center;left:auto;right:max(16px,env(safe-area-inset-right,0px));transform:none;border-radius:50%;}
+.my-match-btn .icon{width:18px;height:18px;}
+
+/* ---------- Phones: sticky Match Points strip ---------- */
+.mp-strip{display:none;}
+@media (max-width:999px){
+  .mp-strip{display:block;position:fixed;left:0;right:0;top:calc(60px + env(safe-area-inset-top,0px));z-index:190;background:var(--paper);
+    border-bottom:1px solid var(--ink);box-shadow:0 2px 0 var(--gold),0 8px 18px rgba(22,41,29,.12);transform:translateY(-120%);visibility:hidden;
+    transition:transform .25s ease,visibility 0s linear .25s;}
+  .mp-strip.on{transform:none;visibility:visible;transition:transform .25s ease;}
+  body.strip-on .day-tabs{top:calc(60px + env(safe-area-inset-top,0px) + var(--strip-h,58px) + 6px);transition:top .25s ease;}
+}
+.mps-row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.7rem;width:100%;padding:.6rem 1rem .55rem;cursor:pointer;}
+.mps-row:focus-visible{outline:2px solid var(--gold);outline-offset:-3px;}
+.mps-t{display:flex;flex-direction:column;gap:.15rem;min-width:2.6rem;}
+.mps-t.g{align-items:flex-end;}
+.mps-t b{font:700 1.6rem/1 var(--f-head);font-variant-numeric:tabular-nums lining-nums;}
+.mps-t.b b,.mps-t.b .mps-l{color:var(--blue);}.mps-t.g b,.mps-t.g .mps-l{color:var(--green);}
+.mps-l{display:flex;align-items:center;gap:.3rem;font:700 .54rem var(--f-body);letter-spacing:.18em;text-transform:uppercase;}
+.mps-l i{width:.55rem;height:.55rem;background:currentColor;display:block;}
+.mps-t.b .mps-l i{border-radius:2px;}.mps-t.g .mps-l i{border-radius:50%;}
+.mps-mid{min-width:0;}
+.mps-bar{position:relative;display:block;height:8px;}
+.mps-bar .rc-bar{display:flex;height:100%;border-radius:2px;overflow:hidden;background:var(--rule-2,#ece5d4);}
+.mps-bar .rc-fill{font-size:0;color:transparent;}
+.mps-bar .rc-seam,.mps-bar .rc-score{display:none;}
+.mps-cap{display:flex;align-items:center;gap:.5rem;margin-top:.35rem;font:600 .62rem var(--f-body);color:var(--muted);white-space:nowrap;}
+.mps-need{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:center;}
+.mps-live{display:inline-flex;align-items:center;gap:.25rem;color:var(--ink);font-weight:700;}
+.mps-live[hidden]{display:none;}
+.mps-live::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);}
+.mps-chev{width:12px;height:12px;fill:none;stroke:var(--label,#8a6d2a);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s;}
+.mps-row[aria-expanded="true"] .mps-chev{transform:rotate(180deg);}
+.mps-more{border-top:1px solid var(--rule);padding:.15rem 1rem .8rem;animation:bci-slide-open .26s ease;}
+.mps-more[hidden]{display:none;}
+.mps-days{width:100%;border-collapse:collapse;font-size:.8rem;}
+.mps-days td{padding:.45rem 0;border-bottom:1px solid var(--rule-2,#ece5d4);}
+.mps-days td small{display:block;color:var(--muted);font-size:.66rem;}
+.mps-days td.b,.mps-days td.g{text-align:center;width:3.4rem;font:700 1rem var(--f-head);}
+.mps-days td.b{color:var(--blue);}.mps-days td.g{color:var(--green);}
+.mps-sentence{margin:.6rem 0 .55rem;font-size:.8rem;color:var(--ink);}
+.mps-share{width:100%;justify-content:center;}

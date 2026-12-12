@@ -162,6 +162,17 @@
   .sq-add input{flex:1;}
   .sq-add .action-btn{margin-top:0!important;}
   .desk-turn.warn{background:#fbeee6;color:#8a3f1d;}
+  .lu-tabs{display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;margin-bottom:0.7rem;}
+  .lu-tab{border:1px solid var(--border);background:#fff;border-radius:999px;padding:0.5rem;font-family:var(--serif-body);font-size:0.78rem;cursor:pointer;}
+  .lu-tab.on{background:var(--green-dark);color:var(--gold);border-color:var(--green-dark);}
+  .lu-slot{display:grid;grid-template-columns:4.6rem 1fr;gap:0.5rem;align-items:center;padding:0.45rem 0;border-bottom:1px solid #f0ece2;}
+  .lu-slot b{font-family:var(--serif-body);font-size:0.75rem;color:var(--text-muted);font-weight:600;}
+  .lu-slot b small{display:block;font-weight:400;}
+  .lu-picks{display:flex;gap:0.35rem;flex-wrap:wrap;}
+  .lu-picks select{flex:1;min-width:8rem;padding:0.5rem;border:1px solid var(--border);border-radius:8px;font-family:var(--serif-body);font-size:0.85rem;background:#fff;}
+  .lu-day{display:flex;align-items:center;justify-content:space-between;gap:0.6rem;padding:0.6rem 0;border-bottom:1px solid #f0ece2;font-size:0.85rem;flex-wrap:wrap;}
+  .lu-day .lu-btns{display:flex;gap:0.4rem;}
+  .lu-day .action-btn{margin-top:0!important;padding:0.5rem 0.8rem!important;}
   .undo-btn{background:none;border:1px solid var(--border);color:var(--text-muted);border-radius:var(--r-md);
     padding:0.6rem 1rem;font-family:var(--serif-body);font-size:0.8rem;cursor:pointer;margin-top:1.2rem;}
 
@@ -261,11 +272,22 @@
       <div class="pool-grid" id="desk-pool"></div>
       <button class="undo-btn" id="cap-undo" hidden>Take back my last pick</button>
       <div class="admin-status" id="desk-status"></div>
+
+      <div class="lu" id="lu">
+        <div class="desk-head" style="margin-top:1.6rem"><span class="desk-team">Your lineups</span></div>
+        <p class="org-note" style="margin-top:0">Pick who plays in each match. The other captain can't see yours until the organisers announce the day, and you can change it until then.</p>
+        <div class="lu-tabs"><button type="button" class="lu-tab on" data-day="1">Day 1 &middot; Pairs</button><button type="button" class="lu-tab" data-day="2">Day 2 &middot; Singles</button></div>
+        <div class="desk-turn" id="lu-status"></div>
+        <div id="lu-slots"></div>
+        <div class="org-note" id="lu-warn"></div>
+        <button class="action-btn" id="lu-save" type="button">Save my lineup</button>
+        <div class="admin-status" id="lu-msg"></div>
+      </div>
     </div>
   </div>
 
   <div class="admin-panel visible" id="org-panel" hidden>
-    <div class="desk-head"><span class="desk-team">Organiser</span></div>
+    <div class="desk-head"><span class="desk-team">Organiser</span><a class="link-btn" href="organiser.html">Chase list</a></div>
     <div class="desk-turn" id="org-progress"></div>
     <label>Captain&rsquo;s codes</label>
     <div class="org-codes" id="org-codes"></div>
@@ -274,6 +296,10 @@
     <p class="org-note">Announcing puts every pick into the teams, sends one notification and plays the reveal for everyone who opens the site. It can&rsquo;t be undone.</p>
     <button class="undo-btn" id="org-reset">Clear all picks and start again</button>
     <div class="admin-status" id="org-status"></div>
+
+    <label style="margin-top:1.4rem">Lineups</label>
+    <div id="org-lineups"></div>
+    <div class="admin-status" id="org-lu-status"></div>
 
     <label style="margin-top:1.4rem">Squad &middot; <span id="sq-count"></span></label>
     <div class="sq-list" id="sq-list"></div>
@@ -441,6 +467,7 @@
   document.getElementById('admin-toggle-btn').addEventListener('click',function(){panel.classList.toggle('visible');});
 
   function showDesk(v){
+    if(!luView&&typeof luLoad==='function')setTimeout(luLoad,0);
     var desk=document.getElementById('cap-desk'),login=document.getElementById('cap-login');
     desk.hidden=false;login.style.display='none';
     var team=v.team==='blue'?'Blue':'Green';
@@ -480,6 +507,7 @@
     });
   }
   function closeDesk(){
+    luView=null;
     clearTimeout(deskTimer);code=null;try{localStorage.removeItem(CODE_KEY);}catch(e){}
     document.getElementById('cap-desk').hidden=true;document.getElementById('cap-login').style.display='';
   }
@@ -512,9 +540,105 @@
   });
   if(code&&sb){panel.classList.add('visible');refreshDesk();}
 
+  /* ---------- Lineups: captains set each day's matches privately ---------- */
+  var luDay=1,luView=null;
+  function luLoad(){
+    if(!code||!sb)return;
+    sb.rpc('bci_lineup_view',{p_code:code,p_day:luDay}).then(function(res){
+      if(res.error){status('lu-msg',errText(res),true);return;}
+      luView=res.data;luRender();
+    });
+  }
+  function luRender(){
+    var v=luView;if(!v)return;
+    var other=v.team==='blue'?'green':'blue';
+    var st=document.getElementById('lu-status');
+    if(v.announced_at){st.innerHTML='Day '+luDay+' has been announced. <a href="lineup.html?day='+luDay+'">See the reveal</a>.';}
+    else st.textContent=(v.mine.length?'Yours is in. ':'Yours isn\u2019t in yet. ')+'The other captain '+(v[other+'_in']?'has submitted.':'hasn\u2019t submitted yet.');
+    if(!v.slots){document.getElementById('lu-slots').innerHTML='<div class="org-note">The organisers haven\u2019t set up Day '+luDay+'\u2019s matches yet.</div>';document.getElementById('lu-save').hidden=true;return;}
+    var mine=v.mine||[],per=v.per_slot,opts=function(sel){return '<option value="">Choose</option>'+v.squad.map(function(n){return '<option'+(n===sel?' selected':'')+'>'+esc(n)+'</option>';}).join('');};
+    var html='';
+    for(var i=0;i<v.slots;i++){
+      var cur=(mine[i]||'').split('&').map(function(x){return x.trim();});
+      html+='<div class="lu-slot"><b>Match '+(i+1)+(v.tees[i]?'<small>Tee '+esc(v.tees[i])+'</small>':'')+'</b><div class="lu-picks">';
+      for(var k=0;k<per;k++)html+='<select data-slot="'+i+'"'+(v.announced_at?' disabled':'')+'>'+opts(cur[k]||'')+'</select>';
+      html+='</div></div>';
+    }
+    document.getElementById('lu-slots').innerHTML=html;
+    document.getElementById('lu-save').hidden=!!v.announced_at;
+    [].forEach.call(document.querySelectorAll('#lu-slots select'),function(s){s.addEventListener('change',luWarn);});
+    luWarn();
+  }
+  // Points out anyone in more than one match, and anyone left out.
+  function luWarn(){
+    var count={},warn=[];
+    [].forEach.call(document.querySelectorAll('#lu-slots select'),function(s){if(s.value)count[s.value]=(count[s.value]||0)+1;});
+    Object.keys(count).forEach(function(n){if(count[n]>1)warn.push(n+' is in '+count[n]+' matches');});
+    var unused=(luView&&luView.squad||[]).filter(function(n){return !count[n];});
+    document.getElementById('lu-warn').textContent=(warn.length?warn.join('. ')+'. ':'')+(unused.length&&Object.keys(count).length?'Not playing: '+unused.join(', ')+'.':'');
+  }
+  [].forEach.call(document.querySelectorAll('.lu-tab'),function(t){
+    t.addEventListener('click',function(){
+      luDay=Number(t.dataset.day);
+      [].forEach.call(document.querySelectorAll('.lu-tab'),function(x){x.classList.toggle('on',x===t);});
+      status('lu-msg','');luLoad();
+    });
+  });
+  document.getElementById('lu-save').addEventListener('click',function(){
+    var slots=[];
+    for(var i=0;i<(luView&&luView.slots||0);i++){
+      var names=[].map.call(document.querySelectorAll('#lu-slots select[data-slot="'+i+'"]'),function(s){return s.value;});
+      if(names.some(function(n){return !n;})){status('lu-msg','Fill in every match first.',true);return;}
+      if(names.length===2&&names[0]===names[1]){status('lu-msg','Match '+(i+1)+' has the same player twice.',true);return;}
+      slots.push(names.join(' & '));
+    }
+    sb.rpc('bci_lineup_save',{p_code:code,p_day:luDay,p_slots:slots}).then(function(res){
+      if(res.error){status('lu-msg',errText(res),true);return;}
+      luView=res.data;luRender();status('lu-msg','Saved. Nobody else can see it until Day '+luDay+' is announced.');
+    });
+  });
+
+  /* ---------- Organiser: lineups ---------- */
+  function loadOrgLineups(){
+    sb.rpc('bci_lineup_admin').then(function(res){
+      if(res.error)return;
+      document.getElementById('org-lineups').innerHTML=(res.data||[]).map(function(d){
+        var both=d.blue_in&&d.green_in;
+        var txt=d.announced_at?'Announced':(d.slots?('Blue '+(d.blue_in?'in':'not in')+', Green '+(d.green_in?'in':'not in')):'No matches set up');
+        return '<div class="lu-day"><span><b>Day '+d.day+'</b> &middot; '+txt+'</span><span class="lu-btns">'
+          +(d.announced_at?'<a class="link-btn" href="lineup.html?day='+d.day+'">See the reveal</a>'
+            :'<button class="action-btn" data-lu-announce="'+d.day+'"'+(both?'':' disabled')+'>Announce</button>'
+             +((d.blue_in||d.green_in)?'<button class="link-btn" data-lu-reset="'+d.day+'">Clear</button>':''))
+          +'</span></div>';
+      }).join('');
+      [].forEach.call(document.querySelectorAll('[data-lu-announce]'),function(b){
+        b.addEventListener('click',function(){
+          var day=Number(b.dataset.luAnnounce);
+          if(!confirm('Announce the Day '+day+' lineup to everyone now? It fills in the matches and sends one notification.'))return;
+          b.disabled=true;
+          sb.rpc('bci_lineup_announce',{p_day:day}).then(function(r){
+            if(r.error){status('org-lu-status',errText(r),true);b.disabled=false;return;}
+            status('org-lu-status','Day '+day+' announced.');loadOrgLineups();loadAll();
+          });
+        });
+      });
+      [].forEach.call(document.querySelectorAll('[data-lu-reset]'),function(b){
+        b.addEventListener('click',function(){
+          var day=Number(b.dataset.luReset);
+          if(!confirm('Clear both captains\u2019 Day '+day+' lineups so they start again?'))return;
+          sb.rpc('bci_lineup_reset',{p_day:day}).then(function(r){
+            if(r.error){status('org-lu-status',errText(r),true);return;}
+            status('org-lu-status','Day '+day+' lineups cleared.');loadOrgLineups();
+          });
+        });
+      });
+    });
+  }
+
   /* ---------- Organiser ---------- */
   var orgOpen=false;
   function loadOrg(){
+    loadOrgLineups();
     sb.rpc('bci_picks_admin').then(function(res){
       if(res.error)return;
       var d=res.data||{};

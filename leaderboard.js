@@ -302,7 +302,8 @@
     if(!list.some(isSet)){
       var FIRST={1:'14:00',2:'12:00'};
       rowsEl.innerHTML='<div class="lineup-wait"><b>Day '+state.day+' lineups aren\u2019t set yet</b>'
-        +'<span>The captains set the matches the night before. First tee '+FIRST[state.day]+' at '+({1:'Quinta do Vale',2:'Isla Canela Links'})[state.day]+'.</span></div>';
+        +'<span>The captains set the matches the night before. First tee '+FIRST[state.day]+' at '+({1:'Quinta do Vale',2:'Isla Canela Links'})[state.day]+'.</span>'
+        +'<a class="lineup-link" href="lineup.html?day='+state.day+'">Follow the lineup</a></div>';
       tallyEl.innerHTML='';
       if(legend)legend.style.display='none';
       return;
@@ -661,8 +662,9 @@
     var original=btn.innerHTML;
     btn.innerHTML='Building recap&hellip;';
 
-    drawDayRecap(day).then(function(blob){
+    (window.bciDayRecapCard?buildRecap(day):drawDayRecap(day)).then(function(blob){
       btn.disabled=false;btn.innerHTML=original;
+      if(!blob)throw new Error('no picture');
       var file=new File([blob],'bci-day-'+day+'-recap.png',{type:'image/png'});
       if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
         navigator.share({files:[file],title:'BCI Day '+day+' Recap'}).catch(function(){});
@@ -678,6 +680,54 @@
       alert('Could not build the recap image — try again.');
     });
   });
+
+  /* ---------- end-of-day recap for everyone ----------
+     Once every match on a day is finished, anyone can share a picture of
+     the day: the score, the overall score, the best win, every birdie and
+     who holds that day's prizes. The "Day complete" notification links
+     here with ?day=N&recap=1. */
+  var RECAP_COURSE={1:'Quinta do Vale',2:'Isla Canela Links'};
+  var RECAP_HOLES={1:{ld:'6th',ntp:'16th'},2:{ld:'11th',ntp:'3rd'}};
+  function surnames(str){return namesFrom(str).map(function(n){var p=n.split(' ');return p[p.length-1];}).join(' & ');}
+  function dayIsComplete(day){
+    var real=state.matches.filter(function(m){return Number(m.day)===day&&!/pair \d|player \d/i.test((m.baber_players||'')+(m.weff_players||''));});
+    return real.length>0&&real.every(function(m){return calc(m).status==='final';});
+  }
+  function buildRecap(day){
+    var real=state.matches.filter(function(m){return Number(m.day)===day&&!/pair \d|player \d/i.test((m.baber_players||'')+(m.weff_players||''));});
+    var b=0,w=0,best=null;
+    real.forEach(function(m){
+      var c=calc(m);if(c.status!=='final')return;
+      if(c.leader==='baber')b++;else if(c.leader==='weff')w++;else{b+=.5;w+=.5;}
+      if(c.leader==='tie')return;
+      var holes=m.holes||'',hb=0,hw=0;for(var i=0;i<holes.length;i++){if(holes[i]==='b')hb++;else if(holes[i]==='w')hw++;}
+      var margin=Math.abs(hb-hw)*100+(18-holes.length);
+      if(!best||margin>best.margin)best={margin:margin,team:c.leader==='baber'?'blue':'green',score:String(c.score).replace(/&amp;/g,'&'),
+        winners:surnames(c.leader==='baber'?m.baber_players:m.weff_players),losers:surnames(c.leader==='baber'?m.weff_players:m.baber_players)};
+    });
+    var p=points();
+    var headline=b>w?'Blue take Day '+day:w>b?'Green take Day '+day:'Day '+day+' all square';
+    var kitty=sb?sb.from('bci_kitty_log').select('player_name,achievement_type,hole,day,created_at').eq('day',day).order('created_at').then(function(r){return r.data||[];}).catch(function(){return [];}):Promise.resolve([]);
+    var comps=sb?sb.from('bci_side_competitions').select('type,name,created_at').eq('day',day).order('created_at').then(function(r){return r.data||[];}).catch(function(){return [];}):Promise.resolve([]);
+    return Promise.all([kitty,comps]).then(function(res){
+      var ord=function(n){var s2=['th','st','nd','rd'],v=n%100;return n+(s2[(v-20)%10]||s2[v]||s2[0]);};
+      var birdies=res[0].map(function(k){return {name:k.player_name,type:k.achievement_type,hole:k.hole?ord(Number(k.hole)):''};});
+      var holder={};res[1].forEach(function(r){holder[r.type]=r.name;});
+      return window.bciDayRecapCard({day:day,course:RECAP_COURSE[day]||'',headline:headline,winner:b>w?'blue':w>b?'green':null,
+        blue:b,green:w,totalBlue:p.baber,totalGreen:p.weff,best:best,birdies:birdies,
+        prizes:[{label:'Longest drive',hole:RECAP_HOLES[day].ld,name:holder.ld||''},{label:'Nearest the pin',hole:RECAP_HOLES[day].ntp,name:holder.ntp||''}]});
+    });
+  }
+  function updateRecapButton(){
+    var btn=document.getElementById('day-recap-btn');if(!btn)return;
+    var done=dayIsComplete(state.day);
+    btn.style.display=(done||state.role==='admin')?'':'none';
+    btn.innerHTML='<svg class="icon" aria-hidden="true"><use href="#i-share"/></svg> Share the Day '+state.day+' recap';
+    if(done&&/[?&]recap=1/.test(location.search)&&!btn.dataset.pointed){
+      btn.dataset.pointed='1';btn.classList.add('pulse');
+      setTimeout(function(){btn.scrollIntoView({behavior:'smooth',block:'center'});},400);
+    }
+  }
 
   /* Swipe left/right on the match list to move between days — the tab
      buttons still work exactly as before, this is just an additional way
@@ -1574,6 +1624,7 @@
       lastMatchSignatures[m.id]=sig;
     });
     renderSummaryTable();
+    updateRecapButton();
     if(changes.length&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
       changes.forEach(function(ch){
         var row=document.querySelector('.summary-row[data-id="'+ch.id+'"]');

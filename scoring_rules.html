@@ -180,6 +180,10 @@
   .links a{font-size:.68rem;letter-spacing:2px;text-transform:uppercase;text-decoration:none;color:var(--green-dark);border:1px solid var(--border);border-radius:999px;padding:.55rem 1rem;background:var(--card-bg);}
   .links a:hover{border-color:var(--gold);}
   @media(max-width:420px){.outcomes{grid-template-columns:1fr;}.day-photo h2{font-size:1.9rem;}}
+
+  [data-tab][hidden]{display:none!important;}
+  .sb{margin-bottom:1rem!important;}
+  .day-photo{min-height:0!important;height:auto!important;padding-top:3.2rem!important;}
 </style>
 </head>
 <body>
@@ -246,7 +250,11 @@
     <p class="sb-note">Every match is worth one point. Blue hold the trophy, so 9 is enough for them to keep it.</p>
   </section>
 
-  <article class="day fade-up">
+  <div class="bci-tabs" id="rules-tabs" role="tablist" aria-label="Rules">
+    <button type="button" role="tab" data-t="d1" aria-selected="true">Day 1</button><button type="button" role="tab" data-t="d2" aria-selected="false">Day 2</button><button type="button" role="tab" data-t="trophy" aria-selected="false">Trophy</button>
+  </div>
+
+  <article class="day fade-up" data-tab="d1">
     <div class="day-photo" style="background-image:url('images/comp/d1-drive.webp')">
       <div class="day-tag">Day 1 &middot; Friday 23 April</div>
       <h2>Pairs matchplay</h2>
@@ -262,7 +270,7 @@
     </ol>
   </article>
 
-  <article class="day fade-up">
+  <article class="day fade-up" data-tab="d2" hidden>
     <div class="day-photo" style="background-image:url('images/comp/d2-pin.webp');background-position:center 75%">
       <div class="day-tag">Day 2 &middot; Saturday 24 April</div>
       <h2>Singles matchplay</h2>
@@ -277,7 +285,7 @@
     </ol>
   </article>
 
-  <section class="overall-section fade-up">
+  <section class="overall-section fade-up" data-tab="trophy" hidden>
     <h3>How the trophy is won</h3>
     <figure class="points-graphic" aria-label="18 points in total: 6 from Day 1 pairs and 12 from Day 2 singles. Blue keep the trophy on 9; 9&frac12; wins outright.">
       <div class="pg-scale" aria-hidden="true">
@@ -314,6 +322,14 @@
       document.getElementById('dropdown').classList.remove('open');
     }
   });
+  /* Tabs: Day 1, Day 2, Trophy. #day2 and #trophy open a tab directly. */
+  var tabs=document.getElementById('rules-tabs'),panes=document.querySelectorAll('[data-tab]');
+  function pick(t){
+    panes.forEach(function(p){var on=p.getAttribute('data-tab')===t;p.hidden=!on;if(on)p.classList.add('visible');});
+    [].forEach.call(tabs.children,function(b){b.setAttribute('aria-selected',b.getAttribute('data-t')===t?'true':'false');});
+  }
+  tabs.addEventListener('click',function(e){var b=e.target.closest('button');if(b)pick(b.getAttribute('data-t'));});
+  var h=location.hash.replace('#','');if(h==='day2')pick('d2');else if(h==='trophy')pick('trophy');
   var obs=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:0.1});
   document.querySelectorAll('.fade-up').forEach(function(el){obs.observe(el);});
 })();

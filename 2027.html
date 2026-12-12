@@ -336,6 +336,23 @@
     .t-course.flip .t-c-photo{order:0;}
     .t-c-photo{min-height:200px;}
   }
+
+  /* ---------- Compact header and tabs: one section at a time. */
+  .trip-hero{min-height:0!important;padding-top:1.2rem!important;padding-bottom:1rem!important;}
+  .trip-hero-top{margin-bottom:.55rem!important;}
+  .trip-hero .trip-eyebrow{display:none!important;}
+  .trip-crest{width:42px!important;border-radius:8px!important;}
+  .trip-hero h1{font-size:clamp(2.3rem,9vw,3.6rem)!important;margin:.15rem 0 .65rem!important;}
+  .trip-facts li{padding:.32rem .7rem!important;font-size:.72rem!important;}
+  .t-band{padding-block:1.5rem 2.2rem!important;}
+  .t-band[hidden]{display:none!important;}
+  .t-band h2{font-size:clamp(1.8rem,6vw,2.4rem)!important;margin-bottom:1.1rem!important;}
+  .t-break{display:none!important;}
+  .t-chapters a{cursor:pointer;padding:.85rem .6rem!important;}
+  .t-day-photo{height:96px!important;}
+  .t-course{margin-bottom:1rem!important;}
+  #map{padding-top:0!important;}
+  @media(max-width:760px){.t-c-photo{min-height:140px!important;}}
 </style>
 </head>
 <body>
@@ -389,9 +406,9 @@
   </div>
 </header>
 
-<div class="t-chapters" role="navigation" aria-label="On this page">
+<div class="t-chapters" role="tablist" aria-label="Trip sections">
   <div class="t-wrap">
-    <a href="#plan" class="on">Plan</a><a href="#itinerary">Itinerary</a><a href="#courses">Courses</a><a href="#map">Map</a><a href="#weather" id="chap-weather">Weather</a><a href="#bars">Bars</a>
+    <a href="#itinerary" class="on" role="tab">Itinerary</a><a href="#plan" role="tab">Plan</a><a href="#courses" role="tab">Courses</a><a href="#bars" role="tab">Bars</a><a href="#weather" id="chap-weather" role="tab">Weather</a>
   </div>
 </div>
 
@@ -662,18 +679,26 @@
       }).catch(function(){/* keep the typical tiles */});
   }
 
-  /* ---------- chapter menu follows the section in view ---------- */
+  /* ---------- tabs: one section at a time ---------- */
+  var GROUPS={itinerary:['itinerary'],plan:['plan'],courses:['courses','map'],bars:['bars'],weather:['weather']};
   var links=[].slice.call(document.querySelectorAll('.t-chapters a'));
-  if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){
-      if(e.isIntersecting)links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id);});
-    });},{rootMargin:'-45% 0px -50% 0px'});
-    document.querySelectorAll('.t-band').forEach(function(sec){io.observe(sec);});
-    // Draw the map routes when the map scrolls into view.
-    var mp=document.querySelector('.trip-map');
-    var mo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){mp.classList.add('visible');mo.disconnect();}});},{threshold:0.25});
-    mo.observe(mp);
-  } else { document.querySelector('.trip-map').classList.add('visible'); }
+  var bands=[].slice.call(document.querySelectorAll('.t-band'));
+  var bar=document.querySelector('.t-chapters');
+  function show(tab,scroll){
+    if(tab==='map')tab='courses';
+    if(!GROUPS[tab])tab='itinerary';
+    bands.forEach(function(b){b.hidden=GROUPS[tab].indexOf(b.id)<0;});
+    links.forEach(function(a){var on=a.getAttribute('href')==='#'+tab;a.classList.toggle('on',on);a.setAttribute('aria-selected',on?'true':'false');});
+    if(tab==='courses')document.querySelector('.trip-map').classList.add('visible');
+    if(scroll){var top=bar.getBoundingClientRect().top+window.scrollY-60;if(window.scrollY>top)window.scrollTo(0,top);}
+  }
+  links.forEach(function(a){a.addEventListener('click',function(e){
+    e.preventDefault();var t=a.getAttribute('href').slice(1);
+    try{history.replaceState(null,'','#'+t);}catch(_){}
+    show(t,true);
+  });});
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1),true);});
+  show(location.hash.slice(1),false);
 })();
 </script>
 <script src="live-tracker.js"></script>

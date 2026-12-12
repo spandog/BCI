@@ -234,6 +234,13 @@
   .out-fold>summary::after{content:'+';font-size:1.3rem;line-height:1;color:var(--gold);}
   .out-fold[open]>summary::after{content:'\2212';}
   .out-fold[open]>summary{margin-bottom:1rem;}
+
+  /* Tabs show one team at a time, so each team gets the full width. */
+  #players-grid.team-sheets{grid-template-columns:minmax(0,1fr)!important;}
+  #players-grid.team-sheets > [hidden]{display:none!important;}
+  @media(min-width:900px){.team-block.baber .players-grid,.team-block.weff .players-grid{grid-template-columns:repeat(4,1fr)!important;}}
+  details.out-fold > summary{display:none;}
+  #players-tabs button{padding:.55rem .6rem;}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 </head>
@@ -802,6 +809,34 @@
         }
       });
     });
+    teamTabs(grid);
+  }
+
+  /* One team at a time: Blue, Green, still to be drafted, not travelling. */
+  var activeTab=null;
+  try{activeTab=sessionStorage.getItem('bci-players-tab');}catch(e){}
+  function teamTabs(grid){
+    var old=document.getElementById('players-tabs');if(old)old.remove();
+    var LABEL={baber:['Blue','t-blue'],weff:['Green','t-green'],tbc:['To draft',''],out:['Not going','']};
+    var items=[];
+    ['baber','weff','tbc','out'].forEach(function(k){
+      var block=grid.querySelector('.team-block.'+k);
+      if(!block||block.classList.contains('empty'))return;
+      var holder=block.closest('details.out-fold')||block;
+      items.push({k:k,holder:holder,block:block,n:block.querySelectorAll('.player-card').length});
+    });
+    if(items.length<2)return;
+    if(!items.some(function(it){return it.k===activeTab;}))activeTab=items[0].k;
+    var bar=document.createElement('div');bar.className='bci-tabs';bar.id='players-tabs';bar.setAttribute('role','tablist');bar.setAttribute('aria-label','Teams');
+    bar.innerHTML=items.map(function(it){return '<button type="button" role="tab" class="'+LABEL[it.k][1]+'" data-k="'+it.k+'">'+LABEL[it.k][0]+'<b>'+it.n+'</b></button>';}).join('');
+    grid.parentNode.insertBefore(bar,grid);
+    function pick(k){
+      activeTab=k;try{sessionStorage.setItem('bci-players-tab',k);}catch(e){}
+      items.forEach(function(it){var on=it.k===k;it.holder.hidden=!on;if(on&&it.holder.tagName==='DETAILS')it.holder.open=true;});
+      [].forEach.call(bar.children,function(b){b.setAttribute('aria-selected',b.dataset.k===k?'true':'false');});
+    }
+    bar.addEventListener('click',function(e){var b=e.target.closest('button');if(b)pick(b.dataset.k);});
+    pick(activeTab);
   }
 
 

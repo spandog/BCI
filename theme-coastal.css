@@ -359,3 +359,26 @@ body .page-hero p{color:rgba(255,255,255,0.75);}
   opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 8px 20px rgba(0,0,0,.25);}
 #bci-top.on{opacity:1;transform:none;pointer-events:auto;}
 @media(min-width:900px){#bci-top{bottom:24px;}}
+
+/* ================= Slim page headers =================
+   The page title sits in a compact band so content starts near the top
+   of the screen. Overrides the taller per-page header styles. */
+body .page-hero.page-hero:not(.shop-hero){min-height:0!important;padding:1.05rem 1.25rem 0.95rem!important;}
+body .page-hero.page-hero:not(.shop-hero) .page-eyebrow,body .page-hero.page-hero:not(.shop-hero) .shop-hero-eyebrow{font-size:0.6rem;letter-spacing:3px;margin-bottom:0.25rem;}
+body .page-hero.page-hero:not(.shop-hero) h1{font-size:clamp(1.75rem,6.5vw,2.3rem);line-height:1.05;}
+body .page-hero.page-hero:not(.shop-hero) p,body .page-hero.page-hero:not(.shop-hero) .shop-hero-sub{margin-top:0.3rem!important;font-size:0.82rem;}
+body .page-hero.page-hero:not(.shop-hero) .hero-slides{display:none;}
+
+/* ================= Tabs =================
+   One section at a time on long pages (Players, Scoring Rules). */
+.bci-tabs{display:flex;gap:4px;padding:4px;margin:0 0 1rem;background:rgba(22,41,29,0.07);border-radius:999px;overflow-x:auto;scrollbar-width:none;}
+.bci-tabs::-webkit-scrollbar{display:none;}
+.bci-tabs button{flex:1 0 auto;min-height:40px;border:0;background:none;padding:0.55rem 0.9rem;border-radius:999px;cursor:pointer;
+  font-family:'Public Sans',Arial,sans-serif;font-weight:700;font-size:0.72rem;letter-spacing:1px;text-transform:uppercase;color:#4c5a50;white-space:nowrap;}
+.bci-tabs button[aria-selected="true"]{background:#16291d;color:#fff;}
+.bci-tabs button[aria-selected="true"].t-blue{background:#2f6fae;}
+.bci-tabs button[aria-selected="true"].t-green{background:#2f8a55;}
+.bci-tabs button:focus-visible{outline:2px solid #c9a84c;outline-offset:1px;}
+.bci-tabs button b{font-weight:700;opacity:0.7;margin-left:0.3rem;}
+/* Content starts close under the slim header. */
+body .page-hero + .page,body .page-hero + main,body .page-hero + .wrap,body .page-hero + .container{padding-top:1.25rem!important;}

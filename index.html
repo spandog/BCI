@@ -475,11 +475,11 @@ body.welcome-flying .nav-logo{opacity:0;}
 <section class="ui-card yd-card" id="your-day" aria-label="Your day" hidden></section>
 <section class="ui-card home-card" aria-label="Countdown">
   <header class="ui-card-head">
-    <div><span class="eyebrow">We fly in</span><h2>Algarve 2027</h2></div>
+    <div><span class="eyebrow">Tee off in</span><h2>Algarve 2027</h2></div>
     <div class="aside" id="hero-location">Vila Gal&eacute; Tavira<br>23 to 25 April</div>
   </header>
   <div class="cdr" id="countdown" role="timer" aria-label="Countdown to the 2027 BCI">
-    <div class="cdr-top"><b id="cd-days">--</b><span id="cd-rest">days</span><em>until we fly</em></div>
+    <div class="cdr-top"><b id="cd-days">--</b><span id="cd-rest">days</span><em>to the first tee</em></div>
     <ol class="cdr-road" id="cd-road" aria-label="The road to the Algarve">
       <li data-d="2027-01-29"><a href="payment.html"><b>Pay Golfbreaks</b>29 Jan<span class="cdr-go">Pay now &rarr;</span></a></li>
       <li data-d="2027-02-15"><a href="draft.html"><b>Team picks</b>15 Feb<span class="cdr-go">See the draft &rarr;</span></a></li>
@@ -663,7 +663,7 @@ body.welcome-flying .nav-logo{opacity:0;}
     if(!e.target.closest('#menu-btn')&&!e.target.closest('#dropdown')){btn.classList.remove('open');dd.classList.remove('open');}
   });
 
-  /* Days and hours until we fly, then where we are on the road to
+  /* Days and hours to 08:00 on 23 April, then where we are on the road to
      the Algarve: past stops are filled in, the next one is gold, and the
      road starts scrolled so the next stop is in view. */
   const cdTarget=new Date('2027-04-23T08:00:00');
@@ -686,7 +686,7 @@ body.welcome-flying .nav-logo{opacity:0;}
     const h=Math.floor((diff%86400000)/3600000);
     setNum('cd-days',String(d>0?d:h));
     document.getElementById('cd-rest').textContent=d>0?(d===1?'day':'days')+', '+h+(h===1?' hour':' hours'):(h===1?'hour':'hours');
-    if(d<7)document.getElementById('hero-location').textContent='We fly \u00B7 Friday 23 April \u00B7 08:00';
+    if(d<7)document.getElementById('hero-location').textContent='First tee \u00B7 Friday 23 April \u00B7 08:00';
   }
   updateCountdown();
   cdTimer=setInterval(updateCountdown,60000);

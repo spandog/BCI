@@ -309,6 +309,32 @@ body.welcome-flying .nav-logo{opacity:0;}
   .home-right .section.explore .tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:.75rem!important;}
   .hero-slide{background-position:center 30%!important;}
 }
+/* ---------- Your day: on a match day it takes the countdown's place ---------- */
+.yd-card[hidden],.home-card[hidden]{display:none!important;}
+.yd-card .yd-vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.5rem;padding:.8rem .9rem;border-bottom:1px solid var(--rule-2);}
+.yd-side{display:flex;flex-direction:column;gap:.35rem;min-width:0;}
+.yd-side.r{align-items:flex-end;text-align:right;}
+.yd-p{display:flex;align-items:center;gap:.4rem;font:600 .82rem var(--f-body);color:var(--ink);min-width:0;}
+.yd-p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.yd-side.r .yd-p{flex-direction:row-reverse;}
+.yd-p.me{font-weight:800;}
+.yd-face{width:26px;height:26px;border-radius:50%;object-fit:cover;flex-shrink:0;background:var(--rule-2);display:inline-flex;align-items:center;justify-content:center;font:700 .6rem var(--f-body);color:var(--muted);}
+.yd-tm{display:flex;align-items:center;gap:.3rem;font:700 .58rem var(--f-body);letter-spacing:.14em;text-transform:uppercase;}
+.yd-tm i{width:9px;height:9px;display:inline-block;}
+.yd-side.r .yd-tm{flex-direction:row-reverse;}
+.yd-tm.baber{color:var(--blue);}.yd-tm.baber i{background:var(--blue);}
+.yd-tm.weff{color:var(--green);}.yd-tm.weff i{background:var(--green);border-radius:50%;}
+.yd-v{font:italic 600 .9rem var(--f-head);color:var(--muted);}
+.yd-wait{padding:.8rem .9rem;border-bottom:1px solid var(--rule-2);font-size:.82rem;color:var(--muted);}
+.yd-wait a{color:var(--ink);font-weight:700;}
+.yd-rows{list-style:none;margin:0;padding:.35rem .9rem;}
+.yd-rows li{display:grid;grid-template-columns:3.4rem minmax(0,1fr);gap:.6rem;padding:.42rem 0;border-bottom:1px solid var(--rule-2);font-size:.82rem;color:var(--ink);}
+.yd-rows li:last-child{border:0;}
+.yd-rows b{font:700 .85rem var(--f-head);font-variant-numeric:tabular-nums;}
+.yd-rows li.hi span{font-weight:800;}
+.yd-rows small{display:block;color:var(--muted);font-size:.72rem;font-weight:400;}
+.yd-foot{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.6rem .9rem;background:var(--paper-3);border-top:1px solid var(--rule-3);font-size:.75rem;color:var(--muted);}
+.yd-btn{flex-shrink:0;background:var(--ink);color:var(--gold-light);font:700 .68rem var(--f-body);letter-spacing:.12em;text-transform:uppercase;padding:.5rem .85rem;border-radius:var(--r-pill);text-decoration:none;}
 </style>
 <link rel="stylesheet" href="bci-ui.css">
 </head>
@@ -415,6 +441,7 @@ body.welcome-flying .nav-logo{opacity:0;}
 
 <div class="home-grid">
 <div class="home-left">
+<section class="ui-card yd-card" id="your-day" aria-label="Your day" hidden></section>
 <section class="ui-card home-card" aria-label="Countdown">
   <header class="ui-card-head">
     <div><span class="eyebrow">Tee off in</span><h2>Algarve 2027</h2></div>
@@ -758,6 +785,81 @@ body.welcome-flying .nav-logo{opacity:0;}
 <script src="hero-gallery.js"></script>
 <script src="live-tracker.js"></script>
 <script src="bci-features.js"></script>
+<script>
+/* Your day: on a match day, the signed-in player's tee time, match, partner,
+   opponents, the transfer and where dinner is. Takes the countdown's place.
+   ?yourday=1 or ?yourday=2 previews a day with today's data. */
+(function(){
+  var SB='https://ccczckdewwlpofgjigdi.supabase.co',KEY='sb_publishable_9ZVOAL9qqv8uaLBq-DM_iA_ODMnweui';
+  var H={apikey:KEY,Authorization:'Bearer '+KEY};
+  function get(path){return fetch(SB+'/rest/v1/'+path,{headers:H}).then(function(r){return r.ok?r.json():[];}).catch(function(){return [];});}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function names(s){return String(s||'').split('&').map(function(n){return n.trim();}).filter(Boolean);}
+  function short(n){var p=n.trim().split(/\s+/);return p.length>1?p[0][0]+'. '+p.slice(1).join(' '):n;}
+  function lisbonDate(){
+    try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Lisbon',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+    catch(e){return new Date().toISOString().slice(0,10);}
+  }
+  var preview=(location.search.match(/[?&]yourday=([12])/)||[])[1];
+  var today=lisbonDate();
+  if(!preview&&(today<'2027-04-23'||today>'2027-04-24'))return;
+
+  get('bci_trip_days?select=*&order=day').then(function(days){
+    var d=(days||[]).filter(function(x){return preview?String(x.day)===preview:x.trip_date===today;})[0];
+    if(!d)return;
+    Promise.all([
+      window.bciMyPlayer?window.bciMyPlayer():Promise.resolve(null),
+      get('bci_lineup_state?select=announced_at&day=eq.'+d.day),
+      get('bci_matches?select=match_no,baber_players,weff_players,tee_time&day=eq.'+d.day+'&order=match_no'),
+      get('bci_player_photos?select=player_name,photo_url')
+    ]).then(function(r){render(d,r[0],(r[1][0]||{}).announced_at,r[2]||[],r[3]||[]);});
+  });
+
+  function render(d,me,announced,matches,photos){
+    var PH={};photos.forEach(function(p){if(p.photo_url)PH[p.player_name]=p.photo_url;});
+    function face(n){var p=n.trim().split(/\s+/);
+      return PH[n]?'<img class="yd-face" src="'+esc(PH[n])+'" alt="">':'<span class="yd-face">'+esc((p[0][0]||'')+(p.length>1?p[p.length-1][0]:''))+'</span>';}
+    var weekday=new Date(d.trip_date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long'});
+    var m=null,side=null;
+    if(me&&announced)matches.some(function(x){
+      if(names(x.baber_players).indexOf(me)>-1){m=x;side='baber';return true;}
+      if(names(x.weff_players).indexOf(me)>-1){m=x;side='weff';return true;}
+    });
+    var tee=m?String(m.tee_time||'').trim():'';
+    var TEAM={baber:'Blue',weff:'Green'};
+    var h='<header class="ui-card-head"><div><span class="eyebrow">Your day &middot; '+esc(weekday)+'</span><h2>'
+      +(m?'Match '+esc(m.match_no)+(tee?' &middot; '+esc(tee):''):'Day '+esc(d.day)+' &middot; '+esc(d.label))+'</h2></div>'
+      +'<div class="aside">Day '+esc(d.day)+' &middot; '+esc(d.label)+'<br>'+esc(d.course)+'</div></header>';
+    if(m){
+      var other=side==='baber'?'weff':'baber';
+      var mine=names(m[side+'_players']),them=names(m[other+'_players']);
+      mine.sort(function(a,b){return a===me?-1:b===me?1:0;});
+      h+='<div class="yd-vs"><div class="yd-side"><span class="yd-tm '+side+'"><i></i>'+TEAM[side]+'</span>'
+        +mine.map(function(n){return '<span class="yd-p'+(n===me?' me':'')+'">'+face(n)+'<span>'+(n===me?'You':esc(short(n)))+'</span></span>';}).join('')
+        +'</div><span class="yd-v">v</span><div class="yd-side r"><span class="yd-tm '+other+'"><i></i>'+TEAM[other]+'</span>'
+        +them.map(function(n){return '<span class="yd-p">'+face(n)+'<span>'+esc(short(n))+'</span></span>';}).join('')+'</div></div>';
+    } else {
+      h+='<div class="yd-wait">'+(!me?'<a href="login.html">Sign in</a> to see your match here.'
+        :!announced?'Your match appears here as soon as the lineup is out.':'You&rsquo;re not in a match today. Follow them all on the leaderboard.')+'</div>';
+    }
+    h+='<ul class="yd-rows">';
+    if(d.transfer_time)h+='<li><b>'+esc(d.transfer_time)+'</b><span>Transfer to '+esc(d.course)+'</span></li>';
+    if(tee)h+='<li class="hi"><b>'+esc(tee)+'</b><span>Your tee time<small>Match '+esc(m.match_no)+' of '+matches.length+'</small></span></li>';
+    h+='<li><b>Dinner</b><span>'+(d.dinner_venue?esc(d.dinner_venue):'Venue to be confirmed')+'</span></li></ul>';
+    h+='<div class="yd-foot"><span id="yd-wx">'+esc(d.course)+'</span><a class="yd-btn" href="leaderboard.html?day='+esc(d.day)+'">'+(m?'My match':'Leaderboard')+'</a></div>';
+    var card=document.getElementById('your-day');card.innerHTML=h;card.hidden=false;
+    var cd=document.querySelector('.home-card');if(cd)cd.hidden=true;
+    if(d.lat!=null&&tee)fetch('https://api.open-meteo.com/v1/forecast?latitude='+d.lat+'&longitude='+d.lon+'&timezone=Europe%2FLisbon'
+      +'&hourly=temperature_2m,wind_speed_10m,precipitation_probability&start_date='+d.trip_date+'&end_date='+d.trip_date)
+      .then(function(r){return r.json();}).then(function(w){
+        var i=(w.hourly&&w.hourly.time||[]).indexOf(d.trip_date+'T'+tee.slice(0,2)+':00');if(i<0)return;
+        var rain=w.hourly.precipitation_probability&&w.hourly.precipitation_probability[i];
+        document.getElementById('yd-wx').innerHTML=Math.round(w.hourly.temperature_2m[i])+'&deg;C at your tee &middot; wind '
+          +Math.round(w.hourly.wind_speed_10m[i])+' km/h'+(rain!=null?' &middot; '+rain+'% rain':'');
+      }).catch(function(){});
+  }
+})();
+</script>
 <script>
 /* Next up: the next thing that matters, by date. */
 (function(){

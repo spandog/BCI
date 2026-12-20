@@ -15,6 +15,38 @@
   };
   var isCoarse=window.matchMedia('(pointer: coarse)').matches;
 
+  /* The signed-in account's access token, read from where supabase-js
+     keeps it, so a page can make a signed-in call without loading it. */
+  window.bciAccessToken=function(){
+    try{var s=JSON.parse(localStorage.getItem('sb-ccczckdewwlpofgjigdi-auth-token')||'null');
+      if(s&&s.access_token&&(!s.expires_at||s.expires_at*1000>Date.now()))return s.access_token;}catch(e){}
+    return '';
+  };
+  function bciRpcAsMe(fn,args){
+    var at=window.bciAccessToken();if(!at)return Promise.resolve(null);
+    return fetch('https://ccczckdewwlpofgjigdi.supabase.co/rest/v1/rpc/'+fn,{method:'POST',
+      headers:{apikey:'sb_publishable_9ZVOAL9qqv8uaLBq-DM_iA_ODMnweui',Authorization:'Bearer '+at,'Content-Type':'application/json'},
+      body:JSON.stringify(args||{})}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+  }
+  /* Which squad player the signed-in account is, or null. */
+  window.bciMyPlayer=function(){
+    var known='';try{known=localStorage.getItem('bci_push_name')||'';}catch(e){}
+    if(known)return Promise.resolve(known);
+    return bciRpcAsMe('bci_my_player').then(function(n){return typeof n==='string'&&n?n:null;});
+  };
+  /* Tie this phone's notifications to the signed-in player, without asking. */
+  window.bciLinkMyPhone=function(token){
+    if(!token)return Promise.resolve(null);
+    return bciRpcAsMe('bci_link_my_phone',{p_token:token}).then(function(n){
+      if(typeof n==='string'&&n){try{localStorage.setItem('bci_push_name',n);}catch(e){}return n;}
+      return null;
+    });
+  };
+  try{
+    var bt=localStorage.getItem('bci_push_token');
+    if(bt&&!localStorage.getItem('bci_push_name')&&window.bciAccessToken())window.bciLinkMyPhone(bt);
+  }catch(e){}
+
   /* ---------- tap a player's name to see their card ----------
      Any element with data-player="Full Name" opens a small card with
      their photo, team, handicap and Marbella record, without leaving the
@@ -380,9 +412,13 @@
             })
             .then(function(token){
               localStorage.setItem('bci_notify_dismissed','1');
-              if(window.bciAskPushName){window.bciAskPushName(el,token,true);return;}
-              el.innerHTML='<span>Notifications on \u2014 you\u2019re all set.</span>';
-              setTimeout(function(){el.remove();},2500);
+              // Signed in as a squad player: link the phone, no need to ask.
+              return window.bciLinkMyPhone(token).then(function(name){
+                if(name){var sp=document.createElement('span');sp.textContent='Notifications on. You\u2019re all set, '+name.split(' ')[0]+'.';el.innerHTML='';el.appendChild(sp);setTimeout(function(){el.remove();},2500);return;}
+                if(window.bciAskPushName){window.bciAskPushName(el,token,true);return;}
+                el.innerHTML='<span>Notifications on. You\u2019re all set.</span>';
+                setTimeout(function(){el.remove();},2500);
+              });
             })
             .catch(function(err){
               console.error('push enable failed',err);
@@ -916,6 +952,28 @@ try{localStorage.removeItem('bci-page-log');}catch(e){}
       });
     });
   };
+
+  /* Phones that already allowed notifications put themselves back on the
+     list once, so the list can be cleared and rebuilt from phones that are
+     really in use. Signed-in players are linked to their name as they go. */
+  try{
+    if('Notification' in window&&Notification.permission==='granted'&&'serviceWorker' in navigator&&
+       localStorage.getItem('bci_push_reg')!=='2'){
+      setTimeout(function(){
+        getToken().then(function(token){
+          if(!token)return;
+          try{localStorage.setItem('bci_push_token',token);}catch(e){}
+          var row={token:token},nm=localStorage.getItem('bci_push_name'),lv=localStorage.getItem('bci_push_level');
+          if(nm)row.player_name=nm;if(lv)row.level=lv;
+          return client().then(function(sb){return sb.from('bci_push_subscriptions').upsert(row,{onConflict:'token'});}).then(function(r){
+            if(r&&r.error)return;
+            try{localStorage.setItem('bci_push_reg','2');}catch(e){}
+            if(!nm&&window.bciLinkMyPhone)window.bciLinkMyPhone(token);
+          });
+        }).catch(function(){});
+      },3000);
+    }
+  }catch(e){}
 
   /* A "Notification settings" link in the footer, once this phone has
      notifications on, to change the name or how much it receives. */

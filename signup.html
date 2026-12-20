@@ -85,6 +85,9 @@
   .next-steps .ns-form{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem;}
   .next-steps .ns-form input{flex:1 1 12rem;min-width:0;padding:.6rem .7rem;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.9rem;}
   .next-steps .ns-form .ns-btn{margin-top:0;}
+  .next-steps .ns-code[hidden]{display:none;}
+  #ns-code-input{letter-spacing:.2em;}
+  .next-steps #ns-login.signed .ns-code{display:none;}
   .next-steps .ns-msg{font-size:.8rem;color:var(--text-muted);margin-top:.35rem;}
   .next-steps .ns-msg.err{color:#b0532b;}
   .next-steps #ns-login.signed .ns-all,.next-steps #ns-login.signed .ns-form,.next-steps #ns-login.signed .ns-msg{display:none;}
@@ -402,9 +405,11 @@
       <h3>Three more steps to finish</h3>
       <ol>
         <li id="ns-login"><b>Create your login.</b>
-          <span class="ns-all">So you can log your trip payments and the site knows which player you are.</span>
+          <span class="ns-all">We&rsquo;ll email you a code. It lets you log your trip payments and tells the site which player you are.</span>
           <span class="ns-form"><input type="email" id="ns-email" placeholder="Your email address" autocomplete="email">
-          <button type="button" class="ns-btn" id="ns-send">Email me a login link</button></span>
+          <button type="button" class="ns-btn" id="ns-send">Email me a code</button></span>
+          <span class="ns-form ns-code" id="ns-code" hidden><input type="text" id="ns-code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email">
+          <button type="button" class="ns-btn" id="ns-verify">Sign in</button></span>
           <span class="ns-msg" id="ns-msg"></span>
           <span class="ns-done" id="ns-login-done" hidden></span></li>
         <li id="ns-install"><b>Add BCI to your home screen.</b>
@@ -686,11 +691,25 @@
       if(!email||email.indexOf('@')<0){msg.textContent='Enter your email address.';msg.className='ns-msg err';return;}
       b.disabled=true;b.textContent='Sending\u2026';
       sbc.auth.signInWithOtp({email:email,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){
-        b.disabled=false;b.textContent='Email me a login link';
+        b.disabled=false;b.textContent='Send a new code';
         if(r.error){msg.textContent='Could not send it: '+r.error.message;msg.className='ns-msg err';return;}
-        msg.textContent='Sent. Open the email on this phone and tap the link, it brings you back here.';msg.className='ns-msg';
+        document.getElementById('ns-code').hidden=false;document.getElementById('ns-code-input').focus();
+        msg.textContent='Sent. Enter the code from the email to sign in.';msg.className='ns-msg';
       });
     });
+    function verify(){
+      var email=document.getElementById('ns-email').value.trim();
+      var code=document.getElementById('ns-code-input').value.replace(/\s/g,'');
+      if(!/^\d{6,10}$/.test(code)){msg.textContent='Enter the code from the email.';msg.className='ns-msg err';return;}
+      var b=document.getElementById('ns-verify');b.disabled=true;b.textContent='Signing in\u2026';
+      sbc.auth.verifyOtp({email:email,token:code,type:'email'}).then(function(r){
+        b.disabled=false;b.textContent='Sign in';
+        if(r.error){msg.textContent='That code didn\u2019t work: '+r.error.message;msg.className='ns-msg err';return;}
+        if(r.data&&r.data.session)signedIn(r.data.session);
+      });
+    }
+    document.getElementById('ns-verify').addEventListener('click',verify);
+    document.getElementById('ns-code-input').addEventListener('keydown',function(e){if(e.key==='Enter')verify();});
   }
 })();
 </script>

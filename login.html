@@ -61,6 +61,9 @@
   .login-btn:hover{background:#182530;}
   .login-btn:disabled{opacity:0.6;cursor:default;}
 
+  .code-step{margin-top:1.2rem;}
+  .code-step[hidden]{display:none;}
+  #code-input{letter-spacing:.3em;font-size:1.2rem;text-align:center;}
   .login-status{margin-top:1rem;text-align:center;font-family:var(--serif-body);font-size:0.85rem;color:var(--text-muted);line-height:1.5;min-height:1.2em;}
   .login-status.success{color:var(--green-mid);}
   .login-status.error{color:#b0532b;}
@@ -100,13 +103,18 @@
 </div>
 
 <div class="page">
-  <p class="login-sub">For kit orders and your trip balance. We'll email you a sign-in link.</p>
+  <p class="login-sub">For kit orders and your trip balance. We'll email you a sign-in code.</p>
 
   <div id="login-view">
     <div class="login-card auth-card">
       <label class="login-label" for="email-input">Email address</label>
       <input type="email" id="email-input" placeholder="you@email.com" autocomplete="email">
-      <button class="login-btn auth-btn" id="send-link-btn">Send Me A Login Link</button>
+      <button class="login-btn auth-btn" id="send-link-btn">Email Me A Sign-In Code</button>
+      <div class="code-step" id="code-step" hidden>
+        <label class="login-label" for="code-input">Code from the email</label>
+        <input type="text" id="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456">
+        <button class="login-btn auth-btn" id="verify-btn">Sign In</button>
+      </div>
       <div class="login-status" id="login-status"></div>
     </div>
   </div>
@@ -184,14 +192,31 @@
       email:email,
       options:{emailRedirectTo:window.location.href}
     }).then(function(res){
-      btn.disabled=false;btn.textContent='Send Me A Login Link';
+      btn.disabled=false;btn.textContent='Send Me A New Code';
       if(res.error){
-        showStatus('Could not send the link: '+res.error.message,'error');
+        showStatus('Could not send the code: '+res.error.message,'error');
       } else {
-        showStatus('Check your email — tap the link there to sign in on this device.','success');
+        document.getElementById('code-step').hidden=false;
+        document.getElementById('code-input').focus();
+        showStatus('We\u2019ve emailed you a code. Enter it above to sign in.','success');
       }
     });
   });
+
+  // The email carries a code: type it here to sign in on this device.
+  function verify(){
+    var email=document.getElementById('email-input').value.trim();
+    var code=document.getElementById('code-input').value.replace(/\s/g,'');
+    if(!/^\d{6,10}$/.test(code)){showStatus('Enter the code from the email.','error');return;}
+    var b=document.getElementById('verify-btn');b.disabled=true;b.textContent='Signing in...';
+    sb.auth.verifyOtp({email:email,token:code,type:'email'}).then(function(res){
+      b.disabled=false;b.textContent='Sign In';
+      if(res.error){showStatus('That code didn\u2019t work: '+res.error.message,'error');return;}
+      if(res.data&&res.data.session)showSignedIn(res.data.session.user);
+    });
+  }
+  document.getElementById('verify-btn').addEventListener('click',verify);
+  document.getElementById('code-input').addEventListener('keydown',function(e){if(e.key==='Enter')verify();});
 
   document.getElementById('signout-btn').addEventListener('click',function(){
     sb.auth.signOut().then(function(){

@@ -42,6 +42,13 @@
       return null;
     });
   };
+  // Signed up on this phone, then signed in (the email link can land on
+  // any page): link the account to the name on the card, once.
+  try{
+    var sn=localStorage.getItem('bci_signup_name');
+    if(sn&&localStorage.getItem('bci_claimed')!==sn&&window.bciAccessToken())
+      bciRpcAsMe('bci_claim_player',{p_player:sn}).then(function(n){if(n)try{localStorage.setItem('bci_claimed',sn);}catch(e){}});
+  }catch(e){}
   try{
     var bt=localStorage.getItem('bci_push_token');
     if(bt&&!localStorage.getItem('bci_push_name')&&window.bciAccessToken())window.bciLinkMyPhone(bt);
@@ -337,7 +344,11 @@
   /* ---------- push notifications: opt-in banner + Firebase/Supabase registration ---------- */
   (function pushNotifications(){
     if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window))return;
-    if(localStorage.getItem('bci_notify_dismissed')==='1')return;
+    // The installed app asks again once even if the browser banner was
+    // closed, since that's where most people should turn them on.
+    var appMode=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
+    var DISMISS_KEY=appMode?'bci_notify_dismissed_app':'bci_notify_dismissed';
+    if(localStorage.getItem(DISMISS_KEY)==='1')return;
     if(Notification.permission==='denied')return;
     if(Notification.permission==='granted')return;
 
@@ -378,7 +389,7 @@
     document.body.appendChild(el);
 
     closeBtn.addEventListener('click',function(){
-      localStorage.setItem('bci_notify_dismissed','1');
+      localStorage.setItem(DISMISS_KEY,'1');
       el.remove();
     });
 
@@ -388,7 +399,7 @@
         btn.disabled=true;btn.textContent='Enabling...';
         Notification.requestPermission().then(function(perm){
           if(perm!=='granted'){
-            localStorage.setItem('bci_notify_dismissed','1');
+            localStorage.setItem(DISMISS_KEY,'1');
             btn.disabled=false;btn.textContent='Enable';
             return;
           }
@@ -411,7 +422,7 @@
               });
             })
             .then(function(token){
-              localStorage.setItem('bci_notify_dismissed','1');
+              localStorage.setItem(DISMISS_KEY,'1');
               // Signed in as a squad player: link the phone, no need to ask.
               return window.bciLinkMyPhone(token).then(function(name){
                 if(name){var sp=document.createElement('span');sp.textContent='Notifications on. You\u2019re all set, '+name.split(' ')[0]+'.';el.innerHTML='';el.appendChild(sp);setTimeout(function(){el.remove();},2500);return;}

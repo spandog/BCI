@@ -71,6 +71,26 @@
   .success-card h2{font-family:var(--serif-display);font-size:1.2rem;margin-bottom:0.6rem;}
   .success-card p{font-family:var(--serif-body);font-size:0.9rem;color:var(--text-muted);line-height:1.5;}
 
+  .next-steps{text-align:left;margin-top:1.6rem;padding-top:1.3rem;border-top:1px solid var(--border);}
+  .next-steps h3{font-family:var(--serif-display);font-size:1rem;margin-bottom:0.8rem;text-align:center;}
+  .next-steps ol{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:0.9rem;}
+  .next-steps li{font-family:var(--serif-body);font-size:0.88rem;line-height:1.5;color:var(--text-dark);}
+  .next-steps li>b{display:block;margin-bottom:0.15rem;}
+  .next-steps li>span{display:none;}
+  .next-steps.ios .ns-ios,.next-steps.android .ns-android,.next-steps.desk .ns-desk,.next-steps:not(.ios) .ns-other{display:inline;}
+  .next-steps .ns-done:not([hidden]){display:block;color:#2f7d4f;font-weight:600;}
+  .next-steps.installed #ns-install>span:not(.ns-done){display:none;}
+  .success-card .ns-ico{width:16px;height:16px;margin:0;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:#1e5a8c;}
+  .next-steps .ns-all,.next-steps .ns-form,.next-steps .ns-msg{display:block;}
+  .next-steps .ns-form{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem;}
+  .next-steps .ns-form input{flex:1 1 12rem;min-width:0;padding:.6rem .7rem;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.9rem;}
+  .next-steps .ns-form .ns-btn{margin-top:0;}
+  .next-steps .ns-msg{font-size:.8rem;color:var(--text-muted);margin-top:.35rem;}
+  .next-steps .ns-msg.err{color:#b0532b;}
+  .next-steps #ns-login.signed .ns-all,.next-steps #ns-login.signed .ns-form,.next-steps #ns-login.signed .ns-msg{display:none;}
+  .ns-btn{display:block;margin-top:0.5rem;padding:0.6rem 1rem;background:var(--green-dark);color:var(--gold);border:none;border-radius:999px;font-family:var(--serif-body);font-size:0.75rem;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;}
+  .ns-btn[hidden]{display:none;}
+
   footer{background:#141f26;color:rgba(255,255,255,0.25);text-align:center;padding:1.5rem;font-family:var(--serif-body);font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;}
   footer span{color:var(--gold);}
 
@@ -378,6 +398,27 @@
     <svg class="icon" viewBox="0 0 24 24"><path d="M5 13l4 4 10-11"/></svg>
     <h2>You're on the roster</h2>
     <p>Saved. You'll now appear on the <a href="players.html" style="color:var(--green-dark);">players page</a>.</p>
+    <div class="next-steps" id="next-steps">
+      <h3>Three more steps to finish</h3>
+      <ol>
+        <li id="ns-login"><b>Create your login.</b>
+          <span class="ns-all">So you can log your trip payments and the site knows which player you are.</span>
+          <span class="ns-form"><input type="email" id="ns-email" placeholder="Your email address" autocomplete="email">
+          <button type="button" class="ns-btn" id="ns-send">Email me a login link</button></span>
+          <span class="ns-msg" id="ns-msg"></span>
+          <span class="ns-done" id="ns-login-done" hidden></span></li>
+        <li id="ns-install"><b>Add BCI to your home screen.</b>
+          <span class="ns-ios">In Safari, tap the Share button <svg class="ns-ico" viewBox="0 0 24 24" aria-label="Share"><path d="M12 3v12M8 7l4-4 4 4M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg> at the bottom of the screen, scroll down and tap <q>Add to Home Screen</q>, then <q>Add</q>. On an iPhone this has to be done in Safari, not Chrome or the WhatsApp browser.</span>
+          <span class="ns-android">Tap the menu <b>&#8942;</b> at the top right of Chrome, then <q>Add to Home screen</q> or <q>Install app</q>.</span>
+          <span class="ns-desk">Open this page on your phone to add it to your home screen.</span>
+          <button type="button" class="ns-btn" id="ns-install-btn" hidden>Add to home screen</button>
+          <span class="ns-done" hidden>Done, you're using the app.</span></li>
+        <li><b>Turn on notifications.</b>
+          <span class="ns-ios">Open BCI from the new icon on your home screen. Tap <q>Enable</q> on the banner at the bottom, allow notifications, then choose your name. iPhones only allow notifications from the home screen icon.</span>
+          <span class="ns-other">Open BCI from your home screen, tap <q>Enable</q> on the banner at the bottom, allow notifications, then choose your name.</span>
+          You'll get scores, results and your own tee time each match morning.</li>
+      </ol>
+    </div>
   </div>
 
 </div>
@@ -503,7 +544,7 @@
     var faceFile=document.getElementById('su-face').files[0];
     var actionFile=document.getElementById('su-action').files[0];
     var statusEl=document.getElementById('su-status');
-    var btn=this;
+    var btn=this,savedName=name;
 
     if(!name){
       statusEl.textContent='Please enter your name.';
@@ -569,6 +610,7 @@
       // the squad. Players added from the admin panel don't get it.
       var stamp=new Date().toISOString();
       var update={player_name:urls[2]||(existing&&existing.name)||name,updated_at:stamp,signed_up_at:stamp,hidden:false};
+      savedName=update.player_name;
       if(urls[0])update.photo_url=urls[0];
       if(hcap)update.hcap=hcap;
       if(country)update.country=country;
@@ -581,14 +623,75 @@
         statusEl.className='form-status error';
         return;
       }
+      try{localStorage.setItem('bci_signup_name',savedName);if(!localStorage.getItem('bci_push_name'))localStorage.setItem('bci_push_name',savedName);}catch(e){}
       document.getElementById('su-wrap').style.display='none';
       document.getElementById('success-card').style.display='block';
+      if(window.bciSignupAccount)window.bciSignupAccount();
     }).catch(function(err){
       btn.disabled=false;btn.textContent='Add me to the players';
       statusEl.textContent='Something went wrong: '+(err&&err.message?err.message:'please try again.');
       statusEl.className='form-status error';
     });
   });
+})();
+</script>
+<script>
+/* After signing up: how to add the site to the home screen and turn on
+   notifications, written for the phone they're holding. */
+(function(){
+  var box=document.getElementById('next-steps');if(!box)return;
+  var ua=navigator.userAgent;
+  var ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var android=/android/i.test(ua);
+  var installed=window.navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
+  box.classList.add(ios?'ios':android?'android':'desk');
+  if(installed){box.classList.add('installed');box.querySelector('.ns-done').hidden=false;}
+  var deferred=null,btn=document.getElementById('ns-install-btn');
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;if(!installed)btn.hidden=false;});
+  btn.addEventListener('click',function(){
+    if(!deferred)return;deferred.prompt();
+    deferred.userChoice.then(function(){deferred=null;btn.hidden=true;});
+  });
+  // Step 1, the login: a link by email, the same as the Sign in page. Once
+  // signed in, the account is linked to the name on the card.
+  var SBU='https://ccczckdewwlpofgjigdi.supabase.co',SBK='sb_publishable_9ZVOAL9qqv8uaLBq-DM_iA_ODMnweui';
+  var sbc=window.supabase&&window.bciGetSupabase?window.bciGetSupabase(SBU,SBK):null;
+  var li=document.getElementById('ns-login'),msg=document.getElementById('ns-msg');
+  function stored(){try{return localStorage.getItem('bci_signup_name')||'';}catch(e){return '';}}
+  function signedIn(session){
+    if(!session||!session.user)return;
+    li.classList.add('signed');
+    var done=document.getElementById('ns-login-done');
+    done.textContent='Done, signed in as '+session.user.email+'.';done.hidden=false;
+    var n=stored();
+    if(n)sbc.rpc('bci_claim_player',{p_player:n}).then(function(r){
+      if(r&&r.data)done.textContent='Done, signed in as '+session.user.email+' and linked to '+r.data+'.';
+    });
+  }
+  window.bciSignupAccount=function(){
+    if(!sbc){li.hidden=true;return;}
+    sbc.auth.getSession().then(function(r){signedIn(r.data&&r.data.session);});
+  };
+  if(sbc){
+    sbc.auth.onAuthStateChange(function(ev,session){
+      // Back from the email link: show where they got to.
+      if(session&&stored()&&document.getElementById('success-card').style.display!=='block'){
+        document.getElementById('su-wrap').style.display='none';
+        document.getElementById('success-card').style.display='block';
+      }
+      signedIn(session);
+    });
+    document.getElementById('ns-send').addEventListener('click',function(){
+      var email=document.getElementById('ns-email').value.trim(),b=this;
+      if(!email||email.indexOf('@')<0){msg.textContent='Enter your email address.';msg.className='ns-msg err';return;}
+      b.disabled=true;b.textContent='Sending\u2026';
+      sbc.auth.signInWithOtp({email:email,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){
+        b.disabled=false;b.textContent='Email me a login link';
+        if(r.error){msg.textContent='Could not send it: '+r.error.message;msg.className='ns-msg err';return;}
+        msg.textContent='Sent. Open the email on this phone and tap the link, it brings you back here.';msg.className='ns-msg';
+      });
+    });
+  }
 })();
 </script>
 <script src="hero-gallery.js"></script>

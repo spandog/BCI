@@ -892,7 +892,7 @@ try{localStorage.removeItem('bci-page-log');}catch(e){}
 (function(){
   window.BCI_ROSTER=["Aaron Davies","Aaron Sonatun","Alex Tinawi","Angus Killin","Brian Hinojosa","Dan Simkin","Emory Garrett","Harry Corbin",
     "Jack Brown","Jack Taggart","Kane Bailey","Louis Kelly","Matt Higgins","Matt Wreford","Nick Lynch","Oscar Hinojosa","Rich Horsley",
-    "Sean Mongan","Will Dodgson","Will Reed"];
+    "Sean Mongan","Will Dodgson","William Reed"];
   var SB_URL='https://ccczckdewwlpofgjigdi.supabase.co';
   var SB_KEY='sb_publishable_9ZVOAL9qqv8uaLBq-DM_iA_ODMnweui';
   // The list above is a fallback. The squad in the database replaces its

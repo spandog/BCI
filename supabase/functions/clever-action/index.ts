@@ -7,7 +7,8 @@
 //    bci_lineup_state (a day's lineup announced) call this with X-BCI-Push-Secret, a random secret
 //    the database generated and keeps in Supabase Vault. It is never in the
 //    website or this function; the function asks the database whether a
-//    caller's secret matches (bci_push_secret_ok). From the raw row
+//    caller's secret matches (bci_push_secret_ok). The morning "your day"
+//    schedule calls it the same way. From the raw row
 //    changes this function works out what, if anything, is worth a
 //    notification: an update every three holes, a
 //    match result with the overall score, the moment a team wins or
@@ -271,6 +272,75 @@ function fromLineupAnnounced(row: any): Message[] {
   }];
 }
 
+// ---------- your day ----------
+// One message per player on a match morning: their tee time, match,
+// partner, opponents, the transfer and dinner. Sent at 07:30 by the
+// schedule, or straight away if the lineup comes out after that.
+function lisbonNow(): { date: string; hour: number } {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hour12: false })
+    .formatToParts(new Date());
+  const get = (t: string) => parts.find((p) => p.type === t)?.value || '';
+  return { date: `${get('year')}-${get('month')}-${get('day')}`, hour: Number(get('hour')) };
+}
+function shortName(n: string): string {
+  const p = n.trim().split(/\s+/);
+  return p.length > 1 ? `${p[0][0]}. ${p.slice(1).join(' ')}` : n;
+}
+function joinNames(list: string[]): string {
+  return list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : (list[0] || '');
+}
+async function teeWeather(lat: number, lon: number, date: string, tee: string): Promise<string> {
+  try {
+    const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=Europe%2FLisbon` +
+      `&hourly=temperature_2m,wind_speed_10m,precipitation_probability&start_date=${date}&end_date=${date}`);
+    const w = await res.json();
+    const h = (w?.hourly?.time || []).indexOf(`${date}T${String(tee).slice(0, 2)}:00`);
+    if (h < 0) return '';
+    const t = Math.round(w.hourly.temperature_2m[h]), wind = Math.round(w.hourly.wind_speed_10m[h]);
+    const rain = w.hourly.precipitation_probability?.[h];
+    return `${t}°C at your tee, wind ${wind} km/h${rain != null ? `, ${rain}% rain` : ''}.`;
+  } catch { return ''; }
+}
+async function yourDay(dayNo: number, force = false): Promise<Message[]> {
+  const { data: d } = await admin.from('bci_trip_days').select('*').eq('day', dayNo).maybeSingle();
+  if (!d) return [];
+  const now = lisbonNow();
+  // Only on the day itself, and not before 07:30 unless the schedule sent it.
+  if (now.date !== d.trip_date) return [];
+  if (!force && now.hour < 7) return [];
+  const { data: state } = await admin.from('bci_lineup_state').select('announced_at').eq('day', dayNo).maybeSingle();
+  if (!state?.announced_at) return [];
+  const { data: matches } = await admin.from('bci_matches').select('match_no, baber_players, weff_players, tee_time').eq('day', dayNo).order('match_no');
+  const all = matches || [];
+  const weatherCache: Record<string, string> = {};
+  const out: Message[] = [];
+  for (const m of all) {
+    for (const side of ['baber', 'weff'] as const) {
+      const mine = names(side === 'baber' ? m.baber_players : m.weff_players);
+      const them = names(side === 'baber' ? m.weff_players : m.baber_players);
+      const tee = String(m.tee_time || '').trim();
+      if (tee && d.lat != null && weatherCache[tee] === undefined) weatherCache[tee] = await teeWeather(Number(d.lat), Number(d.lon), d.trip_date, tee);
+      for (const me of mine) {
+        const partners = mine.filter((n) => n !== me).map(shortName);
+        const lines = [
+          `You're out at ${tee || 'a time to be confirmed'} at ${d.course}, match ${m.match_no} of ${all.length}` +
+            (partners.length ? `, with ${joinNames(partners)}` : '') + ` against ${joinNames(them.map(shortName))}.`,
+        ];
+        if (d.transfer_time) lines.push(`Transfer at ${d.transfer_time}.`);
+        if (d.dinner_venue) lines.push(`Dinner at ${d.dinner_venue}.`);
+        if (tee && weatherCache[tee]) lines.push(weatherCache[tee]);
+        out.push({
+          title: `Morning ${me.split(' ')[0]}. Here's your day`,
+          body: clamp(lines.join(' '), 300),
+          category: 'announce', url: `${SITE}/index.html`, tag: `your-day-${dayNo}`,
+          recipients: [me], dedupeKey: `your-day:${dayNo}:${me.toLowerCase()}`,
+        });
+      }
+    }
+  }
+  return out;
+}
+
 // ---------- events from a signed-in organiser ----------
 // deno-lint-ignore no-explicit-any
 function fromOrganiser(type: string, payload: any): Message[] {
@@ -413,7 +483,12 @@ Deno.serve(async (req) => {
       else if (type === 'kitty-insert') messages = fromKitty(body.record);
       else if (type === 'draft-insert') messages = fromDraft(body.record);
       else if (type === 'teams-announced') messages = fromTeamsAnnounced(body.record);
-      else if (type === 'lineup-announced') messages = fromLineupAnnounced(body.record);
+      else if (type === 'lineup-announced') {
+        messages = fromLineupAnnounced(body.record);
+        // On a match morning after 07:30 the personal messages go now.
+        if (body.record?.announced_at) messages = messages.concat(await yourDay(Number(body.record.day) || 1));
+      }
+      else if (type === 'your-day') messages = await yourDay(Number(body.record?.day) || 1, true);
       else return json({ error: 'Unknown event' }, 400);
       return json(await deliver(messages));
     }

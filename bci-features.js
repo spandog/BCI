@@ -953,6 +953,28 @@ try{localStorage.removeItem('bci-page-log');}catch(e){}
     });
   };
 
+  /* Phones that already allowed notifications put themselves back on the
+     list once, so the list can be cleared and rebuilt from phones that are
+     really in use. Signed-in players are linked to their name as they go. */
+  try{
+    if('Notification' in window&&Notification.permission==='granted'&&'serviceWorker' in navigator&&
+       localStorage.getItem('bci_push_reg')!=='2'){
+      setTimeout(function(){
+        getToken().then(function(token){
+          if(!token)return;
+          try{localStorage.setItem('bci_push_token',token);}catch(e){}
+          var row={token:token},nm=localStorage.getItem('bci_push_name'),lv=localStorage.getItem('bci_push_level');
+          if(nm)row.player_name=nm;if(lv)row.level=lv;
+          return client().then(function(sb){return sb.from('bci_push_subscriptions').upsert(row,{onConflict:'token'});}).then(function(r){
+            if(r&&r.error)return;
+            try{localStorage.setItem('bci_push_reg','2');}catch(e){}
+            if(!nm&&window.bciLinkMyPhone)window.bciLinkMyPhone(token);
+          });
+        }).catch(function(){});
+      },3000);
+    }
+  }catch(e){}
+
   /* A "Notification settings" link in the footer, once this phone has
      notifications on, to change the name or how much it receives. */
   try{

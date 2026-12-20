@@ -309,6 +309,30 @@ body.welcome-flying .nav-logo{opacity:0;}
   .home-right .section.explore .tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:.75rem!important;}
   .hero-slide{background-position:center 30%!important;}
 }
+/* ---------- Countdown: days and hours, then the road to the Algarve ---------- */
+.cdr{padding:.85rem 0 .8rem;}
+.cdr-top{display:flex;align-items:baseline;gap:.5rem;padding:0 .95rem;}
+.cdr-top b{font:700 2.6rem/1 var(--f-head);color:var(--ink);}
+.cdr-top span{font:600 .95rem var(--f-head);color:var(--ink);}
+.cdr-top em{margin-left:auto;font-style:normal;font-size:.72rem;color:var(--muted);white-space:nowrap;}
+.cdr-road{list-style:none;margin:.85rem 0 0;padding:0 .95rem;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+  scroll-padding:0 .95rem;-webkit-overflow-scrolling:touch;}
+.cdr-road::-webkit-scrollbar{display:none;}
+.cdr-road.more-r{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);}
+.cdr-road.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%);mask-image:linear-gradient(90deg,transparent,#000 15%);}
+.cdr-road.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);}
+.cdr-road li{flex:0 0 33.333%;scroll-snap-align:start;position:relative;padding-top:1.15rem;min-width:0;}
+.cdr-road li::before{content:'';position:absolute;top:5px;left:0;right:0;height:2px;background:var(--rule);}
+.cdr-road li:last-child::before{right:auto;width:12px;}
+.cdr-road li.done::before{background:var(--gold);}
+.cdr-road li::after{content:'';position:absolute;top:0;left:0;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--rule-4);box-sizing:border-box;}
+.cdr-road li.done::after{background:var(--ink);border-color:var(--ink);}
+.cdr-road li.next::after{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,168,76,.22);}
+.cdr-road a{display:block;padding-right:.5rem;font-size:.68rem;line-height:1.3;color:var(--muted);text-decoration:none;}
+.cdr-road b{display:block;font:700 .72rem var(--f-body);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cdr-road li.done a{opacity:.6;}
+.cdr-road li.next b{color:var(--label);}
+.cdr-road a:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px;}
 /* ---------- Your day: on a match day it takes the countdown's place ---------- */
 .yd-card[hidden],.home-card[hidden]{display:none!important;}
 .yd-card .yd-vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.5rem;padding:.8rem .9rem;border-bottom:1px solid var(--rule-2);}
@@ -447,11 +471,15 @@ body.welcome-flying .nav-logo{opacity:0;}
     <div><span class="eyebrow">Tee off in</span><h2>Algarve 2027</h2></div>
     <div class="aside" id="hero-location">Vila Gal&eacute; Tavira<br>23 to 25 April</div>
   </header>
-  <div class="cd" id="countdown" role="timer" aria-label="Countdown to the 2027 BCI">
-    <div class="cd-unit"><span class="cd-num" id="cd-days">--</span><span class="cd-lab">Days</span></div>
-    <div class="cd-unit"><span class="cd-num" id="cd-hrs">--</span><span class="cd-lab">Hours</span></div>
-    <div class="cd-unit"><span class="cd-num" id="cd-min">--</span><span class="cd-lab">Mins</span></div>
-    <div class="cd-unit"><span class="cd-num" id="cd-sec">--</span><span class="cd-lab">Secs</span></div>
+  <div class="cdr" id="countdown" role="timer" aria-label="Countdown to the 2027 BCI">
+    <div class="cdr-top"><b id="cd-days">--</b><span id="cd-rest">days</span><em>to the first tee</em></div>
+    <ol class="cdr-road" id="cd-road" aria-label="The road to the Algarve">
+      <li data-d="2027-01-29"><a href="payment.html"><b>Pay Golfbreaks</b>29 Jan</a></li>
+      <li data-d="2027-02-15"><a href="draft.html"><b>Team picks</b>15 Feb</a></li>
+      <li data-d="2027-02-28"><a href="kit.html"><b>Pay for kit</b>28 Feb</a></li>
+      <li data-d="2027-04-22"><a href="lineup.html?day=1"><b>Day 1 lineup</b>22 Apr</a></li>
+      <li data-d="2027-04-23"><a href="2027.html"><b>Fly</b>23 Apr</a></li>
+    </ol>
   </div>
   <a class="home-hold" href="editions.html"><span class="hh-k">Holders</span><span class="hh-m"><i aria-hidden="true"></i>Blue &middot; won 7&ndash;5 in Marbella</span><span class="hh-l">Results</span></a>
 </section>
@@ -628,9 +656,10 @@ body.welcome-flying .nav-logo{opacity:0;}
     if(!e.target.closest('#menu-btn')&&!e.target.closest('#dropdown')){btn.classList.remove('open');dd.classList.remove('open');}
   });
 
-  /* Each number rolls in when it changes. In the final week the line
-     under the clock switches to the first tee time. */
-  const cdTarget=new Date('2027-04-23T08:00:00');
+  /* Days and hours to the first tee, then where we are on the road to
+     the Algarve: past stops are filled in, the next one is gold, and the
+     road starts scrolled so the next stop is in view. */
+  const cdTarget=new Date('2027-04-23T14:00:00');
   let cdTimer=null;
   function setNum(id,val){
     const el=document.getElementById(id);
@@ -648,16 +677,35 @@ body.welcome-flying .nav-logo{opacity:0;}
     }
     const d=Math.floor(diff/86400000);
     const h=Math.floor((diff%86400000)/3600000);
-    const m=Math.floor((diff%3600000)/60000);
-    const s=Math.floor((diff%60000)/1000);
-    setNum('cd-days',String(d));
-    setNum('cd-hrs',String(h).padStart(2,'0'));
-    setNum('cd-min',String(m).padStart(2,'0'));
-    setNum('cd-sec',String(s).padStart(2,'0'));
-    if(d<7)document.getElementById('hero-location').textContent='First tee \u00B7 Friday 23 April \u00B7 08:00';
+    setNum('cd-days',String(d>0?d:h));
+    document.getElementById('cd-rest').textContent=d>0?(d===1?'day':'days')+', '+h+(h===1?' hour':' hours'):(h===1?'hour':'hours');
+    if(d<7)document.getElementById('hero-location').textContent='First tee \u00B7 Friday 23 April \u00B7 14:00';
   }
   updateCountdown();
-  cdTimer=setInterval(updateCountdown,1000);
+  cdTimer=setInterval(updateCountdown,60000);
+  (function road(){
+    const road=document.getElementById('cd-road');if(!road)return;
+    const stops=[].slice.call(road.children);
+    const today=new Date();today.setHours(0,0,0,0);
+    let next=-1;
+    stops.forEach(function(li,i){
+      const day=new Date(li.dataset.d+'T00:00:00');
+      if(day<today)li.classList.add('done');
+      else if(next<0){next=i;li.classList.add('next');li.querySelector('a').setAttribute('aria-current','step');}
+    });
+    if(next<0)next=stops.length-1;
+    function edges(){
+      road.classList.toggle('more-l',road.scrollLeft>4);
+      road.classList.toggle('more-r',road.scrollLeft+road.clientWidth<road.scrollWidth-4);
+    }
+    road.addEventListener('scroll',edges,{passive:true});
+    window.addEventListener('resize',edges);
+    requestAnimationFrame(function(){
+      const first=Math.max(0,Math.min(next-1,stops.length-3));
+      road.scrollLeft=stops[first].offsetLeft-stops[0].offsetLeft;
+      edges();
+    });
+  })();
 
   /* Hero slideshow: crossfades between the photos every 7 seconds with a
      slow drift. Each photo loads only when it's next up, and the show
